@@ -26,7 +26,7 @@ final class VaultModel {
     private(set) var files: [VaultFile] = []
     /// Folders created in this session that hold no documents yet (the
     /// backend lists documents, not folders).
-    private(set) var emptyFolders: Set<String> = []
+    var emptyFolders: Set<String> = []
     private(set) var indexState: IndexState = .none
     private(set) var isOpening = false
     /// Never empty: with nothing else open there is one empty "New Tab".
@@ -39,6 +39,10 @@ final class VaultModel {
     /// The folder selected in the sidebar (vault-relative, no trailing
     /// slash). Selecting one opens nothing; new items go into it.
     var selectedFolder: String?
+    /// The tree row being renamed inline (a vault-relative path).
+    var renamingPath: String?
+    /// A note, file or folder waiting for the user to confirm its deletion.
+    var deletionRequest: String?
     /// A document or folder being named inline in the sidebar.
     var newItemDraft: NewItemDraft?
     /// Waiting for Save / Don't Save / Cancel.
@@ -51,7 +55,7 @@ final class VaultModel {
     /// A line to scroll the editor to once it shows the document.
     var revealRequest: RevealRequest?
 
-    @ObservationIgnored private var vault: Vault?
+    @ObservationIgnored private(set) var vault: Vault?
     /// Syncing the open vault with a server (Settings → Sync).
     let sync = SyncController()
     @ObservationIgnored private var session: UUID?
@@ -245,7 +249,7 @@ final class VaultModel {
         perform(.closeTab(id))
     }
 
-    private func closeTab(_ id: UUID) {
+    func closeTab(_ id: UUID) {
         guard let index = tabs.firstIndex(where: { $0.id == id }) else { return }
         tabs.remove(at: index)
         if tabs.isEmpty {
@@ -604,7 +608,7 @@ final class VaultModel {
     /// `newPath`; links to it are updated. Open tabs follow the move.
     func move(_ path: String, to newPath: String) async {
         guard let vault else { return }
-        var destination = newPath.trimmingCharacters(in: .whitespacesAndNewlines)
+        var destination = Self.normalizedName(newPath.trimmingCharacters(in: .whitespacesAndNewlines))
         while destination.hasSuffix("/") { destination.removeLast() }
         guard !destination.isEmpty, destination != path else { return }
         do {
@@ -808,7 +812,7 @@ final class VaultModel {
     }
 
     private nonisolated static func relativePath(_ name: String, in folder: String) -> String? {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = normalizedName(name.trimmingCharacters(in: .whitespacesAndNewlines))
         guard !trimmed.isEmpty else { return nil }
         return folder.isEmpty ? trimmed : folder + "/" + trimmed
     }
@@ -840,7 +844,7 @@ final class VaultModel {
         String(decoding: data, as: UTF8.self)
     }
 
-    private nonisolated static func describe(_ error: Error) -> String {
+    nonisolated static func describe(_ error: Error) -> String {
         switch error {
         case let error as VaultError: return error.description.prefix(1).uppercased() + error.description.dropFirst() + "."
         case ProcessLockError.unavailable: return "It is already open in another window or app."

@@ -15,7 +15,7 @@ struct DocumentTreeItem: View {
 
     var body: some View {
         DocumentTreeRow(row: row, isExpanded: isExpanded, highlight: background)
-            .onHover { isHovering = $0 }
+            .onHover { hovering in withAnimation(.easeOut(duration: 0.12)) { isHovering = hovering } }
             .onTapGesture(perform: activate)
             .draggable(path) {
                 Text(row.node.name)

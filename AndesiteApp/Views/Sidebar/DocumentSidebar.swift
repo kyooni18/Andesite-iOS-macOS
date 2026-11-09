@@ -12,15 +12,22 @@ struct DocumentSidebar: View {
         VStack(spacing: 0) {
             SidebarHeader(mode: $mode, toggleSidebar: toggleSidebar)
                 .padding(.leading, 3)
-            switch mode {
-            case .files:
-                SidebarActions()
-                Divider()
-                DocumentTreeView(present: present)
-                    .overlay { SidebarStatusView() }
-            case .search:
-                SearchSidebar()
+            Group {
+                switch mode {
+                case .files:
+                    VStack(spacing: 0) {
+                        SidebarActions()
+                        Divider()
+                        DocumentTreeView(present: present)
+                            .overlay { SidebarStatusView() }
+                    }
+                case .search:
+                    SearchSidebar()
+                }
             }
+            .transition(.opacity)
+            .id(mode)
+            .animation(.easeInOut(duration: 0.15), value: mode)
             Divider()
             VaultBar()
         }

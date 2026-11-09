@@ -16,6 +16,7 @@ struct GeneralSettings: View {
                     Text("Font size: \(Int(fontSize)) pt")
                 }
             }
+            FileNameSettings()
         }
         .formStyle(.grouped)
     }

@@ -26,7 +26,10 @@ struct DocumentTreeContextMenu: View {
         Button("New Document Here") { model.beginNewItem(.document, in: folder) }
         Button("New Folder Here") { model.beginNewItem(.folder, in: folder) }
         Divider()
+        Button("Rename") { model.renamingPath = path }
         Button(node.isFolder ? "Move Folder…" : "Move…") { present(.move(path: path)) }
+        Divider()
+        Button("Delete…", role: .destructive) { model.deletionRequest = path }
         if node.isFolder {
             Divider()
             Button("Collapse All", action: collapseAll)

@@ -5,9 +5,13 @@ import SwiftUI
 struct DocumentTreeRow: View {
     static let height: CGFloat = 24
 
+    @Environment(VaultModel.self) private var model
     let row: DocumentTreeRowInfo
     let isExpanded: Bool
     var highlight: AnyShapeStyle = AnyShapeStyle(Color.clear)
+
+    /// The vault-relative path, without a folder's trailing slash.
+    private var path: String { row.node.isFolder ? String(row.id.dropLast()) : row.id }
 
     var body: some View {
         HStack(spacing: 0) {
@@ -23,12 +27,16 @@ struct DocumentTreeRow: View {
                     .frame(width: 12)
                     .opacity(row.node.isFolder ? 1 : 0)
                     .padding(.trailing, 2)
+                if model.renamingPath == path {
+                    RenameField(path: path, original: row.node.name)
+                } else {
                 Text(row.node.name)
                     .font(.system(size: 13))
                     // Files that aren't notes are shown, dimmed, with their extension.
                     .foregroundStyle(row.node.isOtherFile ? .secondary : .primary)
                     .lineLimit(1)
                     .truncationMode(.middle)
+                }
                 Spacer()
             }
             .background(RoundedRectangle(cornerRadius: 5).fill(highlight).padding(.vertical, -3).padding(.leading, 2))
