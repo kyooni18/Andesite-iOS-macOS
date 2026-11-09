@@ -524,12 +524,13 @@ final class VaultModel {
         autosaves[document.id] = nil
         guard document.isDirty || document.isMissing else { return true }
         guard !document.hasConflict else { return false }
-        let text = document.text
+        let original = document.text
+        let text = Self.normalizedText(original)
         do {
             let saved = document.isMissing
                 ? try await vault.create(document.path, text)
                 : try await vault.update(document.path, text, revision: document.revision)
-            markSaved(saved, text: text, of: document.id)
+            markSaved(saved, text: text, of: document.id, replacing: original)
             await reloadDocuments()
             return true
         } catch VaultError.conflict {
@@ -548,8 +549,9 @@ final class VaultModel {
         guard let vault, let document = openDocument else { return }
         do {
             let head = try await vault.document(document.path)
-            let saved = try await vault.update(document.path, document.text, revision: head.revisionID)
-            markSaved(saved, text: document.text, of: document.id)
+            let text = Self.normalizedText(document.text)
+            let saved = try await vault.update(document.path, text, revision: head.revisionID)
+            markSaved(saved, text: text, of: document.id, replacing: document.text)
             update(document.id) { $0.hasConflict = false }
             await reloadDocuments()
         } catch {
@@ -568,11 +570,15 @@ final class VaultModel {
         }
     }
 
-    private func markSaved(_ saved: IndexedDocument, text: String, of id: Data) {
+    /// `text` is what was written; when it differs from the editor's
+    /// `original` (normalized to NFC), the editor takes it too, unless the
+    /// user has typed since.
+    private func markSaved(_ saved: IndexedDocument, text: String, of id: Data, replacing original: String? = nil) {
         update(id) {
             $0.revision = saved.revisionID
             $0.savedText = text
             $0.isMissing = false
+            if let original, text != original, $0.text == original { $0.text = text }
         }
     }
 

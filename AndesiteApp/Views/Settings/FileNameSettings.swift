@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Whether file and folder names are saved in composed Unicode (NFC), and
-/// a way to convert the open vault's existing names.
+/// Whether names and note text are saved in composed Unicode (NFC), and a
+/// way to convert the open vault's existing names and notes.
 struct FileNameSettings: View {
     @Environment(VaultModel.self) private var model
     @AppStorage(VaultModel.normalizesNamesKey) private var normalizes = true
@@ -10,10 +10,10 @@ struct FileNameSettings: View {
 
     var body: some View {
         Section {
-            Toggle("Use composed (NFC) names", isOn: $normalizes)
+            Toggle("Use composed (NFC) Unicode", isOn: $normalizes)
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Normalize Existing Names")
+                    Text("Normalize This Vault")
                     Text(status)
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -21,12 +21,12 @@ struct FileNameSettings: View {
                 Spacer()
                 if isWorking { ProgressView().controlSize(.small) }
                 Button("Normalize", action: normalize)
-                    .disabled(model.vaultURL == nil || model.decomposedNameCount == 0 || isWorking)
+                    .disabled(model.vaultURL == nil || isWorking)
             }
         } header: {
-            Text("File Names")
+            Text("Unicode")
         } footer: {
-            Text("Some apps save names decomposed (NFD), so Korean or accented names can look broken on other systems. Names this app creates or renames are composed when this is on.")
+            Text("Some apps save text decomposed (NFD), so Korean or accented letters can look broken on other systems or fail to match in search. When this is on, file names and note text this app saves are composed. Normalizing rewrites the vault’s existing notes and names; each change stays in the note’s history.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -36,17 +36,18 @@ struct FileNameSettings: View {
         if let result { return result }
         guard model.vaultURL != nil else { return "Open a vault to check its names." }
         let count = model.decomposedNameCount
-        return count == 0 ? "Every name in “\(model.vaultName ?? "")” is composed."
-                          : "\(count) \(count == 1 ? "name" : "names") in “\(model.vaultName ?? "")” \(count == 1 ? "is" : "are") decomposed."
+        return count == 0 ? "Names are composed. Normalizing also checks every note’s text."
+                          : "\(count) \(count == 1 ? "name is" : "names are") decomposed. Normalizing also checks every note’s text."
     }
 
     private func normalize() {
         isWorking = true
         result = nil
         Task {
-            let left = await model.normalizeNamesInVault()
+            let (notes, left) = await model.normalizeVault()
             isWorking = false
-            result = left == 0 ? "Done. Every name is composed now." : "\(left) \(left == 1 ? "name" : "names") couldn’t be changed."
+            let rewritten = notes == 0 ? "No note text needed changing" : "\(notes) \(notes == 1 ? "note" : "notes") rewritten"
+            result = left == 0 ? "\(rewritten); every name is composed." : "\(rewritten); \(left) \(left == 1 ? "name" : "names") couldn’t be changed."
         }
     }
 }
