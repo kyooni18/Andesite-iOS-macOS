@@ -233,7 +233,14 @@ struct VaultModelTests {
         try write("Projects/Plans.md", "---\ntags: [음질]\n---\n# Plans\n")
         let model = try await openWelcome()
         defer { cleanUp(model) }
-        #expect(await model.notes(taggedWith: "음질").map(\.path).sorted() == ["Projects/Plans.md", "Welcome.md"])
+        // Tags are indexed in the background after the vault opens.
+        var found: [String] = []
+        let deadline = Date().addingTimeInterval(10)
+        while found != ["Projects/Plans.md", "Welcome.md"], Date() < deadline {
+            found = await model.notes(taggedWith: "음질").map(\.path).sorted()
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(found == ["Projects/Plans.md", "Welcome.md"], "found \(found)")
     }
 
     // MARK: Helpers

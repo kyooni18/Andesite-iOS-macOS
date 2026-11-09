@@ -633,9 +633,14 @@ final class VaultModel {
 
     /// The notes with `tag`, in their `tags` property or written in the text.
     func notes(taggedWith tag: String) async -> [IndexedDocument] {
-        guard let vault, let filter = try? ObsidianFilter(tag: tag),
-              let page = try? await vault.documents(limit: 500, filter: filter) else { return [] }
-        return page.documents
+        guard let vault, let filter = try? ObsidianFilter(tag: tag) else { return [] }
+        // The backend returns at most 100 notes a page.
+        var notes: [IndexedDocument] = [], offset: Int? = 0
+        while let next = offset, let page = try? await vault.documents(limit: 100, offset: next, filter: filter) {
+            notes += page.documents
+            offset = page.nextOffset
+        }
+        return notes
     }
 
     /// Opens a file that isn't a note in its default app.

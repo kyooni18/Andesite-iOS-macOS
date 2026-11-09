@@ -106,17 +106,38 @@ final class TagPillController {
 /// The capsules behind tags. Drawn over the text, so the fill is light
 /// enough to keep glyphs crisp; it never takes clicks.
 final class TagPillView: NSView {
-    var pills: [NSRect] = [] { didSet { needsDisplay = true } }
+    /// The tags' text bounds; each capsule pads its tag a little.
+    var pills: [NSRect] = [] { didSet { shapes = Self.capsules(around: pills); needsDisplay = true } }
+    private var shapes: [NSRect] = []
+
+    static let padding: CGFloat = 4
+    /// Clear space kept between capsules that sit side by side.
+    static let gap: CGFloat = 3
 
     override var isFlipped: Bool { true }
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
     override func draw(_ dirtyRect: NSRect) {
         NSColor.controlAccentColor.withAlphaComponent(0.14).setFill()
-        for rect in pills where rect.intersects(dirtyRect) {
-            let pill = rect.insetBy(dx: -4, dy: 1)
+        for pill in shapes where pill.intersects(dirtyRect) {
             NSBezierPath(roundedRect: pill, xRadius: pill.height / 2, yRadius: pill.height / 2).fill()
         }
+    }
+
+    /// Padded capsules; where neighbours on a line would touch (`#a #b`),
+    /// both give way so `gap` stays between them.
+    static func capsules(around rects: [NSRect]) -> [NSRect] {
+        var shapes = rects.map { $0.insetBy(dx: -padding, dy: 1) }
+        let order = shapes.indices.sorted { (shapes[$0].midY, shapes[$0].minX) < (shapes[$1].midY, shapes[$1].minX) }
+        for (left, right) in zip(order, order.dropFirst())
+        where abs(shapes[left].midY - shapes[right].midY) < 1 && shapes[right].minX - shapes[left].maxX < gap {
+            let middle = (rects[left].maxX + rects[right].minX) / 2
+            shapes[left].size.width = max(rects[left].width, middle - gap / 2 - shapes[left].minX)
+            let maxX = shapes[right].maxX
+            shapes[right].origin.x = min(rects[right].minX, middle + gap / 2)
+            shapes[right].size.width = maxX - shapes[right].origin.x
+        }
+        return shapes
     }
 }
 #endif
