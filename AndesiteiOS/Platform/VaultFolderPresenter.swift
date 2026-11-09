@@ -5,7 +5,7 @@ import AndesiteCore
 /// file coordination (the Files app, document providers, other editors),
 /// so the index catches up without waiting for the next periodic scan.
 /// Notifications are hints: the vault's scanner decides what changed.
-final class VaultFolderPresenter: NSObject, NSFilePresenter, @unchecked Sendable {
+nonisolated final class VaultFolderPresenter: NSObject, NSFilePresenter, @unchecked Sendable {
     let presentedItemURL: URL?
     let presentedItemOperationQueue: OperationQueue = {
         let queue = OperationQueue()

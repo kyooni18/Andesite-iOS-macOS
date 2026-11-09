@@ -199,8 +199,9 @@ private struct VaultRow: View {
                     if let detail { Text(detail).font(.caption).foregroundStyle(.secondary) }
                 }
             } icon: {
-                Image(systemName: systemImage)
+                Image(systemName: systemImage).foregroundStyle(.tint)
             }
+            .foregroundStyle(.primary)
             Spacer()
             if isOpen {
                 Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityLabel("Open")

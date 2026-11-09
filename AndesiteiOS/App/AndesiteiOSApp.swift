@@ -13,7 +13,7 @@ struct AndesiteiOSApp: App {
                 .environment(state.model)
                 .environment(state.graph)
                 .environment(state.inspector)
-                .appAccent()
+                .iOSAccent()
                 .appAppearance()
                 .task {
                     // Tests host the app: they open vaults of their own.

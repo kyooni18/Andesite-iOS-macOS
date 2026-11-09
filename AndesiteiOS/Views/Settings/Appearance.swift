@@ -1,6 +1,7 @@
 import SwiftUI
 import AndesiteCore
 import UIKit
+import AndesiteMarkdownUI
 
 /// Light, dark, or following the system.
 enum AppearanceChoice: String, CaseIterable, Identifiable {
@@ -49,7 +50,7 @@ struct AccentUIColor {
         // secondary shade, which reads in both light and dark mode.
         if choice == .neutral { return .secondaryLabel }
         if choice == .system { return .systemBlue }
-        if choice == .andesite { return UIColor(named: "AccentColor") ?? .secondaryLabel }
+        if choice == .andesite { return AndesiteTone.uiColor }
         return UIColor(choice.color(custom: custom.color))
     }
 }
@@ -60,4 +61,30 @@ enum EditorFonts {
     static let code = ["", "Menlo", "Courier New"]
 
     static func title(_ name: String) -> String { name.isEmpty ? "System" : name }
+}
+
+/// Andesite's warm grey, readable as text and controls on iOS: the light
+/// #CFC7BC on dark backgrounds, a deeper shade of it on light ones.
+enum AndesiteTone {
+    static let uiColor = UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0xCF / 255, green: 0xC7 / 255, blue: 0xBC / 255, alpha: 1)
+            : UIColor(red: 0x7A / 255, green: 0x6E / 255, blue: 0x60 / 255, alpha: 1)
+    }
+    static let color = Color(uiColor: uiColor)
+}
+
+extension View {
+    /// The accent from Settings, with Andesite's grey made legible.
+    func iOSAccent() -> some View { modifier(IOSAccent()) }
+}
+
+private struct IOSAccent: ViewModifier {
+    @AppStorage(AccentChoice.key) private var choice = AccentChoice.andesite
+    @AppStorage(AccentChoice.customKey) private var custom = StoredColor(.gray)
+
+    func body(content: Content) -> some View {
+        let color = choice == .andesite ? AndesiteTone.color : choice.color(custom: custom.color)
+        content.tint(color).environment(\.markdownAccentColor, color)
+    }
 }
