@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// The app's accent colour, chosen in Settings. Neutral by default.
+/// The app's accent colour, chosen in Settings. Andesite's own warm grey
+/// (#CFC7BC, the asset catalog's AccentColor) by default.
 enum AccentChoice: String, CaseIterable, Identifiable {
-    case neutral, system, blue, purple, pink, red, orange, yellow, green, custom
+    case andesite, neutral, system, blue, purple, pink, red, orange, yellow, green, custom
 
     static let key = "accentColor"
     static let customKey = "accentCustomColor"
@@ -11,6 +12,7 @@ enum AccentChoice: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
+        case .andesite: "Andesite"
         case .neutral: "Neutral"
         case .system: "System"
         case .custom: "Custom"
@@ -21,6 +23,7 @@ enum AccentChoice: String, CaseIterable, Identifiable {
     /// The colour to tint with; `custom` uses the stored custom colour.
     func color(custom: Color) -> Color {
         switch self {
+        case .andesite: Color("AccentColor")
         case .neutral: .gray
         case .system: .accentColor
         case .blue: .blue
@@ -60,7 +63,7 @@ extension View {
 }
 
 private struct AppAccent: ViewModifier {
-    @AppStorage(AccentChoice.key) private var choice = AccentChoice.neutral
+    @AppStorage(AccentChoice.key) private var choice = AccentChoice.andesite
     @AppStorage(AccentChoice.customKey) private var custom = StoredColor(.gray)
 
     func body(content: Content) -> some View {
@@ -70,7 +73,7 @@ private struct AppAccent: ViewModifier {
 
 /// The Settings controls for the accent colour.
 struct AccentSettingRow: View {
-    @AppStorage(AccentChoice.key) private var choice = AccentChoice.neutral
+    @AppStorage(AccentChoice.key) private var choice = AccentChoice.andesite
     @AppStorage(AccentChoice.customKey) private var custom = StoredColor(.gray)
 
     var body: some View {
