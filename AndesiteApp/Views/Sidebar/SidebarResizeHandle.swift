@@ -1,10 +1,14 @@
 import SwiftUI
 
 /// The line between the sidebar and the editor; drag it to resize the sidebar.
+/// The inspector on the other side uses it too, growing as it's dragged left.
 struct SidebarResizeHandle: View {
     static let range: ClosedRange<Double> = 180...420
 
     @Binding var width: Double
+    var range: ClosedRange<Double> = Self.range
+    /// The resized pane is on the trailing side of the handle.
+    var resizesTrailingPane = false
     @State private var startWidth: Double?
 
     var body: some View {
@@ -22,8 +26,8 @@ struct SidebarResizeHandle: View {
                             .onChanged { value in
                                 let start = startWidth ?? width
                                 startWidth = start
-                                width = min(max(start + value.translation.width, Self.range.lowerBound),
-                                            Self.range.upperBound)
+                                let delta = resizesTrailingPane ? -value.translation.width : value.translation.width
+                                width = min(max(start + delta, range.lowerBound), range.upperBound)
                             }
                             .onEnded { _ in startWidth = nil }
                     )

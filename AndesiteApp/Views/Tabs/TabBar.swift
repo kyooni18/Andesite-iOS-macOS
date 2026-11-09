@@ -8,6 +8,8 @@ struct TabBar: View {
     @Environment(VaultModel.self) private var model
     /// Set only while the sidebar is hidden, so it can be shown again.
     let showSidebar: (() -> Void)?
+    /// Set only while the inspector is hidden.
+    let showInspector: (() -> Void)?
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 0) {
@@ -28,9 +30,19 @@ struct TabBar: View {
                 .padding(.leading, 4)
             }
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            PlainIconButton(systemImage: "point.3.connected.trianglepath.dotted", help: "Open Graph (⌥⌘G)") {
+                model.openGraph()
+            }
+            .frame(height: TabItem.height)
+            .disabled(model.vaultURL == nil)
             TabListMenu()
                 .frame(height: TabItem.height)
-                .padding(.trailing, 8)
+                .padding(.trailing, showInspector == nil ? 8 : 0)
+            if let showInspector {
+                PlainIconButton(systemImage: "sidebar.right", help: "Show Inspector (⌥⌘I)", action: showInspector)
+                    .frame(height: TabItem.height)
+                    .padding(.trailing, 8)
+            }
         }
         .frame(height: TitleRow.height, alignment: .bottom)
         .background(alignment: .bottom) {

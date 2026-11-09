@@ -26,6 +26,14 @@ final class CodeBlockPresentationModel: ObservableObject {
 final class MarkdownEditorAccess {
     private let codeBlockPresentation = CodeBlockPresentationController()
     let tagPills = TagPillController()
+    /// The host's navigator, attached to whichever text view this is.
+    var navigator: MarkdownEditorNavigator? {
+        didSet {
+            guard oldValue !== navigator else { return }
+            oldValue?.attach(to: nil)
+            navigator?.attach(to: textView)
+        }
+    }
 
     var onCodeBlocksChange: (([CodeBlockPresentation]) -> Void)? {
         didSet {
@@ -38,6 +46,7 @@ final class MarkdownEditorAccess {
             guard oldValue !== textView else { return }
             codeBlockPresentation.attach(to: textView)
             tagPills.attach(to: textView)
+            navigator?.attach(to: textView)
         }
     }
 }

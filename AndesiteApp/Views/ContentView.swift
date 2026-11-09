@@ -1,14 +1,18 @@
 import SwiftUI
 
-/// The main window: the sidebar, a handle to resize it, and the tabbed
-/// editor, all drawn up into a transparent title bar. (A custom layout
-/// rather than NavigationSplitView, whose editor column gets an opaque
-/// title-bar background that would cover the tab strip.)
+/// The main window: the sidebar, the tabbed editor and the inspector, each
+/// pane with a handle to resize it, all drawn up into a transparent title
+/// bar. (A custom layout rather than NavigationSplitView, whose editor
+/// column gets an opaque title-bar background that would cover the tab strip.)
 struct ContentView: View {
     @Environment(VaultModel.self) private var model
     @State private var sheet: SidebarSheet?
+    @State private var inspector = InspectorModel()
+    @State private var graphs = GraphStore()
     @AppStorage("sidebarVisible") private var isSidebarVisible = true
     @AppStorage("sidebarWidth") private var sidebarWidth: Double = 240
+    @AppStorage("inspectorVisible") private var isInspectorVisible = true
+    @AppStorage("inspectorWidth") private var inspectorWidth: Double = 260
 
     var body: some View {
         HStack(spacing: 0) {
@@ -20,9 +24,20 @@ struct ContentView: View {
                 SidebarResizeHandle(width: $sidebarWidth)
             }
             DetailView(createDocument: createDocument,
-                       toggleSidebar: isSidebarVisible ? nil : { toggleSidebar() })
+                       toggleSidebar: isSidebarVisible ? nil : { toggleSidebar() },
+                       toggleInspector: isInspectorVisible ? nil : { toggleInspector() })
                 .background(Color(nsColor: .textBackgroundColor))
+                .frame(minWidth: 360)
+            if isInspectorVisible {
+                SidebarResizeHandle(width: $inspectorWidth, range: InspectorView.widthRange, resizesTrailingPane: true)
+                InspectorView(toggleInspector: toggleInspector)
+                    .frame(width: inspectorWidth)
+                    .background(Color(nsColor: .windowBackgroundColor))
+                    .transition(.move(edge: .trailing))
+            }
         }
+        .environment(inspector)
+        .environment(graphs)
         .ignoresSafeArea(edges: .top)
         .frame(minWidth: 700, minHeight: 420)
         // A transparent, full-height title bar; the sidebar header and the tab
@@ -31,6 +46,9 @@ struct ContentView: View {
                                  leadingInset: TitleRow.controlsLeading))
         .navigationTitle(model.openDocument?.title ?? model.vaultName ?? "Andesite")
         .focusedSceneValue(\.newDocumentAction, newDocumentAction)
+        .focusedSceneValue(\.toggleInspectorAction, toggleInspector)
+        // The previous vault's graph is of no use in the next one.
+        .onChange(of: model.vaultURL) { graphs.reset() }
         .sheet(item: $sheet, content: sheetContent)
         .unsavedChangesAlert()
         .errorAlert()
@@ -52,5 +70,9 @@ struct ContentView: View {
 
     private func toggleSidebar() {
         withAnimation(.easeInOut(duration: 0.2)) { isSidebarVisible.toggle() }
+    }
+
+    private func toggleInspector() {
+        withAnimation(.easeInOut(duration: 0.2)) { isInspectorVisible.toggle() }
     }
 }

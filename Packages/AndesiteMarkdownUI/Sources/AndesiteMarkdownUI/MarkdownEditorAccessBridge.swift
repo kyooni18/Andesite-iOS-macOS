@@ -8,17 +8,20 @@ import SwiftUI
 struct MarkdownEditorAccessBridge: NSViewRepresentable {
     let access: MarkdownEditorAccess
     let onOpenTag: ((String) -> Void)?
+    let navigator: MarkdownEditorNavigator?
     let onCodeBlocksChange: ([CodeBlockPresentation]) -> Void
 
     func makeNSView(context: Context) -> MarkdownEditorAccessBridgeView {
         access.onCodeBlocksChange = onCodeBlocksChange
         access.tagPills.onOpenTag = onOpenTag
+        access.navigator = navigator
         return MarkdownEditorAccessBridgeView(access: access)
     }
 
     func updateNSView(_ nsView: MarkdownEditorAccessBridgeView, context: Context) {
         access.onCodeBlocksChange = onCodeBlocksChange
         access.tagPills.onOpenTag = onOpenTag
+        access.navigator = navigator
         nsView.access = access
         nsView.scheduleResolve()
     }

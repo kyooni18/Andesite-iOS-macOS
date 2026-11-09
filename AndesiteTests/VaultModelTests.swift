@@ -243,10 +243,101 @@ struct VaultModelTests {
         #expect(found == ["Projects/Plans.md", "Welcome.md"], "found \(found)")
     }
 
+    // MARK: Inspector and graph
+
+    @Test func inspectorFollowsTheActiveNoteItsUnsavedTextAndTheIndex() async throws {
+        try write("Welcome.md", "# Welcome\n## Part\nSee [[Plans]], [[Nowhere]] and [[Plans|again]].\n")
+        try write("Projects/Plans.md", "# Plans\n")
+        let model = try await openWelcome(autosaveDelay: .seconds(60))
+        defer { cleanUp(model) }
+        let inspector = InspectorModel()
+        await inspector.refresh(from: model)
+        #expect(inspector.analysis.headings.map(\.title) == ["Welcome", "Part"])
+        #expect(inspector.outgoing.map(\.title) == ["Plans", "Nowhere"])
+        #expect(inspector.outgoing.map(\.count) == [2, 1] && inspector.outgoing[1].status == .missing)
+        #expect(inspector.backlinks.isEmpty && inspector.linksLoaded)
+
+        // Switching notes shows the other one's outline and backlinks, with the linking line.
+        let plans = try #require(model.documents.first { $0.path == "Projects/Plans.md" })
+        model.open(plans.id)
+        try await until { model.openDocument?.id == plans.id }
+        await inspector.refresh(from: model)
+        #expect(inspector.documentID == plans.id)
+        #expect(inspector.analysis.headings.map(\.title) == ["Plans"])
+        #expect(inspector.backlinks.map(\.path) == ["Welcome.md"])
+        #expect(inspector.backlinks[0].mentions.map(\.line) == [3, 3])
+        #expect(inspector.backlinks[0].mentions[0].excerpt.contains("[[Plans]]"))
+
+        // The outline follows unsaved text; backlinks follow the index.
+        model.edit("# Plans\n## Unsaved part\n")
+        await inspector.refresh(from: model)
+        #expect(inspector.analysis.headings.map(\.title) == ["Plans", "Unsaved part"])
+        try write("Note 1.md", "# Note 1\nAlso [[Plans]].\n")  // as a sync or another app would
+        let generation = model.indexGeneration
+        try await until { model.indexGeneration > generation && model.documents.count == 122 }
+        try await until(10, { inspector.backlinks.count == 2 }, "backlinks after an outside change") {
+            await inspector.refresh(from: model)
+        }
+        #expect(inspector.backlinks.map(\.path) == ["Note 1.md", "Welcome.md"])
+        #expect(model.openDocument?.text == "# Plans\n## Unsaved part\n")  // untouched
+    }
+
+    @Test func propertyEditsKeepUnsavedTextAndStopAtConflicts() async throws {
+        let model = try await openWelcome(autosaveDelay: .seconds(60))
+        defer { cleanUp(model) }
+        let id = try #require(model.openDocument?.id)
+        model.edit("# Welcome\nunsaved\n")
+        await model.setProperty("status", to: .text("draft"), of: id)
+        await model.addTag("project/sub", to: id)
+        await model.setProperty("due", to: .date("2026-11-10"), of: id)
+        let saved = "---\nstatus: draft\ntags:\n- project/sub\ndue: 2026-11-10\n---\n# Welcome\nunsaved\n"
+        #expect(try read("Welcome.md") == saved)
+        #expect(model.openDocument?.isDirty == false)
+        await model.renameProperty("status", to: "state", value: .text("draft"), of: id)
+        await model.removeTag("project/sub", from: id)
+        #expect(try read("Welcome.md") == "---\ndue: 2026-11-10\nstate: draft\n---\n# Welcome\nunsaved\n")
+
+        // Changed elsewhere while edited here: the property change stays in
+        // the editor, and the other version isn't overwritten.
+        model.edit((model.openDocument?.text ?? "") + "more\n")
+        try write("Welcome.md", "# Welcome\nfrom elsewhere\n")
+        try await until { model.openDocument?.hasConflict == true }
+        #expect(await model.editFrontmatter(of: id) { try Frontmatter.setting("state", to: .text("done"), in: $0) } == false)
+        #expect(try read("Welcome.md") == "# Welcome\nfrom elsewhere\n")
+        #expect(model.openDocument?.text.contains("state: done") == true)
+        #expect(model.openDocument?.text.hasSuffix("unsaved\nmore\n") == true)
+        await model.reloadFromVault()  // resolve it, so the vault can close
+    }
+
+    @Test func graphTabsSitBesideDocumentTabs() async throws {
+        try write("Welcome.md", "# Welcome\n[[Plans]]\n")
+        let model = try await openWelcome()
+        defer { cleanUp(model) }
+        let welcome = try #require(model.openDocument?.id)
+        model.openGraph(local: true)
+        #expect(model.activeTab?.graph == GraphTab(mode: .local(welcome), centerTitle: "Welcome"))
+        #expect(model.openDocument == nil && model.tabs.count == 2)
+        model.openGraph()
+        #expect(model.activeTab?.graph?.mode == .global && model.tabs.count == 3)
+        // Opening a note from a graph gives it a tab; the graph stays.
+        let plans = try #require(model.documents.first { $0.path == "Projects/Plans.md" })
+        model.open(plans.id)
+        try await until { model.openDocument?.id == plans.id }
+        #expect(model.tabs.count == 4 && model.tabs.filter { $0.graph != nil }.count == 2)
+        model.openGraph()  // already open: switches to it
+        #expect(model.tabs.count == 4 && model.activeTab?.title == "Graph")
+
+        let graph = try #require(try await model.graph())
+        let data = GraphData(graph)
+        #expect(data.nodes.count == 122)
+        let local = GraphFilter().apply(to: data, center: data.index[welcome], depth: 1)
+        #expect(local.nodes.map { data.nodes[Int($0)].name }.sorted() == ["Plans", "Welcome"])
+    }
+
     // MARK: Helpers
 
-    private func openWelcome() async throws -> VaultModel {
-        let model = VaultModel(remembersVault: false)
+    private func openWelcome(autosaveDelay: Duration = .milliseconds(800)) async throws -> VaultModel {
+        let model = VaultModel(remembersVault: false, autosaveDelay: autosaveDelay)
         model.requestOpenVault(vault)
         try await until { model.indexState == .ready }
         let welcome = try #require(model.documents.first { $0.path == "Welcome.md" })
@@ -270,9 +361,11 @@ struct VaultModelTests {
 
     private func until(_ seconds: Double = 10, _ condition: () -> Bool,
                        _ context: @autoclosure () -> String = "",
-                       sourceLocation: SourceLocation = #_sourceLocation) async throws {
+                       sourceLocation: SourceLocation = #_sourceLocation,
+                       between: () async -> Void = {}) async throws {
         let deadline = Date().addingTimeInterval(seconds)
         while !condition() {
+            await between()
             guard Date() < deadline else {
                 Issue.record("Timed out waiting for condition \(context())", sourceLocation: sourceLocation)
                 throw CancellationError()

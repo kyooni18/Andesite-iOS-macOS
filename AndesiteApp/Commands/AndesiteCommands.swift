@@ -1,10 +1,12 @@
 import SwiftUI
 
 /// File menu: New Document (⌘N), Open Vault (⌘O), New Tab (⌘T), Close Tab (⌘W), Save (⌘S).
+/// View menu: Show/Hide Inspector (⌥⌘I), Graph (⌥⌘G), Local Graph (⇧⌥⌘G).
 /// Window menu: Back (⌘[), Forward (⌘]), and switch tabs with ⌘1–⌘9.
 struct AndesiteCommands: Commands {
     let model: VaultModel
     @FocusedValue(\.newDocumentAction) private var newDocument
+    @FocusedValue(\.toggleInspectorAction) private var toggleInspector
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
@@ -27,6 +29,19 @@ struct AndesiteCommands: Commands {
             Button("Save") { Task { await model.save() } }
                 .keyboardShortcut("s")
                 .disabled(!model.hasUnsavedChanges && model.openDocument?.isMissing != true)
+        }
+        CommandGroup(after: .sidebar) {
+            Button("Show/Hide Inspector") { toggleInspector?() }
+                .keyboardShortcut("i", modifiers: [.command, .option])
+                .disabled(toggleInspector == nil)
+            Divider()
+            Button("Graph") { model.openGraph() }
+                .keyboardShortcut("g", modifiers: [.command, .option])
+                .disabled(model.vaultURL == nil)
+            Button("Local Graph") { model.openGraph(local: true) }
+                .keyboardShortcut("g", modifiers: [.command, .option, .shift])
+                .disabled(model.openDocument == nil)
+            Divider()
         }
         CommandGroup(before: .windowList) {
             Button("Back") { model.goBack() }
@@ -56,4 +71,6 @@ struct AndesiteCommands: Commands {
 extension FocusedValues {
     /// Shows the New Document sheet; published by the main window.
     @Entry var newDocumentAction: (() -> Void)?
+    /// Shows or hides the inspector; published by the main window.
+    @Entry var toggleInspectorAction: (() -> Void)?
 }

@@ -5,12 +5,34 @@ import Foundation
 struct EditorTab: Identifiable, Equatable {
     let id = UUID()
     var document: OpenDocument?
+    /// Set instead of `document` when the tab shows a graph.
+    var graph: GraphTab?
     /// Documents shown here before (most recent last) and after the current one.
     var back: [Data] = []
     var forward: [Data] = []
 
-    var title: String { document?.title ?? "New Tab" }
+    var title: String { document?.title ?? graph?.title ?? "New Tab" }
     var needsSaving: Bool { document.map { $0.isDirty || $0.isMissing } ?? false }
+}
+
+/// What a graph tab shows: the whole vault, or one note's neighbourhood.
+struct GraphTab: Equatable {
+    enum Mode: Equatable, Hashable {
+        case global
+        /// Centred on a note (by document ID, so it survives renames).
+        case local(Data)
+    }
+
+    var mode: Mode
+    /// The centre note's title when the tab was opened.
+    var centerTitle: String?
+
+    var title: String {
+        switch mode {
+        case .global: "Graph"
+        case .local: "Graph: " + (centerTitle ?? "Note")
+        }
+    }
 }
 
 /// What a new sidebar item is.

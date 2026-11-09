@@ -44,6 +44,12 @@ final class VaultModel {
     /// Waiting for Save / Don't Save / Cancel.
     var pendingAction: PendingAction?
     var errorMessage: String?
+    /// Counts reloads of the document list, which follow every change to
+    /// the index: saves, moves, outside edits and synced changes. Views
+    /// showing indexed data (backlinks, the graph) refresh when it changes.
+    private(set) var indexGeneration = 0
+    /// A line to scroll the editor to once it shows the document.
+    var revealRequest: RevealRequest?
 
     @ObservationIgnored private var vault: Vault?
     /// Syncing the open vault with a server (Settings → Sync).
@@ -119,7 +125,8 @@ final class VaultModel {
             activeTabID = existing.id
             return
         }
-        if inNewTab || activeTab == nil { newTab() }
+        // A graph tab stays open; the document gets a tab of its own.
+        if inNewTab || activeTab == nil || activeTab?.graph != nil { newTab() }
         guard let tab = activeTab else { return }
         perform(.replace(tab: tab.id, with: id))
     }
@@ -142,6 +149,35 @@ final class VaultModel {
         } catch {
             errorMessage = "“\(name)” could not be created. \(Self.describe(error))"
         }
+    }
+
+    /// Opens a document scrolled to `line` (1-based).
+    func open(_ id: Data, line: Int, inNewTab: Bool = false) {
+        revealRequest = RevealRequest(documentID: id, line: line)
+        open(id, inNewTab: inNewTab)
+    }
+
+    // MARK: Graph tabs
+
+    /// Shows the vault's graph, or the active note's neighbourhood, in a
+    /// tab of its own (the existing one if it is already open).
+    func openGraph(local: Bool = false) {
+        let graph: GraphTab
+        if local {
+            guard let document = openDocument else { return }
+            graph = GraphTab(mode: .local(document.id), centerTitle: document.title)
+        } else {
+            graph = GraphTab(mode: .global)
+        }
+        if let existing = tabs.first(where: { $0.graph?.mode == graph.mode }) {
+            activeTabID = existing.id
+            return
+        }
+        var tab = EditorTab()
+        tab.graph = graph
+        let insertAt = tabs.firstIndex { $0.id == activeTabID }.map { $0 + 1 } ?? tabs.endIndex
+        tabs.insert(tab, at: insertAt)
+        activeTabID = tab.id
     }
 
     // MARK: History
@@ -188,6 +224,7 @@ final class VaultModel {
                 tabs[index].forward.removeAll()
             }
             tabs[index].document = OpenDocument(document, text: Self.text(content))
+            tabs[index].graph = nil
         } catch {
             errorMessage = "“\(entry.displayTitle)” could not be opened. \(Self.describe(error))"
             await reloadDocuments()
@@ -393,6 +430,7 @@ final class VaultModel {
                 emptyFolders = emptyFolders.filter { folder in !all.contains { $0.path.hasPrefix(folder + "/") } }
                 indexState = .ready
                 for document in tabs.compactMap(\.document) { await reconcile(document.id) }
+                indexGeneration += 1
             } catch VaultRuntimeError.indexNotReady {
                 // The watcher reports `.indexReady` when the first scan ends.
                 indexState = .indexing
@@ -643,6 +681,95 @@ final class VaultModel {
         return notes
     }
 
+    /// Adds `tag` to the note's `tags` property.
+    func addTag(_ tag: String, to id: Data) async {
+        await editFrontmatter(of: id) { try Frontmatter.addingTag(tag, to: $0) }
+    }
+
+    /// Removes `tag` from the note's `tags` property. Tags in the text stay.
+    func removeTag(_ tag: String, from id: Data) async {
+        await editFrontmatter(of: id) { try Frontmatter.removingTag(tag, from: $0) }
+    }
+
+    /// Every tag in the vault, for suggestions.
+    func vaultTags() async -> [String] {
+        guard let vault else { return [] }
+        var result: [String] = []
+        var offset = 0
+        while let page = try? await vault.tags(limit: 100, offset: offset) {
+            result += page.tags.map(\.tag)
+            guard let next = page.nextOffset, result.count < 2000 else { break }
+            offset = next
+        }
+        return result
+    }
+
+    // MARK: Properties
+
+    /// Sets (or with nil removes) a property of the open document `id`.
+    func setProperty(_ name: String, to value: PropertyValue?, of id: Data) async {
+        await editFrontmatter(of: id) { try Frontmatter.setting(name, to: value, in: $0) }
+    }
+
+    /// Renames a property, keeping its value.
+    func renameProperty(_ name: String, to newName: String, value: PropertyValue, of id: Data) async {
+        let newName = newName.trimmingCharacters(in: .whitespaces)
+        guard !newName.isEmpty, newName != name else { return }
+        await editFrontmatter(of: id) {
+            try Frontmatter.setting(newName, to: value, in: Frontmatter.setting(name, to: nil, in: $0))
+        }
+    }
+
+    /// Changes the frontmatter of the open document `id` by applying
+    /// `edit` to the text in its editor (unsaved edits included), then
+    /// saves it like any other edit. The file is never edited behind the
+    /// editor's back: if the vault has a newer revision, the save stops at
+    /// the usual conflict and nothing is overwritten.
+    @discardableResult
+    func editFrontmatter(of id: Data, _ edit: (Data) throws -> Data) async -> Bool {
+        guard let current = document(id) else { return false }
+        let edited: String
+        do {
+            edited = Self.text(try edit(Data(current.text.utf8)))
+        } catch VaultError.unsupported(let reason) {
+            errorMessage = "The properties of “\(current.title)” couldn’t be changed: \(reason)."
+            return false
+        } catch {
+            errorMessage = "The properties of “\(current.title)” couldn’t be changed. \(Self.describe(error))"
+            return false
+        }
+        guard edited != current.text else { return true }
+        update(id) { $0.text = edited }
+        return await save(id)
+    }
+
+    // MARK: Links and graph (as indexed)
+
+    /// The note's outgoing links, or with `.incoming` its backlinks (with
+    /// the line around each), as of its last indexed revision.
+    func links(of path: String, direction: VaultLinkDirection) async throws -> [VaultLinkMention] {
+        guard let vault else { return [] }
+        var result: [VaultLinkMention] = []
+        var offset = 0
+        while true {
+            let page = try await vault.links(path, direction: direction, limit: 500, offset: offset,
+                                             excerpts: direction == .incoming)
+            result += page.mentions
+            guard let next = page.nextOffset, result.count < 2000 else { return result }
+            offset = next
+        }
+    }
+
+    /// A snapshot of the open vault's link graph; nil without a vault.
+    func graph() async throws -> VaultGraph? {
+        guard let vault else { return nil }
+        return try await vault.graph()
+    }
+
+    /// Changes whenever another vault is opened, so late results for the
+    /// previous one can be told apart.
+    var vaultSession: UUID? { session }
+
     /// Opens a file that isn't a note in its default app.
     func openInDefaultApp(_ path: String) {
         guard let vaultURL else { return }
@@ -697,7 +824,8 @@ final class VaultModel {
 
     // MARK: Helpers
 
-    private func document(_ id: Data?) -> OpenDocument? {
+    /// The open document `id`, in whichever tab shows it.
+    func document(_ id: Data?) -> OpenDocument? {
         guard let id else { return nil }
         return tabs.lazy.compactMap(\.document).first { $0.id == id }
     }
@@ -722,4 +850,11 @@ final class VaultModel {
         default: return "(\(String(describing: error)))"
         }
     }
+}
+
+/// Scroll the editor showing `documentID` to `line`.
+struct RevealRequest: Equatable {
+    let documentID: Data
+    let line: Int
+    let id = UUID()
 }

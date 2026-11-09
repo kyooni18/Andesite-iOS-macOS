@@ -9,12 +9,24 @@ struct MarkdownEditor: View {
     var openWikiLink: ((String) -> Void)?
     /// Called with a clicked `#tag`'s name.
     var openTag: ((String) -> Void)?
+    /// A line to scroll to (a heading, a link); `didReveal` is called once done.
+    var reveal: RevealRequest?
+    var didReveal: (() -> Void)?
+    /// Called with the first visible line (1-based) as the editor scrolls.
+    var onTopLineChange: ((Int) -> Void)?
     @AppStorage(EditorSettings.fontSizeKey) private var fontSize = EditorSettings.defaultFontSize
     @AppStorage(EditorSettings.fontNameKey) private var fontName = ""
+    @State private var navigator = MarkdownEditorNavigator()
 
     var body: some View {
         SegnoMarkdownEditor("Start writing…", text: $text, fontName: resolvedFontName, fontSize: fontSize,
-                            onOpenWikiLink: openWikiLink, onOpenTag: openTag)
+                            onOpenWikiLink: openWikiLink, onOpenTag: openTag, navigator: navigator)
+            .onAppear { navigator.onTopLineChange = onTopLineChange }
+            .onChange(of: reveal, initial: true) { _, request in
+                guard let request else { return }
+                navigator.reveal(line: request.line)
+                didReveal?()
+            }
     }
 
     /// The font name from Settings if an installed font has it, else the default.

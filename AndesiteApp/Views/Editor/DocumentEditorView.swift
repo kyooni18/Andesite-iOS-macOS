@@ -4,6 +4,7 @@ import SwiftUI
 /// needed, its title, then the Markdown editor.
 struct DocumentEditorView: View {
     @Environment(VaultModel.self) private var model
+    @Environment(InspectorModel.self) private var inspector
 
     var body: some View {
         if let document = model.openDocument {
@@ -17,7 +18,10 @@ struct DocumentEditorView: View {
                 }
                 TitleField(document: document)
                     .id(document.id)
-                MarkdownEditor(text: text, openWikiLink: openWikiLink, openTag: { model.tagFilter = $0 })
+                MarkdownEditor(text: text, openWikiLink: openWikiLink, openTag: { model.tagFilter = $0 },
+                               reveal: model.revealRequest?.documentID == document.id ? model.revealRequest : nil,
+                               didReveal: { model.revealRequest = nil },
+                               onTopLineChange: { inspector.visibleLine = $0 })
                     // A fresh editor per document: undo history never crosses documents.
                     .id(document.id)
             }
