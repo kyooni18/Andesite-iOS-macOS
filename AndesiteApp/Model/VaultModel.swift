@@ -516,6 +516,18 @@ final class VaultModel {
         return folder.isEmpty ? trimmed : folder + "/" + trimmed
     }
 
+    // MARK: Search
+
+    /// Full-text search through the backend index; markdown documents only.
+    /// Returns nothing for an empty query or one the index cannot parse.
+    func search(_ query: String) async -> [SearchIndexHit] {
+        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let vault, !query.isEmpty else { return [] }
+        let hits = (try? await vault.search(query, limit: 100)) ?? []
+        let markdown = Set(documents.map(\.id))
+        return hits.filter { markdown.contains($0.entryID) }
+    }
+
     // MARK: Helpers
 
     private func document(_ id: Data?) -> OpenDocument? {

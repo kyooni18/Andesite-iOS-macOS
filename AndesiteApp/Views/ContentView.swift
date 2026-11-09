@@ -8,10 +8,11 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
-            DocumentSidebar(present: { sheet = $0 })
+            DocumentSidebar(present: { sheet = $0 }, toggleSidebar: toggleSidebar)
                 .navigationSplitViewColumnWidth(min: 180, ideal: 240, max: 400)
         } detail: {
-            DetailView(createDocument: createDocument, toggleSidebar: toggleSidebar)
+            DetailView(createDocument: createDocument,
+                       toggleSidebar: showSidebarAction)
         }
         .frame(minWidth: 700, minHeight: 420)
         // No title or toolbar items besides the tabs, which sit in the
@@ -36,6 +37,11 @@ struct ContentView: View {
 
     private func createDocument() {
         model.beginNewItem(.document)
+    }
+
+    /// Offered beside the tabs only while the sidebar is hidden.
+    private var showSidebarAction: (() -> Void)? {
+        columns == .detailOnly ? { toggleSidebar() } : nil
     }
 
     private func toggleSidebar() {
