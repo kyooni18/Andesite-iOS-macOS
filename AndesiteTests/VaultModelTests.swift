@@ -296,3 +296,21 @@ struct VaultModelTests {
         #expect(WikiLinkResolver.resolve("#Heading", in: paths, from: nil) == nil)
     }
 }
+
+@Suite struct SyncCredentialsTests {
+    /// Tokens go to the data-protection keychain, which doesn't ask for the
+    /// login password when the app is rebuilt.
+    @Test func tokensRoundTripInTheDataProtectionKeychain() throws {
+        let account = "test-\(UUID().uuidString)"
+        defer { SyncCredentials.removeToken(for: account) }
+        try SyncCredentials.setToken(String(repeating: "ab", count: 32), for: account)
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                    kSecAttrService as String: "Andesite Sync",
+                                    kSecAttrAccount as String: account,
+                                    kSecUseDataProtectionKeychain as String: true]
+        #expect(SecItemCopyMatching(query as CFDictionary, nil) == errSecSuccess)
+        #expect(SyncCredentials.token(for: account) == String(repeating: "ab", count: 32))
+        SyncCredentials.removeToken(for: account)
+        #expect(SyncCredentials.token(for: account) == nil)
+    }
+}
