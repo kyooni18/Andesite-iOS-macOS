@@ -8,7 +8,11 @@ import AndesiteCore
 struct DocumentTreeView: View {
     @Environment(VaultModel.self) private var model
     let present: (SidebarSheet) -> Void
-    @State private var expandedFolders: Set<String> = []
+    /// Remembered per vault, across launches.
+    private var expandedFolders: Set<String> {
+        get { model.sidebar.expandedFolders }
+        nonmutating set { model.sidebar.expandedFolders = newValue }
+    }
     @State private var isRootTargeted = false
     @FocusState private var isFocused: Bool
     @AppStorage("treeSort") private var sort = TreeOptions.Sort.name

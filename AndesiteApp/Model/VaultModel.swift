@@ -36,6 +36,8 @@ final class VaultModel {
     private(set) var recentVaults: [URL] = []
     /// The server whose vaults are listed and opened from the app.
     let cloud = CloudAccount()
+    /// The sidebar's open folders and search, per vault.
+    let sidebar = SidebarMemory()
     /// The folder selected in the sidebar (vault-relative, no trailing
     /// slash). Selecting one opens nothing; new items go into it.
     var selectedFolder: String?
@@ -371,6 +373,7 @@ final class VaultModel {
                 return
             }
             self.vault = vault
+            sidebar.load(for: path)
             sync.onApplied = { [weak self] in Task { await self?.reloadDocuments() } }
             sync.attach(vault, key: path)
             if remembersVault {
@@ -407,6 +410,7 @@ final class VaultModel {
         if isAccessingScope { vaultURL?.stopAccessingSecurityScopedResource() }
         isAccessingScope = false
         vaultURL = nil
+        sidebar.load(for: nil)
         if forget, remembersVault { VaultBookmark.closedVault() }
         if let vault { await Self.close(vault) }
     }
@@ -431,6 +435,7 @@ final class VaultModel {
                 guard self.session == session else { return }
                 documents = all
                 files = (try? await vault.files()) ?? files
+                sidebar.keepFolders(Self.folderIDs(files.map(\.path) + all.map(\.path), emptyFolders))
                 emptyFolders = emptyFolders.filter { folder in !all.contains { $0.path.hasPrefix(folder + "/") } }
                 indexState = .ready
                 for document in tabs.compactMap(\.document) { await reconcile(document.id) }
@@ -842,6 +847,20 @@ final class VaultModel {
 
     private nonisolated static func text(_ data: Data) -> String {
         String(decoding: data, as: UTF8.self)
+    }
+
+    /// Every folder that holds `paths` or is in `empty`, as tree IDs ("A/", "A/B/").
+    nonisolated static func folderIDs(_ paths: [String], _ empty: Set<String>) -> Set<String> {
+        var ids = Set<String>()
+        for path in paths {
+            var prefix = ""
+            for part in path.split(separator: "/").dropLast() { prefix += part + "/"; ids.insert(prefix) }
+        }
+        for folder in empty {
+            var prefix = ""
+            for part in folder.split(separator: "/") { prefix += part + "/"; ids.insert(prefix) }
+        }
+        return ids
     }
 
     nonisolated static func describe(_ error: Error) -> String {

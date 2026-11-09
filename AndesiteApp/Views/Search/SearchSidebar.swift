@@ -5,9 +5,7 @@ import AndesiteCore
 /// with sorting, then results grouped by note with highlighted lines.
 struct SearchSidebar: View {
     @Environment(VaultModel.self) private var model
-    @State private var query = ""
-    @State private var caseSensitive = false
-    @State private var sort: SearchSort = .nameAscending
+    @AppStorage("searchSort") private var sort: SearchSort = .nameAscending
     @State private var results: [TextSearchResult] = []
     @State private var isSearching = false
     @State private var collapsed: Set<Data> = []
@@ -22,7 +20,8 @@ struct SearchSidebar: View {
 
     private var textSearch: some View {
         VStack(spacing: 0) {
-            SearchField(query: $query, caseSensitive: $caseSensitive,
+            SearchField(query: Bindable(model.sidebar).searchQuery,
+                        caseSensitive: Bindable(model.sidebar).searchCaseSensitive,
                         allCollapsed: !results.isEmpty && collapsed.count == results.count,
                         setAllCollapsed: { collapsed = $0 ? Set(results.map(\.entryID)) : [] })
             if !trimmedQuery.isEmpty {
@@ -47,6 +46,10 @@ struct SearchSidebar: View {
         .disabled(model.vaultURL == nil)
         .task(id: SearchRequest(query: trimmedQuery, caseSensitive: caseSensitive)) { await search() }
     }
+
+    /// The search is remembered per vault, across launches.
+    private var query: String { model.sidebar.searchQuery }
+    private var caseSensitive: Bool { model.sidebar.searchCaseSensitive }
 
     private var trimmedQuery: String { query.trimmingCharacters(in: .whitespaces) }
     private var sorted: [TextSearchResult] { sort.apply(results) }
