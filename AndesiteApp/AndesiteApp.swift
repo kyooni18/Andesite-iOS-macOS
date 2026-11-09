@@ -10,6 +10,7 @@ struct AndesiteApp: App {
         Window("Andesite", id: "main") {
             ContentView()
                 .environment(model)
+                .appAccent()
                 .task {
                     appDelegate.model = model
                     await model.restoreLastVault()

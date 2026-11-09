@@ -11,11 +11,17 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Stepper(value: $fontSize, in: 10...28, step: 1) {
-                Text("Editor font size: \(Int(fontSize)) pt")
+            Section("Appearance") {
+                AccentSettingRow()
+            }
+            Section("Editor") {
+                Stepper(value: $fontSize, in: 10...28, step: 1) {
+                    Text("Font size: \(Int(fontSize)) pt")
+                }
             }
         }
         .formStyle(.grouped)
-        .frame(width: 360)
+        .frame(width: 380)
+        .appAccent()
     }
 }
