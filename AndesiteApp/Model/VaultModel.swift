@@ -41,6 +41,8 @@ final class VaultModel {
     var errorMessage: String?
 
     @ObservationIgnored private var vault: Vault?
+    /// Syncing the open vault with a server (Settings → Sync).
+    let sync = SyncController()
     @ObservationIgnored private var session: UUID?
     @ObservationIgnored private var isAccessingScope = false
     @ObservationIgnored private var isReloading = false
@@ -298,6 +300,8 @@ final class VaultModel {
                 return
             }
             self.vault = vault
+            sync.onApplied = { [weak self] in Task { await self?.reloadDocuments() } }
+            sync.attach(vault, key: path)
             if remembersVault {
                 VaultBookmark.remember(url)
                 recentVaults = VaultBookmark.recent()
@@ -318,6 +322,7 @@ final class VaultModel {
     private func closeVault(forget: Bool) async {
         let vault = self.vault
         self.vault = nil
+        sync.detach()
         session = nil
         documents = []
         emptyFolders = []

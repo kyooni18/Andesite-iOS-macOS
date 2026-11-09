@@ -6,6 +6,7 @@ struct VaultBar: View {
         HStack(spacing: 6) {
             VaultMenu()
             Spacer(minLength: 0)
+            SyncFailureIndicator()
             SettingsLink {
                 Image(systemName: "gearshape")
                     .font(.system(size: 14))

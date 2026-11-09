@@ -21,6 +21,7 @@ struct AndesiteApp: App {
 
         Settings {
             SettingsView()
+                .environment(model)
         }
     }
 }

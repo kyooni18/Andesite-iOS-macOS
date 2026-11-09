@@ -8,25 +8,22 @@ enum EditorSettings {
     static let defaultFontName = "SF Pro"
 }
 
-/// The Settings window (⌘,).
+/// The Settings window (⌘,): General, and Sync for the open vault.
 struct SettingsView: View {
-    @AppStorage(EditorSettings.fontSizeKey) private var fontSize = EditorSettings.defaultFontSize
-    @AppStorage(EditorSettings.fontNameKey) private var fontName = ""
+    enum Tab: String { case general, sync }
+    static let tabKey = "settingsTab"
+    @AppStorage(SettingsView.tabKey) private var tab = Tab.general
 
     var body: some View {
-        Form {
-            Section("Appearance") {
-                AccentSettingRow()
-            }
-            Section("Editor") {
-                TextField("Font", text: $fontName, prompt: Text(EditorSettings.defaultFontName))
-                Stepper(value: $fontSize, in: 10...28, step: 1) {
-                    Text("Font size: \(Int(fontSize)) pt")
-                }
-            }
+        TabView(selection: $tab) {
+            GeneralSettings()
+                .tabItem { Label("General", systemImage: "gearshape") }
+                .tag(Tab.general)
+            SyncSettings()
+                .tabItem { Label("Sync", systemImage: "arrow.triangle.2.circlepath") }
+                .tag(Tab.sync)
         }
-        .formStyle(.grouped)
-        .frame(width: 380)
+        .frame(width: 460)
         .appAccent()
     }
 }
