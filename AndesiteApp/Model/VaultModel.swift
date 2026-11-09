@@ -613,7 +613,7 @@ final class VaultModel {
     /// `newPath`; links to it are updated. Open tabs follow the move.
     func move(_ path: String, to newPath: String) async {
         guard let vault else { return }
-        var destination = Self.normalizedName(newPath.trimmingCharacters(in: .whitespacesAndNewlines))
+        var destination = newPath.trimmingCharacters(in: .whitespacesAndNewlines)
         while destination.hasSuffix("/") { destination.removeLast() }
         guard !destination.isEmpty, destination != path else { return }
         do {
@@ -817,7 +817,7 @@ final class VaultModel {
     }
 
     private nonisolated static func relativePath(_ name: String, in folder: String) -> String? {
-        let trimmed = normalizedName(name.trimmingCharacters(in: .whitespacesAndNewlines))
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
         return folder.isEmpty ? trimmed : folder + "/" + trimmed
     }
