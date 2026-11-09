@@ -13,6 +13,14 @@ struct SearchSidebar: View {
     @State private var collapsed: Set<Data> = []
 
     var body: some View {
+        if let tag = model.tagFilter {
+            TaggedNotesList(tag: tag)
+        } else {
+            textSearch
+        }
+    }
+
+    private var textSearch: some View {
         VStack(spacing: 0) {
             SearchField(query: $query, caseSensitive: $caseSensitive,
                         allCollapsed: !results.isEmpty && collapsed.count == results.count,

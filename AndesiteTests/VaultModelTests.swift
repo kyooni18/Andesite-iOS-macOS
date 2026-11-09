@@ -228,6 +228,14 @@ struct VaultModelTests {
         #expect(model.vaultURL == nil && model.documents.isEmpty)
     }
 
+    @Test func notesWithATagIncludeInlineAndPropertyTags() async throws {
+        try write("Welcome.md", "# Welcome\nAbout #음질 things.\n")
+        try write("Projects/Plans.md", "---\ntags: [음질]\n---\n# Plans\n")
+        let model = try await openWelcome()
+        defer { cleanUp(model) }
+        #expect(await model.notes(taggedWith: "음질").map(\.path).sorted() == ["Projects/Plans.md", "Welcome.md"])
+    }
+
     // MARK: Helpers
 
     private func openWelcome() async throws -> VaultModel {

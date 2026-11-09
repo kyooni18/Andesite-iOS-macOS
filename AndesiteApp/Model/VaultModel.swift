@@ -626,6 +626,18 @@ final class VaultModel {
         if let created = await createDocument(named: name, in: folder) { titleFocusRequest = created }
     }
 
+    // MARK: Tags
+
+    /// The tag whose notes the search sidebar lists, after a `#tag` is clicked.
+    var tagFilter: String?
+
+    /// The notes with `tag`, in their `tags` property or written in the text.
+    func notes(taggedWith tag: String) async -> [IndexedDocument] {
+        guard let vault, let filter = try? ObsidianFilter(tag: tag),
+              let page = try? await vault.documents(limit: 500, filter: filter) else { return [] }
+        return page.documents
+    }
+
     /// Opens a file that isn't a note in its default app.
     func openInDefaultApp(_ path: String) {
         guard let vaultURL else { return }

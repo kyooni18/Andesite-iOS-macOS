@@ -17,7 +17,7 @@ struct DocumentEditorView: View {
                 }
                 TitleField(document: document)
                     .id(document.id)
-                MarkdownEditor(text: text, openWikiLink: openWikiLink)
+                MarkdownEditor(text: text, openWikiLink: openWikiLink, openTag: { model.tagFilter = $0 })
                     // A fresh editor per document: undo history never crosses documents.
                     .id(document.id)
             }
