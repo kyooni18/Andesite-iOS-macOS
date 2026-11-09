@@ -27,6 +27,8 @@ final class VaultModel {
     /// Never empty: with nothing else open there is one empty "New Tab".
     private(set) var tabs: [EditorTab]
     private(set) var activeTabID: UUID?
+    /// Previously opened vaults, most recent first (remembered in UserDefaults).
+    private(set) var recentVaults: [URL] = []
     /// The folder selected in the sidebar (vault-relative, no trailing
     /// slash). Selecting one opens nothing; new items go into it.
     var selectedFolder: String?
@@ -53,6 +55,7 @@ final class VaultModel {
         let tab = EditorTab()
         tabs = [tab]
         activeTabID = tab.id
+        if remembersVault { recentVaults = VaultBookmark.recent() }
     }
 
     var vaultName: String? { vaultURL?.lastPathComponent }
@@ -235,11 +238,18 @@ final class VaultModel {
                 return
             }
             self.vault = vault
-            if remembersVault { VaultBookmark.remember(url) }
+            if remembersVault {
+                VaultBookmark.remember(url)
+                recentVaults = VaultBookmark.recent()
+            }
             await reloadDocuments()
         } catch {
             guard self.session == session else { return }
             await closeVault(forget: true)
+            if remembersVault {
+                VaultBookmark.remove(url)
+                recentVaults = VaultBookmark.recent()
+            }
             errorMessage = "“\(url.lastPathComponent)” could not be opened as a vault. \(Self.describe(error))"
         }
     }
@@ -260,7 +270,7 @@ final class VaultModel {
         if isAccessingScope { vaultURL?.stopAccessingSecurityScopedResource() }
         isAccessingScope = false
         vaultURL = nil
-        if forget, remembersVault { VaultBookmark.forget() }
+        if forget, remembersVault { VaultBookmark.closedVault() }
         if let vault { await Self.close(vault) }
     }
 
@@ -518,14 +528,11 @@ final class VaultModel {
 
     // MARK: Search
 
-    /// Full-text search through the backend index; markdown documents only.
-    /// Returns nothing for an empty query or one the index cannot parse.
-    func search(_ query: String) async -> [SearchIndexHit] {
-        let query = query.trimmingCharacters(in: .whitespacesAndNewlines)
+    /// Finds `query` anywhere in the notes (substring matching, through the
+    /// backend). Throws `CancellationError` when the calling task is cancelled.
+    func searchText(_ query: String, caseSensitive: Bool) async throws -> [TextSearchResult] {
         guard let vault, !query.isEmpty else { return [] }
-        let hits = (try? await vault.search(query, limit: 100)) ?? []
-        let markdown = Set(documents.map(\.id))
-        return hits.filter { markdown.contains($0.entryID) }
+        return try await vault.searchText(query, caseSensitive: caseSensitive)
     }
 
     // MARK: Helpers

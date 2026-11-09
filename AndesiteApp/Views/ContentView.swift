@@ -15,9 +15,19 @@ struct ContentView: View {
                        toggleSidebar: showSidebarAction)
         }
         .frame(minWidth: 700, minHeight: 420)
-        // No title or toolbar items besides the tabs, which sit in the
-        // title-bar row beside the window controls.
+        // No title: the sidebar header and the tab strip draw the title-bar row.
         .toolbar(removing: .title)
+        .toolbar {
+            // An empty, invisible item keeps the full-height title bar, so the
+            // window controls sit inset and level with the sidebar header and
+            // the tab strip, which draw themselves in that row.
+            ToolbarItem {
+                Color.clear.frame(width: 1, height: 1).accessibilityHidden(true)
+            }
+            .sharedBackgroundVisibility(.hidden)
+        }
+        // Let the tab strip, drawn under the title bar, show through.
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         .navigationTitle(model.openDocument?.title ?? model.vaultName ?? "Andesite")
         .focusedSceneValue(\.newDocumentAction, newDocumentAction)
         .sheet(item: $sheet, content: sheetContent)

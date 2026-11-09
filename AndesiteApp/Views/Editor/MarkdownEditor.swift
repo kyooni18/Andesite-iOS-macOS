@@ -6,8 +6,16 @@ import AndesiteMarkdownUI
 struct MarkdownEditor: View {
     @Binding var text: String
     @AppStorage(EditorSettings.fontSizeKey) private var fontSize = EditorSettings.defaultFontSize
+    @AppStorage(EditorSettings.fontNameKey) private var fontName = ""
 
     var body: some View {
-        SegnoMarkdownEditor("Start writing…", text: $text, fontSize: fontSize)
+        SegnoMarkdownEditor("Start writing…", text: $text, fontName: resolvedFontName, fontSize: fontSize)
+    }
+
+    /// The font name from Settings if an installed font has it, else the default.
+    private var resolvedFontName: String {
+        let name = fontName.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty, NSFont(name: name, size: fontSize) != nil else { return EditorSettings.defaultFontName }
+        return name
     }
 }

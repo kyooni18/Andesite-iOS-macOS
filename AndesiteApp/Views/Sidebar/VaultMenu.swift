@@ -1,11 +1,29 @@
 import SwiftUI
 
-/// Shows the open vault's name; opens, switches or closes vaults.
+/// Shows the open vault's name; switches to a remembered vault, opens
+/// another, or closes this one.
 struct VaultMenu: View {
     @Environment(VaultModel.self) private var model
 
     var body: some View {
         Menu {
+            if !model.recentVaults.isEmpty {
+                Section("Recent Vaults") {
+                    ForEach(model.recentVaults, id: \.self) { url in
+                        Button {
+                            model.requestOpenVault(url)
+                        } label: {
+                            if url.standardizedFileURL == model.vaultURL?.standardizedFileURL {
+                                Label(url.lastPathComponent, systemImage: "checkmark")
+                            } else {
+                                Text(url.lastPathComponent)
+                            }
+                        }
+                        .help(url.path(percentEncoded: false))
+                    }
+                }
+                Divider()
+            }
             Button("Open Vault…") { VaultPicker.openVault(in: model) }
             if model.vaultURL != nil {
                 Button("Close Vault") { model.requestCloseVault() }

@@ -29,8 +29,7 @@ struct VaultModelTests {
         #expect(model.documents.count == 122)
         #expect(model.documents.first?.path == "Note 1.md")
         #expect(!model.documents.contains { $0.path == "picture.png" })
-        #expect(await model.search("welcome").map(\.path) == ["Welcome.md"])
-        #expect(await model.search("  ").isEmpty)
+        #expect(try await model.searchText("elcom", caseSensitive: false).map(\.path) == ["Welcome.md"])
 
         let welcome = try #require(model.documents.first { $0.path == "Welcome.md" })
         model.open(welcome.id)

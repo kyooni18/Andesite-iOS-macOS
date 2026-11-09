@@ -1,33 +1,76 @@
 import SwiftUI
 
-/// The tabs in the window's title-bar row, followed by a button that adds
-/// an empty tab. Scrolls sideways when the tabs don't fit.
+/// The tab strip across the top of the editor column, level with the
+/// window controls: the tabs sitting on the strip's bottom edge, a button
+/// for an empty tab, and at the right end a menu of all tabs.
 struct TabBar: View {
-    static let height: CGFloat = 30
+    static let height: CGFloat = SidebarHeader.height
 
     @Environment(VaultModel.self) private var model
+    /// Set only while the sidebar is hidden, so it can be shown again.
+    let showSidebar: (() -> Void)?
 
     var body: some View {
-        HStack(spacing: 4) {
+        HStack(alignment: .bottom, spacing: 0) {
+            if let showSidebar {
+                PlainIconButton(systemImage: "sidebar.left", help: "Show Sidebar", action: showSidebar)
+                    .frame(height: TabItem.height)
+                    .padding(.leading, SidebarHeader.windowControlsWidth)
+            }
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 2) {
+                HStack(alignment: .bottom, spacing: 0) {
                     ForEach(Array(model.tabs.enumerated()), id: \.element.id) { index, tab in
                         TabItem(tab: tab, number: index + 1, isActive: tab.id == model.activeTabID)
                     }
+                    PlainIconButton(systemImage: "plus", help: "New Tab (⌘T)", action: model.newTab)
+                        .frame(height: TabItem.height)
+                        .padding(.leading, 2)
+                }
+                .padding(.leading, 4)
+            }
+            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+            TabListMenu()
+                .frame(height: TabItem.height)
+                .padding(.trailing, 8)
+        }
+        .frame(height: Self.height, alignment: .bottom)
+        .background(alignment: .bottom) {
+            // The strip's bottom edge; the active tab covers it to join the editor.
+            Divider()
+        }
+        // A tone of its own, so the active tab (the editor's colour) stands out.
+        .background(Color.primary.opacity(0.045))
+    }
+}
+
+/// Lists every tab; choosing one switches to it.
+private struct TabListMenu: View {
+    @Environment(VaultModel.self) private var model
+
+    var body: some View {
+        Menu {
+            ForEach(model.tabs) { tab in
+                Button {
+                    model.activateTab(tab.id)
+                } label: {
+                    if tab.id == model.activeTabID {
+                        Label(tab.title, systemImage: "checkmark")
+                    } else {
+                        Text(tab.title)
+                    }
                 }
             }
-            .fixedSize(horizontal: model.tabs.count < 4, vertical: false)
-            Button(action: model.newTab) {
-                Image(systemName: "plus")
-                    .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 26, height: 26)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .help("New Tab (⌘T)")
-            Spacer(minLength: 0)
+        } label: {
+            Image(systemName: "chevron.down")
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(.secondary)
+                .frame(width: 28, height: 24)
+                .contentShape(Rectangle())
         }
-        .frame(height: Self.height)
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("All Tabs")
     }
 }

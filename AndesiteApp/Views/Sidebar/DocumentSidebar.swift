@@ -10,6 +10,8 @@ struct DocumentSidebar: View {
     var body: some View {
         VStack(spacing: 0) {
             SidebarHeader(mode: $mode, toggleSidebar: toggleSidebar)
+                .padding(.leading, 3)
+            Divider()
             switch mode {
             case .files:
                 SidebarActions()

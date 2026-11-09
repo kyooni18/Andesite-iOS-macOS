@@ -8,7 +8,7 @@ struct DocumentEditorView: View {
     var body: some View {
         if let document = model.openDocument {
             VStack(spacing: 0) {
-                PathBar(vaultName: model.vaultName, document: document)
+                PathBar(document: document)
                 Divider()
                 if document.hasConflict {
                     ConflictBanner()

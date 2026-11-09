@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// The active document's location in the vault, as "Vault / Folder / Note".
+/// The active document's location in the vault, as "Folder / Note".
 struct PathBar: View {
-    let vaultName: String?
     let document: OpenDocument
 
     var body: some View {
@@ -24,6 +23,6 @@ struct PathBar: View {
 
     private var components: [String] {
         let folders = document.path.split(separator: "/").dropLast().map(String.init)
-        return [vaultName].compactMap { $0 } + folders + [document.title]
+        return folders + [document.title]
     }
 }

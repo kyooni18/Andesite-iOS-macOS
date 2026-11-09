@@ -17,6 +17,7 @@ struct SidebarActions: View {
         }
         .disabled(model.vaultURL == nil)
         .padding(.horizontal, 10)
-        .frame(height: 34)
+        .padding(.vertical, 6)
+        .frame(height: 40)
     }
 }
