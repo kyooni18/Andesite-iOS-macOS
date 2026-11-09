@@ -131,7 +131,7 @@ private struct TabCard: View {
             body = body[end.upperBound...].drop(while: { $0 == "\n" || $0 == "-" })
         }
         let trimmed = body.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "Empty note" : trimmed
+        return trimmed.isEmpty ? String(localized: "Empty note") : trimmed
     }
 }
 

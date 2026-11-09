@@ -3,7 +3,7 @@ import SwiftUI
 /// An icon-only button with no bezel or glass; a faint fill on hover.
 struct PlainIconButton: View {
     let systemImage: String
-    let help: String
+    let help: LocalizedStringKey
     let action: () -> Void
     @State private var isHovering = false
 

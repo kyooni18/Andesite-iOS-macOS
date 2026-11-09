@@ -70,7 +70,7 @@ final class AppState {
         if openVault == ref, model.vaultURL != nil { return }
         if model.vaultURL != nil {
             guard await model.closeAndWait() else {
-                model.errorMessage = "The open notes couldn’t be saved, so the vault was left open."
+                model.errorMessage = String(localized: "The open notes couldn’t be saved, so the vault was left open.")
                 return
             }
         }

@@ -464,7 +464,7 @@ final class VaultModel {
                 indexState = .indexing
             } catch {
                 guard self.session == session else { return }
-                errorMessage = "The document list could not be loaded. \(Self.describe(error))"
+                errorMessage = String(localized: "The document list could not be loaded. \(Self.describe(error))")
             }
         } while reloadAgain && self.session == session
     }
@@ -766,10 +766,10 @@ final class VaultModel {
         do {
             edited = Self.text(try edit(Data(current.text.utf8)))
         } catch VaultError.unsupported(let reason) {
-            errorMessage = "The properties of “\(current.title)” couldn’t be changed: \(reason)."
+            errorMessage = String(localized: "The properties of “\(current.title)” couldn’t be changed: \(reason).")
             return false
         } catch {
-            errorMessage = "The properties of “\(current.title)” couldn’t be changed. \(Self.describe(error))"
+            errorMessage = String(localized: "The properties of “\(current.title)” couldn’t be changed. \(Self.describe(error))")
             return false
         }
         guard edited != current.text else { return true }
@@ -898,10 +898,10 @@ final class VaultModel {
     nonisolated static func describe(_ error: Error) -> String {
         switch error {
         case let error as VaultError: return error.description.prefix(1).uppercased() + error.description.dropFirst() + "."
-        case ProcessLockError.unavailable: return "It is already open in another window or app."
-        case VaultOpenError.stateHistoryRequiresMigration: return "The folder was moved or copied from another vault."
+        case ProcessLockError.unavailable: return String(localized: "It is already open in another window or app.")
+        case VaultOpenError.stateHistoryRequiresMigration: return String(localized: "The folder was moved or copied from another vault.")
         case VaultPathRegistryError.invalidVaultPath, VaultPathRegistryError.invalidDirectory:
-            return "The folder or one of its parent folders can't be used."
+            return String(localized: "The folder or one of its parent folders can't be used.")
         default: return "(\(String(describing: error)))"
         }
     }

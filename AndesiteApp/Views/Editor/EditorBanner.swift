@@ -4,7 +4,7 @@ import SwiftUI
 struct EditorBanner<Actions: View>: View {
     let systemImage: String
     let tint: Color
-    let message: String
+    let message: LocalizedStringKey
     @ViewBuilder let actions: Actions
 
     var body: some View {

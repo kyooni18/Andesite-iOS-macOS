@@ -36,7 +36,7 @@ struct BacklinksSection: View {
                                         .lineLimit(3)
                                         .padding(.leading, 18)
                                 }
-                                .help(mention.line.map { "Line \($0)" } ?? "")
+                                .help(mention.line.map { String(localized: "Line \($0)") } ?? "")
                             }
                         }
                     }

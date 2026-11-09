@@ -117,20 +117,20 @@ final class SyncController {
         let anyToken = String(repeating: "0", count: 64)
         let url = URL(string: server)
         if server.isEmpty {
-            errors.server = "Enter the server’s address."
+            errors.server = String(localized: "Enter the server’s address.")
         } else if url.map({ (try? SyncClient(destination: $0, token: anyToken)) == nil }) ?? true {
-            errors.server = "Use an https:// address, or http:// for this Mac only (localhost or 127.0.0.1), with no path after the port."
+            errors.server = String(localized: "Use an https:// address, or http:// for this Mac only (localhost or 127.0.0.1), with no path after the port.")
         }
         let tokenToCheck = newToken ?? SyncCredentials.token(for: key) ?? ""
         if tokenToCheck.isEmpty {
-            errors.token = "Enter the access token the server was started with."
+            errors.token = String(localized: "Enter the access token the server was started with.")
         } else if (try? SyncClient(destination: URL(string: "https://localhost")!, token: tokenToCheck)) == nil {
-            errors.token = "The token must be 64 hexadecimal digits (0–9, a–f), the server’s ANDESITE_API_TOKEN."
+            errors.token = String(localized: "The token must be 64 hexadecimal digits (0–9, a–f), the server’s ANDESITE_API_TOKEN.")
         }
         guard errors.server == nil, errors.token == nil else { throw errors }
         if let newToken {
             do { try SyncCredentials.setToken(newToken, for: key) } catch {
-                throw FieldErrors(token: "The token could not be saved in the Keychain. \(error.localizedDescription)")
+                throw FieldErrors(token: String(localized: "The token could not be saved in the Keychain. \(error.localizedDescription)"))
             }
         }
         let configuration = SyncConfiguration(server: server, interval: interval, vault: remoteVault)
@@ -294,16 +294,16 @@ final class SyncController {
         let host = server.host(percentEncoded: false) ?? server.absoluteString
         switch error {
         case SyncTransportError.rejected(401, _), SyncTransportError.rejected(403, _):
-            return "The server refused the access token. Check that it matches the server’s ANDESITE_API_TOKEN."
+            return String(localized: "The server refused the access token. Check that it matches the server’s ANDESITE_API_TOKEN.")
         case SyncTransportError.rejected(let status, let message):
-            return "The server answered \(status)\(message.isEmpty ? "" : ": \(message)")."
+            return String(localized: "The server answered \(status)\(message.isEmpty ? "" : ": \(message)").")
         case SyncTransportError.invalidResponse:
             return "\(host) answered, but not like an Andesite server. Check the address."
         case let error as URLError where [.cannotConnectToHost, .cannotFindHost, .timedOut, .notConnectedToInternet,
                                            .networkConnectionLost, .dnsLookupFailed].contains(error.code):
-            return "Couldn’t reach \(host). Check that the server is running and this Mac is online."
+            return String(localized: "Couldn’t reach \(host). Check that the server is running and this Mac is online.")
         case let error as URLError where error.code == .serverCertificateUntrusted || error.code == .secureConnectionFailed:
-            return "The secure connection to \(host) failed. Check its HTTPS certificate."
+            return String(localized: "The secure connection to \(host) failed. Check its HTTPS certificate.")
         default:
             return error.localizedDescription
         }

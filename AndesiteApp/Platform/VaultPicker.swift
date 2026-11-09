@@ -5,8 +5,8 @@ import AppKit
 enum VaultPicker {
     static func chooseVault() async -> URL? {
         let panel = NSOpenPanel()
-        panel.title = "Open Vault"
-        panel.message = "Choose a folder of Markdown notes."
+        panel.title = String(localized: "Open Vault")
+        panel.message = String(localized: "Choose a folder of Markdown notes.")
         panel.prompt = "Open"
         panel.canChooseDirectories = true
         panel.canChooseFiles = false

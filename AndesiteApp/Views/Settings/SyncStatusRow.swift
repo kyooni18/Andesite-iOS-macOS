@@ -49,9 +49,9 @@ struct SyncStatusRow: View {
     private func details(_ r: SyncReport) -> [String] {
         var lines: [String] = []
         if r.received == 0, r.sent == 0 {
-            lines.append("Everything was already up to date.")
+            lines.append(String(localized: "Everything was already up to date."))
         } else {
-            lines.append("Received \(r.received), sent \(r.sent) changes.")
+            lines.append(String(localized: "Received \(r.received), sent \(r.sent) changes."))
         }
         if r.conflicts > 0 {
             lines.append("\(r.conflicts) note\(r.conflicts == 1 ? " was" : "s were") edited in both places; both versions are kept as separate notes.")

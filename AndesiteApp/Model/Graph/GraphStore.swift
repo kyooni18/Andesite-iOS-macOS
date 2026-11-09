@@ -52,7 +52,7 @@ final class GraphStore {
                 // The next index change (the first scan ending) loads it.
             } catch {
                 guard !Task.isCancelled else { return }
-                failure = "The graph couldn’t be loaded. (\(error))"
+                failure = String(localized: "The graph couldn’t be loaded. (\(error))")
             }
             if !Task.isCancelled { isLoading = false }
         }

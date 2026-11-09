@@ -67,7 +67,7 @@ struct SyncSettings: View {
                 ForEach(SyncInterval.allCases) { Text($0.label).tag($0) }
             }
         } header: {
-            Text("Sync “\(model.vaultName ?? "this vault")” with a server")
+            Text("Sync “\(model.vaultName ?? String(localized: "this vault"))” with a server")
         }
     }
 
@@ -116,7 +116,7 @@ struct SyncSettings: View {
             case .existing(let existing): name = existing
             case .create(let new):
                 do { try await sync.createRemoteVault(new, server: server, token: token) } catch {
-                    serverError = "Couldn’t create “\(new)” on the server. \(SyncController.describe(error, server: URL(string: server) ?? URL(fileURLWithPath: "/")))"
+                    serverError = String(localized: "Couldn’t create “\(new)” on the server. \(SyncController.describe(error, server: URL(string: server) ?? URL(fileURLWithPath: "/")))")
                     return
                 }
                 name = new

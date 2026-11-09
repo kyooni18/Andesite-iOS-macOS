@@ -14,11 +14,11 @@ enum SyncInterval: Int, Codable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .live: "As changes happen"
-        case .manual: "Only when I choose Sync Now"
-        case .oneMinute: "Every minute"
-        case .fiveMinutes: "Every 5 minutes"
-        case .fifteenMinutes: "Every 15 minutes"
+        case .live: String(localized: "As changes happen")
+        case .manual: String(localized: "Only when I choose Sync Now")
+        case .oneMinute: String(localized: "Every minute")
+        case .fiveMinutes: String(localized: "Every 5 minutes")
+        case .fifteenMinutes: String(localized: "Every 15 minutes")
         }
     }
 }

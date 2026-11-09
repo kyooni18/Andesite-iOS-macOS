@@ -9,10 +9,10 @@ enum SearchSort: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .nameAscending: "File name (A to Z)"
-        case .nameDescending: "File name (Z to A)"
-        case .mostMatches: "Most matches"
-        case .path: "Path"
+        case .nameAscending: String(localized: "File name (A to Z)")
+        case .nameDescending: String(localized: "File name (Z to A)")
+        case .mostMatches: String(localized: "Most matches")
+        case .path: String(localized: "Path")
         }
     }
 

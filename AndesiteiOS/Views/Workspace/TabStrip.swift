@@ -215,7 +215,7 @@ private struct NoteMenu: View {
 /// A plain icon button sized for a finger, for the bars.
 struct BarButton: View {
     let systemImage: String
-    let label: String
+    let label: LocalizedStringKey
     let action: () -> Void
 
     var body: some View {

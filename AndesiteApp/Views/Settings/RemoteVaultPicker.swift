@@ -70,7 +70,7 @@ struct RemoteVaultPicker: View {
             guard !Task.isCancelled else { return }
             names = nil
             if !server.isEmpty, model.sync.hasToken || !token.isEmpty {
-                loadError = "Couldn’t list the server’s vaults. Check the address and token."
+                loadError = String(localized: "Couldn’t list the server’s vaults. Check the address and token.")
             }
         }
     }

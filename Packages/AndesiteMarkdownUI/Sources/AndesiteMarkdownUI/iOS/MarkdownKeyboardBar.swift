@@ -48,8 +48,8 @@ final class MarkdownKeyboardBar: UIInputView {
         row.axis = .horizontal
         row.spacing = 2
         row.translatesAutoresizingMaskIntoConstraints = false
-        for (format, symbol, title, label) in Self.items {
-            let button = makeButton(symbol: symbol, title: title, label: label) { [weak self] in
+        for (format, symbol, title, _) in Self.items {
+            let button = makeButton(symbol: symbol, title: title, label: format.title) { [weak self] in
                 self?.textView?.apply(format)
                 self?.updateHistory()
             }
@@ -57,15 +57,15 @@ final class MarkdownKeyboardBar: UIInputView {
         }
         scroll.addSubview(row)
 
-        let undo = makeButton(symbol: "arrow.uturn.backward", title: "", label: "Undo") { [weak self] in
+        let undo = makeButton(symbol: "arrow.uturn.backward", title: "", label: String(localized: "Undo", bundle: .module)) { [weak self] in
             self?.textView?.undoManager?.undo()
             self?.updateHistory()
         }
-        let redo = makeButton(symbol: "arrow.uturn.forward", title: "", label: "Redo") { [weak self] in
+        let redo = makeButton(symbol: "arrow.uturn.forward", title: "", label: String(localized: "Redo", bundle: .module)) { [weak self] in
             self?.textView?.undoManager?.redo()
             self?.updateHistory()
         }
-        let hide = makeButton(symbol: "keyboard.chevron.compact.down", title: "", label: "Hide Keyboard") { [weak self] in
+        let hide = makeButton(symbol: "keyboard.chevron.compact.down", title: "", label: String(localized: "Hide Keyboard", bundle: .module)) { [weak self] in
             _ = self?.textView?.resignFirstResponder()
         }
         undoButton = undo

@@ -163,7 +163,7 @@ private struct VaultSwitcher: View {
             HStack(spacing: 6) {
                 Image(systemName: state.openVault?.isCloud == true ? "externaldrive.connected.to.line.below" : "folder")
                     .foregroundStyle(.secondary)
-                Text(model.vaultName ?? state.openVault?.name ?? "Vault")
+                Text(model.vaultName ?? state.openVault?.name ?? String(localized: "Vault"))
                     .font(.title3.weight(.semibold))
                     .lineLimit(1)
                 Image(systemName: "chevron.up.chevron.down")
@@ -178,7 +178,7 @@ private struct VaultSwitcher: View {
         .menuStyle(.button)
         .buttonStyle(.plain)
         .hoverEffect(.highlight)
-        .accessibilityLabel("Vault: \(model.vaultName ?? "none"). Switch Vault")
+        .accessibilityLabel("Vault: \(model.vaultName ?? String(localized: "none")). Switch Vault")
     }
 
     private func vaultButton(_ ref: VaultRef, systemImage: String) -> some View {

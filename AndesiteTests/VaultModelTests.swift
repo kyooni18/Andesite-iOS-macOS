@@ -325,7 +325,7 @@ struct VaultModelTests {
         try await until { model.openDocument?.id == plans.id }
         #expect(model.tabs.count == 4 && model.tabs.filter { $0.graph != nil }.count == 2)
         model.openGraph()  // already open: switches to it
-        #expect(model.tabs.count == 4 && model.activeTab?.title == "Graph")
+        #expect(model.tabs.count == 4 && model.activeTab?.graph?.mode == .global)
 
         let graph = try #require(try await model.graph())
         let data = GraphData(graph)

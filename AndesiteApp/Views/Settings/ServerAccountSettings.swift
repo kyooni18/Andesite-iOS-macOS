@@ -94,7 +94,7 @@ struct ServerAccountSettings: View {
 /// Guidance under a field, replaced by the field's error when it has one.
 struct FieldNote: View {
     let error: String?
-    let help: String
+    let help: LocalizedStringKey
 
     var body: some View {
         Group {

@@ -20,7 +20,7 @@ struct OutlineSection: View {
                         InspectorRow(isSelected: heading.line == current) {
                             model.revealRequest = RevealRequest(documentID: document.id, line: heading.line)
                         } label: {
-                            Text(heading.title.isEmpty ? "Untitled heading" : heading.title)
+                            Text(heading.title.isEmpty ? String(localized: "Untitled heading") : heading.title)
                                 .font(.system(size: 12.5, weight: heading.depth == 0 ? .medium : .regular))
                                 .foregroundStyle(heading.line == current ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
                                 .lineLimit(1)

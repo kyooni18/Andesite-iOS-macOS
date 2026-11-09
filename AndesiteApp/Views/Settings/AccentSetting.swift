@@ -14,9 +14,9 @@ enum AccentChoice: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .andesite: "Andesite"
-        case .neutral: "Neutral"
-        case .system: "System"
-        case .custom: "Custom"
+        case .neutral: String(localized: "Neutral")
+        case .system: String(localized: "System")
+        case .custom: String(localized: "Custom")
         default: rawValue.capitalized
         }
     }

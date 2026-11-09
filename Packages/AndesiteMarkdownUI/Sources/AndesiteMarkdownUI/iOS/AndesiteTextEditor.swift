@@ -48,7 +48,7 @@ public struct AndesiteTextEditor: UIViewRepresentable {
         view.text = text
         view.restyleAll()
         view.isEditable = isEditable
-        view.accessibilityLabel = "Note text"
+        view.accessibilityLabel = String(localized: "Note text", bundle: .module)
         view.onTextChange = { [weak coordinator = context.coordinator] text in coordinator?.push(text) }
         navigator?.attach(to: view)
         context.coordinator.lastText = text

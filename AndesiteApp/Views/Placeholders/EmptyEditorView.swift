@@ -22,7 +22,7 @@ struct EmptyEditorView: View {
 
 /// A text-only action with its keyboard shortcut.
 private struct ActionRow: View {
-    let title: String
+    let title: LocalizedStringKey
     let shortcut: String?
     let action: () -> Void
 

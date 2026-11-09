@@ -108,7 +108,7 @@ struct DocumentTreeView: View {
 
     private var deletionTitle: String {
         let name = model.deletionRequest?.split(separator: "/").last.map(String.init) ?? ""
-        return "Delete “\(name.hasSuffix(".md") ? String(name.dropLast(3)) : name)”?"
+        return String(localized: "Delete “\(name.hasSuffix(".md") ? String(name.dropLast(3)) : name)”?")
     }
 
     private func moveItems(_ paths: [String], into folder: String) -> Bool {

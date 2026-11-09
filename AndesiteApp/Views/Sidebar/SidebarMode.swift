@@ -13,8 +13,8 @@ enum SidebarMode: String, CaseIterable {
 
     var help: String {
         switch self {
-        case .files: "Files"
-        case .search: "Search"
+        case .files: String(localized: "Files")
+        case .search: String(localized: "Search")
         }
     }
 }

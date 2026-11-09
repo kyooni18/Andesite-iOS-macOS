@@ -10,12 +10,12 @@ enum PropertyKind: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .text: "Text"
-        case .number: "Number"
-        case .checkbox: "Checkbox"
-        case .date: "Date"
-        case .datetime: "Date & Time"
-        case .list: "List"
+        case .text: String(localized: "Text")
+        case .number: String(localized: "Number")
+        case .checkbox: String(localized: "Checkbox")
+        case .date: String(localized: "Date")
+        case .datetime: String(localized: "Date & Time")
+        case .list: String(localized: "List")
         }
     }
 

@@ -8,12 +8,12 @@ enum InspectorPane: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .outline: "Outline"
-        case .properties: "Properties"
-        case .tags: "Tags"
-        case .backlinks: "Backlinks"
-        case .outgoing: "Outgoing Links"
-        case .graph: "Local Graph"
+        case .outline: String(localized: "Outline")
+        case .properties: String(localized: "Properties")
+        case .tags: String(localized: "Tags")
+        case .backlinks: String(localized: "Backlinks")
+        case .outgoing: String(localized: "Outgoing Links")
+        case .graph: String(localized: "Local Graph")
         }
     }
 
@@ -122,12 +122,12 @@ struct InspectorUpdater: View {
 
 /// A pane's title (with a count and an optional action), then its content.
 struct InspectorSection<Content: View, Accessory: View>: View {
-    let title: String
+    let title: LocalizedStringKey
     var count: Int?
     @ViewBuilder let content: () -> Content
     @ViewBuilder let accessory: () -> Accessory
 
-    init(_ title: String, id: String, count: Int? = nil,
+    init(_ title: LocalizedStringKey, id: String, count: Int? = nil,
          @ViewBuilder content: @escaping () -> Content,
          @ViewBuilder accessory: @escaping () -> Accessory = { EmptyView() }) {
         self.title = title
@@ -189,9 +189,9 @@ private struct InspectorTabButton: View {
 
 /// A short line of tertiary text, for a section with nothing to show.
 struct InspectorPlaceholder: View {
-    let text: String
+    let text: LocalizedStringKey
 
-    init(_ text: String) { self.text = text }
+    init(_ text: LocalizedStringKey) { self.text = text }
 
     var body: some View {
         Text(text)

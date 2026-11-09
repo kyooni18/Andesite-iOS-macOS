@@ -12,9 +12,9 @@ enum AppearanceChoice: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .system: "System"
-        case .light: "Light"
-        case .dark: "Dark"
+        case .system: String(localized: "System")
+        case .light: String(localized: "Light")
+        case .dark: String(localized: "Dark")
         }
     }
 
@@ -60,7 +60,7 @@ enum EditorFonts {
     static let text = ["", "Georgia", "Palatino", "Avenir Next", "Charter", "Iowan Old Style", "Helvetica Neue", "Menlo"]
     static let code = ["", "Menlo", "Courier New"]
 
-    static func title(_ name: String) -> String { name.isEmpty ? "System" : name }
+    static func title(_ name: String) -> String { name.isEmpty ? String(localized: "System") : name }
 }
 
 /// Andesite's warm grey, readable as text and controls on iOS: the light

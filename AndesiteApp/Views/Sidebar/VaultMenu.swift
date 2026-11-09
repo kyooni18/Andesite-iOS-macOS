@@ -61,7 +61,7 @@ struct VaultMenu: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .help(model.openCloudVaultName.map { "\($0) on \(model.cloud.displayName)" }
-              ?? model.vaultURL?.path(percentEncoded: false) ?? "Open a vault")
+              ?? model.vaultURL?.path(percentEncoded: false) ?? String(localized: "Open a vault"))
     }
 
     /// Server vaults are listed under the server, not as folders.

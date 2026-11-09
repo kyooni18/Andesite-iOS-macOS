@@ -105,7 +105,7 @@ struct GraphScreen: View {
 
 private struct LegendItem: View {
     let color: Color
-    let text: String
+    let text: LocalizedStringKey
 
     var body: some View {
         HStack(spacing: 4) {
@@ -175,7 +175,7 @@ struct GraphOptionsSheet: View {
 }
 
 struct LabeledSlider: View {
-    let title: String
+    let title: LocalizedStringKey
     @Binding var value: Double
     let range: ClosedRange<Double>
 

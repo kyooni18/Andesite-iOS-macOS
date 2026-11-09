@@ -44,7 +44,7 @@ struct VaultListView: View {
                 let folder = try state.library.importFolder(url)
                 Task { await state.open(.local(folder.lastPathComponent)) }
             } catch {
-                model.errorMessage = "The folder couldn’t be imported. \(error.localizedDescription)"
+                model.errorMessage = String(localized: "The folder couldn’t be imported. \(error.localizedDescription)")
             }
         }
         .namePrompt($prompt) { prompt, name in await commit(prompt, name) }
@@ -93,7 +93,7 @@ struct VaultListView: View {
         } header: {
             Text(UIDevice.current.userInterfaceIdiom == .pad ? "On This iPad" : "On This iPhone")
         } footer: {
-            Text("Also in the Files app, under \(UIDevice.current.userInterfaceIdiom == .pad ? "On My iPad" : "On My iPhone") › Andesite.")
+            Text("Also in the Files app, under \(UIDevice.current.userInterfaceIdiom == .pad ? String(localized: "On My iPad") : String(localized: "On My iPhone")) › Andesite.")
         }
     }
 
@@ -144,7 +144,7 @@ struct VaultListView: View {
 
     /// Whether the vault is on this device yet (it works offline once it is).
     private func detail(forCloud name: String) -> String? {
-        state.openVault == .cloud(name) || state.hasLocalCopy(ofCloudVault: name) ? nil : "Not downloaded yet"
+        state.openVault == .cloud(name) || state.hasLocalCopy(ofCloudVault: name) ? nil : String(localized: "Not downloaded yet")
     }
 
     // MARK: Actions
@@ -167,7 +167,7 @@ struct VaultListView: View {
         } catch let error as VaultLibrary.LibraryError {
             model.errorMessage = error.localizedDescription
         } catch {
-            model.errorMessage = "That didn’t work. \(VaultModel.describe(error))"
+            model.errorMessage = String(localized: "That didn’t work. \(VaultModel.describe(error))")
         }
     }
 
@@ -222,9 +222,9 @@ enum NamePrompt: Identifiable, Equatable {
 
     var title: String {
         switch self {
-        case .newVault: "New Vault"
-        case .rename: "Rename Vault"
-        case .newServerVault: "New Server Vault"
+        case .newVault: String(localized: "New Vault")
+        case .rename: String(localized: "Rename Vault")
+        case .newServerVault: String(localized: "New Server Vault")
         }
     }
 

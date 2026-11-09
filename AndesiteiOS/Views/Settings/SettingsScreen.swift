@@ -55,8 +55,8 @@ struct SettingsScreen: View {
                 }
                 Section {
                     LabeledContent("Local vaults", value: UIDevice.current.userInterfaceIdiom == .pad
-                                   ? "On My iPad › Andesite" : "On My iPhone › Andesite")
-                    LabeledContent("Server vaults", value: "Kept by the app, synced")
+                                   ? String(localized: "On My iPad › Andesite") : String(localized: "On My iPhone › Andesite"))
+                    LabeledContent("Server vaults", value: String(localized: "Kept by the app, synced"))
                 } header: {
                     Text("Storage")
                 } footer: {
@@ -108,7 +108,7 @@ private struct VaultSyncSection: View {
         do {
             try model.sync.save(server: configuration.server, token: nil, interval: interval, remoteVault: configuration.vault)
         } catch {
-            model.errorMessage = error.server ?? error.token ?? "The sync setting couldn’t be saved."
+            model.errorMessage = error.server ?? error.token ?? String(localized: "The sync setting couldn’t be saved.")
         }
     }
 }

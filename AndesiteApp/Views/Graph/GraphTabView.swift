@@ -25,7 +25,7 @@ struct GraphTabView: View {
 
     @ViewBuilder private func placeholder(_ session: GraphSession) -> some View {
         if let failure = store.failure {
-            GraphMessage(text: failure)
+            GraphMessage(text: "\(failure)")
         } else if store.data == nil {
             if model.vaultURL == nil {
                 GraphMessage(text: "Open a vault to see its graph.")
@@ -144,26 +144,26 @@ struct GraphControls: View {
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5))
     }
 
-    private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+    private func group<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(title).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(.secondary)
             content()
         }
     }
 
-    private func slider(_ title: String, value: Binding<Double>, in range: ClosedRange<Double>) -> some View {
+    private func slider(_ title: LocalizedStringKey, value: Binding<Double>, in range: ClosedRange<Double>) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(title).foregroundStyle(.secondary)
             Slider(value: value, in: range).labelsHidden()
         }
     }
 
-    private func filterMenu(title: String, value: String?, options: [String], label: @escaping (String) -> String,
+    private func filterMenu(title: LocalizedStringKey, value: String?, options: [String], label: @escaping (String) -> String,
                             choose: @escaping (String?) -> Void) -> some View {
         HStack {
             Text(title).foregroundStyle(.secondary)
             Spacer()
-            Menu(value ?? "All") {
+            Menu(value ?? String(localized: "All")) {
                 Button("All") { choose(nil) }
                 if !options.isEmpty { Divider() }
                 ForEach(options.prefix(500), id: \.self) { option in
@@ -179,7 +179,7 @@ struct GraphControls: View {
 
 private struct Legend: View {
     let color: Color
-    let text: String
+    let text: LocalizedStringKey
 
     var body: some View {
         HStack(spacing: 3) {
@@ -190,7 +190,7 @@ private struct Legend: View {
 }
 
 private struct GraphMessage: View {
-    let text: String
+    let text: LocalizedStringKey
 
     var body: some View {
         Text(text).font(.system(size: 12.5)).foregroundStyle(.secondary).multilineTextAlignment(.center)

@@ -134,7 +134,7 @@ final class VaultLibrary {
         var errorDescription: String? {
             switch self {
             case .invalidName: "A vault name can’t be empty, contain “/” or “:”, or start with “.”."
-            case .exists(let name): "There is already a vault named “\(name)”."
+            case .exists(let name): String(localized: "There is already a vault named “\(name)”.")
             }
         }
     }

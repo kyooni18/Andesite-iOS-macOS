@@ -16,9 +16,9 @@ struct SidebarStatusView: View {
 
     private var message: String? {
         switch model.indexState {
-        case .none: model.isOpening ? "Opening…" : "No vault open"
-        case .indexing: "Indexing…"
-        case .ready: "No documents"
+        case .none: model.isOpening ? String(localized: "Opening…") : String(localized: "No vault open")
+        case .indexing: String(localized: "Indexing…")
+        case .ready: String(localized: "No documents")
         }
     }
 }

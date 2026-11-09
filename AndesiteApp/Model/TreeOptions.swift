@@ -7,9 +7,9 @@ struct TreeOptions: Equatable {
         var id: String { rawValue }
         var label: String {
             switch self {
-            case .name: "Name"
-            case .created: "Date Created"
-            case .modified: "Date Edited"
+            case .name: String(localized: "Name")
+            case .created: String(localized: "Date Created")
+            case .modified: String(localized: "Date Edited")
             }
         }
     }

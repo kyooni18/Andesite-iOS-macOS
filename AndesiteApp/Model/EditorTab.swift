@@ -11,7 +11,7 @@ struct EditorTab: Identifiable, Equatable {
     var back: [Data] = []
     var forward: [Data] = []
 
-    var title: String { document?.title ?? graph?.title ?? "New Tab" }
+    var title: String { document?.title ?? graph?.title ?? String(localized: "New Tab") }
     var needsSaving: Bool { document.map { $0.isDirty || $0.isMissing } ?? false }
 }
 
@@ -29,8 +29,8 @@ struct GraphTab: Equatable {
 
     var title: String {
         switch mode {
-        case .global: "Graph"
-        case .local: "Graph: " + (centerTitle ?? "Note")
+        case .global: String(localized: "Graph")
+        case .local: String(localized: "Graph: \(centerTitle ?? String(localized: "Note"))")
         }
     }
 }

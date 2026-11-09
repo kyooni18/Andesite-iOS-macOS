@@ -41,14 +41,14 @@ final class CloudAccount {
         var errors = SyncController.FieldErrors()
         let anyToken = String(repeating: "0", count: 64)
         if server.isEmpty {
-            errors.server = "Enter the server’s address."
+            errors.server = String(localized: "Enter the server’s address.")
         } else if URL(string: server).map({ (try? SyncClient(destination: $0, token: anyToken)) == nil }) ?? true {
-            errors.server = "Use an https:// address, or http:// for this Mac only (localhost or 127.0.0.1), with no path after the port."
+            errors.server = String(localized: "Use an https:// address, or http:// for this Mac only (localhost or 127.0.0.1), with no path after the port.")
         }
         if token.isEmpty {
-            errors.token = "Enter the access token the server was started with."
+            errors.token = String(localized: "Enter the access token the server was started with.")
         } else if (try? SyncClient(destination: URL(string: "https://localhost")!, token: token)) == nil {
-            errors.token = "The token must be 64 hexadecimal digits (0–9, a–f), the server’s ANDESITE_API_TOKEN."
+            errors.token = String(localized: "The token must be 64 hexadecimal digits (0–9, a–f), the server’s ANDESITE_API_TOKEN.")
         }
         guard errors.server == nil, errors.token == nil else { throw errors }
         let url = URL(string: server)!
@@ -56,12 +56,12 @@ final class CloudAccount {
         do {
             listed = try await SyncClient(destination: url, token: token).vaults()
         } catch SyncTransportError.rejected(401, _), SyncTransportError.rejected(403, _) {
-            throw SyncController.FieldErrors(token: "The server refused this token.")
+            throw SyncController.FieldErrors(token: String(localized: "The server refused this token."))
         } catch {
             throw SyncController.FieldErrors(server: SyncController.describe(error, server: url))
         }
         do { try SyncCredentials.setToken(token, for: Self.credentialKey) } catch {
-            throw SyncController.FieldErrors(token: "The token could not be saved in the Keychain. \(error.localizedDescription)")
+            throw SyncController.FieldErrors(token: String(localized: "The token could not be saved in the Keychain. \(error.localizedDescription)"))
         }
         UserDefaults.standard.set(server, forKey: Self.serverKey)
         self.server = server

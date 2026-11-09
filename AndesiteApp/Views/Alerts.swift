@@ -24,8 +24,8 @@ private struct UnsavedChangesAlert: ViewModifier {
     private var title: String {
         let titles = model.pendingDocumentTitles
         return titles.count == 1
-            ? "“\(titles[0])” could not be saved."
-            : "\(titles.count) documents could not be saved."
+            ? String(localized: "“\(titles[0])” could not be saved.")
+            : String(localized: "\(titles.count) documents could not be saved.")
     }
 
     private var isPresented: Binding<Bool> {

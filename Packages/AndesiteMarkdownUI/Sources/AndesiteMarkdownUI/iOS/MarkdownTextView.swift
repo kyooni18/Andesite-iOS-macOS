@@ -217,12 +217,12 @@ final class MarkdownTextView: UITextView {
             ("]", [.command, .alternate], .indent, "Indent"),
             ("[", [.command, .alternate], .outdent, "Outdent"),
         ]
-        return (super.keyCommands ?? []) + commands.map { input, flags, format, title in
-            let command = UIKeyCommand(title: title, action: #selector(keyFormat(_:)), input: input,
+        return (super.keyCommands ?? []) + commands.map { input, flags, format, _ in
+            let command = UIKeyCommand(title: format.title, action: #selector(keyFormat(_:)), input: input,
                                        modifierFlags: flags, propertyList: format.rawValue)
             command.wantsPriorityOverSystemBehavior = true
             return command
-        } + [UIKeyCommand(title: "Heading", action: #selector(keyFormat(_:)), input: "h", modifierFlags: [.command, .alternate],
+        } + [UIKeyCommand(title: MarkdownFormat.heading.title, action: #selector(keyFormat(_:)), input: "h", modifierFlags: [.command, .alternate],
                           propertyList: MarkdownFormat.heading.rawValue)]
     }
 

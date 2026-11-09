@@ -253,7 +253,7 @@ struct MoveSheet: View {
                         dismiss()
                         Task { await model.move(path, intoFolder: folder) }
                     } label: {
-                        Label(folder.isEmpty ? (model.vaultName ?? "Vault") : folder,
+                        Label(folder.isEmpty ? (model.vaultName ?? String(localized: "Vault")) : folder,
                               systemImage: folder.isEmpty ? "tray" : "folder")
                             .padding(.leading, CGFloat(folder.split(separator: "/").count) * 12)
                     }
