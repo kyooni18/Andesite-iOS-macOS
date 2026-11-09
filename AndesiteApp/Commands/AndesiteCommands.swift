@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// File menu: New Document (⌘N), Open Vault (⌘O), New Tab (⌘T), Close Tab (⌘W), Save (⌘S).
-/// Window menu: switch tabs with ⌘1–⌘9.
+/// Window menu: Back (⌘[), Forward (⌘]), and switch tabs with ⌘1–⌘9.
 struct AndesiteCommands: Commands {
     let model: VaultModel
     @FocusedValue(\.newDocumentAction) private var newDocument
@@ -27,6 +27,15 @@ struct AndesiteCommands: Commands {
             Button("Save") { Task { await model.save() } }
                 .keyboardShortcut("s")
                 .disabled(!model.hasUnsavedChanges && model.openDocument?.isMissing != true)
+        }
+        CommandGroup(before: .windowList) {
+            Button("Back") { model.goBack() }
+                .keyboardShortcut("[")
+                .disabled(!model.canGoBack)
+            Button("Forward") { model.goForward() }
+                .keyboardShortcut("]")
+                .disabled(!model.canGoForward)
+            Divider()
         }
         #if DEBUG
         CommandGroup(after: .help) {

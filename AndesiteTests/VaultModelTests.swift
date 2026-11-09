@@ -123,6 +123,35 @@ struct VaultModelTests {
         #expect(try read("Welcome.md") == "# Welcome, edited\n")
     }
 
+    @Test func wikiLinksNavigateAndTabsGoBackAndForth() async throws {
+        let model = try await openWelcome()
+        defer { cleanUp(model) }
+
+        await model.openWikiLink("Plans#Goals|the plan")
+        try await until { model.openDocument?.path == "Projects/Plans.md" }
+        #expect(model.canGoBack && !model.canGoForward)
+
+        // A link to a note that does not exist creates it.
+        await model.openWikiLink("Ideas")
+        try await until { model.openDocument?.path == "Ideas.md" }
+        #expect(try read("Ideas.md") == "")
+
+        model.goBack()
+        try await until { model.openDocument?.path == "Projects/Plans.md" }
+        model.goBack()
+        try await until { model.openDocument?.path == "Welcome.md" }
+        #expect(!model.canGoBack && model.canGoForward)
+        model.goForward()
+        try await until { model.openDocument?.path == "Projects/Plans.md" }
+
+        // Opening something new drops the forward history.
+        let note = try #require(model.documents.first { $0.path == "Note 1.md" })
+        model.open(note.id)
+        try await until { model.openDocument?.path == "Note 1.md" }
+        #expect(!model.canGoForward)
+        #expect(model.tabs.count == 1)
+    }
+
     @Test func editsSaveThemselvesAndMovesFollowOpenTabs() async throws {
         let model = VaultModel(remembersVault: false, autosaveDelay: .milliseconds(100))
         defer { cleanUp(model) }
@@ -228,5 +257,20 @@ struct VaultModelTests {
             }
             try await Task.sleep(for: .milliseconds(50))
         }
+    }
+}
+
+@Suite struct WikiLinkResolverTests {
+    let paths = ["Welcome.md", "Projects/Plan.md", "Archive/Plan.md", "Projects/Deep/Notes.md", "image.png"]
+
+    @Test func resolvesLikeObsidian() {
+        #expect(WikiLinkResolver.resolve("welcome", in: paths, from: nil) == "Welcome.md")
+        #expect(WikiLinkResolver.resolve("Welcome.md#Intro|hi", in: paths, from: nil) == "Welcome.md")
+        // Same folder as the linking note wins, then the shortest path.
+        #expect(WikiLinkResolver.resolve("Plan", in: paths, from: "Archive/X.md") == "Archive/Plan.md")
+        #expect(WikiLinkResolver.resolve("Plan", in: paths, from: "Welcome.md") == "Archive/Plan.md")
+        #expect(WikiLinkResolver.resolve("Deep/Notes", in: paths, from: nil) == "Projects/Deep/Notes.md")
+        #expect(WikiLinkResolver.resolve("Missing", in: paths, from: nil) == nil)
+        #expect(WikiLinkResolver.resolve("#Heading", in: paths, from: nil) == nil)
     }
 }

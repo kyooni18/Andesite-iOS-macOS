@@ -15,12 +15,18 @@ struct DocumentEditorView: View {
                 } else if document.isMissing {
                     MissingDocumentBanner()
                 }
-                MarkdownEditor(text: text)
+                MarkdownEditor(text: text, openWikiLink: openWikiLink)
                     // A fresh editor per document: undo history never crosses documents.
                     .id(document.id)
             }
             .background(Color(nsColor: .textBackgroundColor))
         }
+    }
+
+    /// ⌘-click opens the link in a new tab, like the sidebar.
+    private func openWikiLink(_ target: String) {
+        let inNewTab = NSEvent.modifierFlags.contains(.command)
+        Task { await model.openWikiLink(target, inNewTab: inNewTab) }
     }
 
     private var text: Binding<String> {

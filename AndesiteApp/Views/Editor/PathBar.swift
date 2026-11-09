@@ -1,11 +1,14 @@
 import SwiftUI
 
-/// The active document's location in the vault, as "Folder / Note".
+/// Back and forward buttons, then the active document's location in the
+/// vault, as "Folder / Note".
 struct PathBar: View {
     let document: OpenDocument
 
     var body: some View {
         HStack(spacing: 6) {
+            HistoryButtons()
+                .padding(.trailing, 4)
             ForEach(Array(components.enumerated()), id: \.offset) { index, component in
                 if index > 0 {
                     Text("/").foregroundStyle(.tertiary)
@@ -16,7 +19,8 @@ struct PathBar: View {
             }
         }
         .font(.system(size: 12.5))
-        .padding(.horizontal, 16)
+        .padding(.leading, 8)
+        .padding(.trailing, 16)
         .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
         .help(document.path)
     }

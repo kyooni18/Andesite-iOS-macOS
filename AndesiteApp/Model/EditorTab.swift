@@ -5,6 +5,9 @@ import Foundation
 struct EditorTab: Identifiable, Equatable {
     let id = UUID()
     var document: OpenDocument?
+    /// Documents shown here before (most recent last) and after the current one.
+    var back: [Data] = []
+    var forward: [Data] = []
 
     var title: String { document?.title ?? "New Tab" }
     var needsSaving: Bool { document.map { $0.isDirty || $0.isMissing } ?? false }

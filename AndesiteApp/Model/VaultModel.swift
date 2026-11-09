@@ -13,6 +13,8 @@ final class VaultModel {
     enum PendingAction: Equatable {
         case closeTab(UUID)
         case replace(tab: UUID, with: Data)
+        /// Back (-1) or forward (+1) in a tab's history.
+        case travel(tab: UUID, step: Int)
         case openVault(URL)
         case closeVault
     }
@@ -84,7 +86,7 @@ final class VaultModel {
     /// Titles of the documents a pending action would discard.
     var pendingDocumentTitles: [String] {
         switch pendingAction {
-        case .closeTab(let id), .replace(let id, _):
+        case .closeTab(let id), .replace(let id, _), .travel(let id, _):
             return tabs.filter { $0.id == id }.compactMap(\.document?.title)
         case .openVault, .closeVault:
             return tabs.filter(\.needsSaving).compactMap(\.document?.title)
@@ -115,12 +117,69 @@ final class VaultModel {
         perform(.replace(tab: tab.id, with: id))
     }
 
-    private func load(_ id: Data, into tabID: UUID) async {
+    /// Follows a `[[wiki link]]` from the open document. A link to a note that
+    /// does not exist yet creates it at the vault's root, as Obsidian does.
+    func openWikiLink(_ target: String, inNewTab: Bool = false) async {
+        let paths = documents.map(\.path)
+        if let path = WikiLinkResolver.resolve(target, in: paths, from: openDocument?.path),
+           let entry = documents.first(where: { $0.path == path }) {
+            open(entry.id, inNewTab: inNewTab)
+            return
+        }
+        guard let vault, let name = WikiLinkResolver.linkPath(target) else { return }
+        let path = name + ".md"
+        do {
+            let created = try await vault.create(path, "")
+            await reloadDocuments()
+            open(created.id, inNewTab: inNewTab)
+        } catch {
+            errorMessage = "“\(name)” could not be created. \(Self.describe(error))"
+        }
+    }
+
+    // MARK: History
+
+    var canGoBack: Bool { activeTab.map { !$0.back.isEmpty } ?? false }
+    var canGoForward: Bool { activeTab.map { !$0.forward.isEmpty } ?? false }
+
+    func goBack() { if let tab = activeTab, canGoBack { perform(.travel(tab: tab.id, step: -1)) } }
+    func goForward() { if let tab = activeTab, canGoForward { perform(.travel(tab: tab.id, step: 1)) } }
+
+    /// Shows the previous (or next) document in the tab's history, skipping
+    /// ones that no longer exist.
+    private func travel(_ tabID: UUID, step: Int) async {
+        guard let index = tabs.firstIndex(where: { $0.id == tabID }) else { return }
+        let exists = { (id: Data) in self.documents.contains { $0.id == id } }
+        tabs[index].back.removeAll { !exists($0) }
+        tabs[index].forward.removeAll { !exists($0) }
+        guard let target = step < 0 ? tabs[index].back.last : tabs[index].forward.last else { return }
+        await load(target, into: tabID) { tab, previous in
+            if step < 0 {
+                tab.back.removeLast()
+                if let previous { tab.forward.append(previous) }
+            } else {
+                tab.forward.removeLast()
+                if let previous { tab.back.append(previous) }
+            }
+        }
+    }
+
+    /// Loads a document into a tab. By default the document it replaces goes
+    /// on the tab's back list; `history` changes that.
+    private func load(_ id: Data, into tabID: UUID,
+                      history: ((inout EditorTab, Data?) -> Void)? = nil) async {
         guard let vault, let entry = documents.first(where: { $0.id == id }) else { return }
         let session = self.session
         do {
             let (document, content) = try await vault.read(entry.path)
             guard self.session == session, let index = tabs.firstIndex(where: { $0.id == tabID }) else { return }
+            let previous = tabs[index].document?.id
+            if let history {
+                history(&tabs[index], previous)
+            } else if let previous, previous != id {
+                tabs[index].back.append(previous)
+                tabs[index].forward.removeAll()
+            }
             tabs[index].document = OpenDocument(document, text: Self.text(content))
         } catch {
             errorMessage = "“\(entry.displayTitle)” could not be opened. \(Self.describe(error))"
@@ -184,7 +243,7 @@ final class VaultModel {
     private func saveAll(affectedBy action: PendingAction) async -> Bool {
         let affected: [EditorTab]
         switch action {
-        case .closeTab(let id), .replace(let id, _): affected = tabs.filter { $0.id == id }
+        case .closeTab(let id), .replace(let id, _), .travel(let id, _): affected = tabs.filter { $0.id == id }
         case .openVault, .closeVault: affected = tabs
         }
         var saved = true
@@ -198,6 +257,7 @@ final class VaultModel {
         switch action {
         case .closeTab(let id): closeTab(id)
         case .replace(let tab, let document): await load(document, into: tab)
+        case .travel(let tab, let step): await travel(tab, step: step)
         case .openVault(let url): await openVault(at: url)
         case .closeVault: await closeVault(forget: true)
         }
