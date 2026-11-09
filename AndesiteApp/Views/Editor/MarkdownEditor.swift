@@ -4,6 +4,8 @@ import AndesiteMarkdownUI
 /// The one place the app touches the editor implementation (Segno's), so it
 /// can be replaced without changing anything else. The text is Markdown source.
 struct MarkdownEditor: View {
+    /// Above the text, scrolling with it.
+    var header: AnyView?
     @Binding var text: String
     /// Called with a clicked `[[wiki link]]`'s target.
     var openWikiLink: ((String) -> Void)?
@@ -20,7 +22,7 @@ struct MarkdownEditor: View {
 
     var body: some View {
         SegnoMarkdownEditor("Start writing…", text: $text, fontName: resolvedFontName, fontSize: fontSize,
-                            onOpenWikiLink: openWikiLink, onOpenTag: openTag, navigator: navigator)
+                            onOpenWikiLink: openWikiLink, onOpenTag: openTag, navigator: navigator, header: header)
             .onAppear { navigator.onTopLineChange = onTopLineChange }
             .onChange(of: reveal, initial: true) { _, request in
                 guard let request else { return }

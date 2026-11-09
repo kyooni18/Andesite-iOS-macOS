@@ -16,9 +16,9 @@ struct DocumentEditorView: View {
                 } else if document.isMissing {
                     MissingDocumentBanner()
                 }
-                TitleField(document: document)
-                    .id(document.id)
-                MarkdownEditor(text: text, openWikiLink: openWikiLink, openTag: { model.tagFilter = $0 },
+                // The title is part of the scrolling page, above the text.
+                MarkdownEditor(header: AnyView(TitleField(document: document).environment(model)),
+                               text: text, openWikiLink: openWikiLink, openTag: { model.tagFilter = $0 },
                                reveal: model.revealRequest?.documentID == document.id ? model.revealRequest : nil,
                                didReveal: { model.revealRequest = nil },
                                onTopLineChange: { inspector.visibleLine = $0 })

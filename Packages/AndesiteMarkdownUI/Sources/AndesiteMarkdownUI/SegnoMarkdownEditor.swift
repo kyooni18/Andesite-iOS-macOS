@@ -26,6 +26,8 @@ public struct SegnoMarkdownEditor: View {
     private let onOpenWikiLink: ((String) -> Void)?
     private let onOpenTag: ((String) -> Void)?
     private let navigator: MarkdownEditorNavigator?
+    /// Shown above the text and scrolled with it (a note's title, say).
+    private let header: AnyView?
 
     @Environment(\.isEnabled) private var isEnabled
 
@@ -50,10 +52,12 @@ public struct SegnoMarkdownEditor: View {
         onOpenWikiLink: ((String) -> Void)? = nil,
         onOpenTag: ((String) -> Void)? = nil,
         navigator: MarkdownEditorNavigator? = nil,
+        header: AnyView? = nil,
         imageURLForEmbed: (@Sendable (String) -> URL?)? = nil
     ) {
         self.onOpenTag = onOpenTag
         self.navigator = navigator
+        self.header = header
         self.prompt = prompt
         self._text = text
         self.isEditable = isEditable
@@ -81,6 +85,7 @@ public struct SegnoMarkdownEditor: View {
         onOpenWikiLink: ((String) -> Void)? = nil,
         onOpenTag: ((String) -> Void)? = nil,
         navigator: MarkdownEditorNavigator? = nil,
+        header: AnyView? = nil,
         imageURLForEmbed: (@Sendable (String) -> URL?)? = nil
     ) {
         self.init(
@@ -90,6 +95,7 @@ public struct SegnoMarkdownEditor: View {
             onOpenWikiLink: onOpenWikiLink,
             onOpenTag: onOpenTag,
             navigator: navigator,
+            header: header,
             imageURLForEmbed: imageURLForEmbed
         )
     }
@@ -115,7 +121,8 @@ public struct SegnoMarkdownEditor: View {
                     .font: NSFont(name: fontName, size: fontSize)
                         ?? .systemFont(ofSize: fontSize)
                 ]
-            )
+            ),
+            header: header
         )
         .overlay(alignment: .topLeading) {
             if !rawSourceMode {

@@ -21,7 +21,7 @@ struct TitleField: View {
             }
             .padding(.horizontal, 21)
             .padding(.top, 20)
-            .padding(.bottom, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .onAppear {
                 title = document.title
                 focusIfRequested()
