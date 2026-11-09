@@ -175,15 +175,18 @@ struct SidebarGestureBridge: UIViewRepresentable {
                 return x > width + 7
             }
 
-            // Opening belongs to the screen edge only. A window-wide recognizer
-            // makes ordinary taps, text selection, scrolls, and pointer interaction
-            // compete with sidebar navigation.
-            return x <= 28
+            // Opening: a rightward swipe anywhere on the note (Andesite).
+            // `gestureRecognizerShouldBegin` only lets clearly horizontal,
+            // rightward drags through, so taps, text selection and vertical
+            // scrolling are untouched.
+            return true
         }
 
         private func touchBeginsInsideHorizontalScrollView(_ touch: UITouch) -> Bool {
             var view: UIView? = touch.view
             while let current = view {
+                // Views whose own drags move things (the graph).
+                if current is SidebarSwipeExempt { return true }
                 if let scrollView = current as? UIScrollView {
                     let horizontallyScrollable =
                         scrollView.alwaysBounceHorizontal
@@ -223,3 +226,7 @@ struct SidebarGestureBridge: UIViewRepresentable {
         }
     }
 }
+
+/// A view whose horizontal drags are its own (the graph pans), so a swipe
+/// that starts on it never opens the sidebar.
+protocol SidebarSwipeExempt: UIView {}

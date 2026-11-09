@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "AndesiteMarkdownUI",
+    defaultLocalization: "en",
     platforms: [
         .macOS(.v14),
         .iOS(.v17),
@@ -24,7 +25,8 @@ let package = Package(
                          condition: .when(platforms: [.macOS])),
                 .product(name: "MarkdownEngineLatex", package: "swift-markdown-engine",
                          condition: .when(platforms: [.macOS])),
-            ]
+            ],
+            resources: [.process("Resources")]
         ),
         .testTarget(
             name: "AndesiteMarkdownUITests",

@@ -52,7 +52,12 @@ struct WorkspaceView: View {
                     .zIndex(1)
 
                 SidebarPanel(isPersistent: persistent, safeArea: insets)
-                    .frame(width: sidebarWidth, height: geometry.size.height)
+                    .frame(width: sidebarWidth)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    // The keyboard (for search) covers the panel's foot
+                    // instead of pushing it up; the note column still
+                    // makes room for it.
+                    .ignoresSafeArea(.keyboard)
                     // Always in the hierarchy; only moved and made touchable.
                     .offset(x: -(sidebarWidth + 7) * (1 - progress))
                     .allowsHitTesting(progress > 0.99 || (persistent && state.showsSidebar))

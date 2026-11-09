@@ -112,17 +112,21 @@ public struct AndesiteTextEditor: UIViewRepresentable {
         public func textView(_ textView: UITextView, editMenuForTextIn range: NSRange,
                              suggestedActions: [UIMenuElement]) -> UIMenu? {
             guard let view = textView as? MarkdownTextView else { return nil }
-            let format = UIMenu(title: "Format", image: UIImage(systemName: "textformat"), children: [
-                UIAction(title: "Bold", image: UIImage(systemName: "bold")) { _ in view.apply(.bold) },
-                UIAction(title: "Italic", image: UIImage(systemName: "italic")) { _ in view.apply(.italic) },
-                UIAction(title: "Strikethrough", image: UIImage(systemName: "strikethrough")) { _ in view.apply(.strikethrough) },
-                UIAction(title: "Highlight", image: UIImage(systemName: "highlighter")) { _ in view.apply(.highlight) },
-                UIAction(title: "Code", image: UIImage(systemName: "chevron.left.forwardslash.chevron.right")) { _ in view.apply(.code) },
-                UIAction(title: "Wiki Link", image: UIImage(systemName: "link")) { _ in view.apply(.wikiLink) },
-                UIAction(title: "Link", image: UIImage(systemName: "link.badge.plus")) { _ in view.apply(.link) },
-            ])
-            var actions = suggestedActions
-            if range.length > 0 { actions.append(format) }
+            // As in Notes: a Format menu whether or not text is selected
+            // (with nothing selected, text styles start at the caret and
+            // paragraph styles apply to its line).
+            guard view.isEditable else { return nil }
+            let groups = MarkdownFormat.menuGroups.enumerated().map { index, formats in
+                UIMenu(options: index == 0 ? [.displayInline, .displayAsPalette] : .displayInline,
+                       children: formats.map { format in
+                    UIAction(title: format.title, image: UIImage(systemName: format.systemImage)) { _ in view.apply(format) }
+                })
+            }
+            let format = UIMenu(title: MarkdownFormat.menuTitle, image: UIImage(systemName: "textformat"), children: groups)
+            // Drop the system's rich-text Format menu (its Bold/Italic
+            // already write Markdown, but ours has everything).
+            var actions = suggestedActions.filter { ($0 as? UIMenu)?.identifier != .format && ($0 as? UIMenu)?.identifier != .textStyle }
+            actions.append(format)
             return UIMenu(children: actions)
         }
     }

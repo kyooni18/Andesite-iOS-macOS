@@ -52,7 +52,9 @@ struct SidebarPanel: View {
             footer
         }
         .padding(.top, safeArea.top)
-        .padding(.bottom, safeArea.bottom)
+        // The home indicator's inset: the window's, which never includes
+        // the keyboard (the screen's does while it is up).
+        .padding(.bottom, Self.windowBottomInset ?? safeArea.bottom)
         .padding(.leading, safeArea.leading)
         .background {
             // The shadow belongs to the panel, not to every row in it.
@@ -67,6 +69,11 @@ struct SidebarPanel: View {
             guard case .success(let urls) = result else { return }
             Task { await model.importItems(urls, into: model.currentFolder) }
         }
+    }
+
+    private static var windowBottomInset: CGFloat? {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows).first(where: \.isKeyWindow)?.safeAreaInsets.bottom
     }
 
     // MARK: Header

@@ -25,7 +25,7 @@ struct GraphInteractionLayer: UIViewRepresentable {
     }
 }
 
-final class GraphTouchView: UIView, UIGestureRecognizerDelegate {
+final class GraphTouchView: UIView, UIGestureRecognizerDelegate, SidebarSwipeExempt {
     var session: GraphSession?
     var open: ((GraphData.Node, Bool) -> Void)?
     private var lastPan: CGPoint = .zero

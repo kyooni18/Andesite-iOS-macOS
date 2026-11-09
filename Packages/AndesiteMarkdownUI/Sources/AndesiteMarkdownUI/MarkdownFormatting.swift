@@ -297,3 +297,57 @@ public enum MarkdownFormatting {
         return NSRange(location: location, length: min(max(0, range.length), length - location))
     }
 }
+
+extension MarkdownFormat {
+    /// The command's name in menus.
+    public var title: String {
+        switch self {
+        case .bold: String(localized: "Bold", bundle: .module)
+        case .italic: String(localized: "Italic", bundle: .module)
+        case .strikethrough: String(localized: "Strikethrough", bundle: .module)
+        case .highlight: String(localized: "Highlight", bundle: .module)
+        case .code: String(localized: "Code", bundle: .module)
+        case .link: String(localized: "Link", bundle: .module)
+        case .wikiLink: String(localized: "Wiki Link", bundle: .module)
+        case .tag: String(localized: "Tag", bundle: .module)
+        case .heading: String(localized: "Heading", bundle: .module)
+        case .bulletList: String(localized: "Bulleted List", bundle: .module)
+        case .numberedList: String(localized: "Numbered List", bundle: .module)
+        case .checklist: String(localized: "Checklist", bundle: .module)
+        case .quote: String(localized: "Quote", bundle: .module)
+        case .indent: String(localized: "Indent", bundle: .module)
+        case .outdent: String(localized: "Outdent", bundle: .module)
+        }
+    }
+
+    public var systemImage: String {
+        switch self {
+        case .bold: "bold"
+        case .italic: "italic"
+        case .strikethrough: "strikethrough"
+        case .highlight: "highlighter"
+        case .code: "chevron.left.forwardslash.chevron.right"
+        case .link: "link"
+        case .wikiLink: "link.badge.plus"
+        case .tag: "number"
+        case .heading: "textformat.size"
+        case .bulletList: "list.bullet"
+        case .numberedList: "list.number"
+        case .checklist: "checklist"
+        case .quote: "text.quote"
+        case .indent: "increase.indent"
+        case .outdent: "decrease.indent"
+        }
+    }
+
+    /// The Format menu's groups, as in Notes: text styles, paragraph
+    /// styles, links, then indentation.
+    public static let menuGroups: [[MarkdownFormat]] = [
+        [.bold, .italic, .strikethrough, .highlight, .code],
+        [.heading, .bulletList, .numberedList, .checklist, .quote],
+        [.link, .wikiLink, .tag],
+        [.indent, .outdent],
+    ]
+
+    public static var menuTitle: String { String(localized: "Format", bundle: .module) }
+}

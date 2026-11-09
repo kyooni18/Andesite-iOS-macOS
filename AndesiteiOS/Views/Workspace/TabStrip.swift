@@ -39,12 +39,12 @@ struct TabStrip: View {
             }
             TabCountButton()
             if !state.showsTabOverview {
-                NoteMenu()
-                if sizeClass != .compact {
-                    BarButton(systemImage: "sidebar.trailing", label: state.showsInspector ? "Hide Inspector" : "Show Inspector") {
-                        state.showsInspector.toggle()
-                    }
+                // The inspector beside the note's menu, top right.
+                BarButton(systemImage: "sidebar.trailing", label: state.showsInspector ? "Hide Inspector" : "Show Inspector") {
+                    state.showsInspector.toggle()
                 }
+                .disabled(sizeClass == .compact && model.openDocument == nil)
+                NoteMenu()
             }
         }
         .padding(.horizontal, 4)
@@ -179,7 +179,6 @@ struct TabCountButton: View {
 private struct NoteMenu: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
-    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         Menu {
@@ -197,9 +196,6 @@ private struct NoteMenu: View {
                 }
             }
             Section {
-                if sizeClass == .compact && model.openDocument != nil {
-                    Button { state.showsInspector = true } label: { Label("Inspector", systemImage: "sidebar.trailing") }
-                }
                 Button { state.showGraph() } label: { Label("Graph", systemImage: "point.3.connected.trianglepath.dotted") }
                 Button { state.showsSettings = true } label: { Label("Settings", systemImage: "gearshape") }
             }

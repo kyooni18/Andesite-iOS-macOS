@@ -116,6 +116,9 @@ public struct SegnoMarkdownEditor: View {
             documentId: documentID,
             isEditable: isEditable && isEnabled,
             onLinkClick: { target in onOpenWikiLink?(target) },
+            onBuildContextMenu: { [editorAccess] menu, selection in
+                FormatContextMenu.build(menu, selection: selection, textView: editorAccess.textView)
+            },
             placeholder: prompt.isEmpty ? nil : NSAttributedString(
                 string: prompt,
                 attributes: [
