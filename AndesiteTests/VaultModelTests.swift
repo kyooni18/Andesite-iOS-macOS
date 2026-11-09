@@ -134,7 +134,8 @@ struct VaultModelTests {
         try await until { (try? read("Welcome.md")) == "# Typed\n" }
         #expect(!model.hasUnsavedChanges)
 
-        await model.move("Welcome.md", to: "Projects/Moved")
+        await model.move("Welcome.md", to: "Moved")
+        await model.move("Moved.md", intoFolder: "Projects")  // as dropped on a folder
         #expect(model.openDocument?.path == "Projects/Moved.md")
         #expect(try read("Projects/Moved.md") == "# Typed\n")
         await model.move("Projects", to: "Archive")
@@ -175,9 +176,11 @@ struct VaultModelTests {
         try await until { model.indexState == .ready }
         #expect(model.documents.isEmpty)
 
-        await model.createFolder(named: "Ideas")
-        #expect(model.emptyFolders == ["Ideas"])
-        await model.createDocument(named: "First", in: "Ideas")
+        model.beginNewItem(.folder, in: "")
+        await model.commitNewItem(named: "Ideas")
+        #expect(model.emptyFolders == ["Ideas"] && model.newItemDraft == nil)
+        model.beginNewItem(.document, in: "Ideas")
+        await model.commitNewItem(named: "First")  // ".md" is added
         try await until { model.openDocument?.path == "Ideas/First.md" }
         #expect(model.emptyFolders.isEmpty)
         #expect(try String(contentsOf: empty.appending(path: "Ideas/First.md"), encoding: .utf8) == "")

@@ -2,12 +2,10 @@ import SwiftUI
 
 /// What the sidebar asks the window to present.
 enum SidebarSheet: Identifiable {
-    case create(NewItemKind, folder: String)
     case move(path: String)
 
     var id: String {
         switch self {
-        case .create(let kind, let folder): "create-\(kind.rawValue)-\(folder)"
         case .move(let path): "move-\(path)"
         }
     }
@@ -25,8 +23,8 @@ struct DocumentTreeContextMenu: View {
             Button("Open in New Tab") { model.open(id, inNewTab: true) }
             Divider()
         }
-        Button("New Document Here…") { present(.create(.document, folder: folder)) }
-        Button("New Folder Here…") { present(.create(.folder, folder: folder)) }
+        Button("New Document Here") { model.beginNewItem(.document, in: folder) }
+        Button("New Folder Here") { model.beginNewItem(.folder, in: folder) }
         Divider()
         Button(node.isFolder ? "Move Folder…" : "Move…") { present(.move(path: path)) }
         if node.isFolder {

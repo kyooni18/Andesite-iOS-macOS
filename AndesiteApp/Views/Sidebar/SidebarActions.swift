@@ -1,18 +1,17 @@
 import SwiftUI
 
-/// The row of file actions above the tree. New items go into the active
-/// document's folder (or the vault root).
+/// The row of file actions above the tree. New items appear inline in the
+/// active document's folder (or the vault root).
 struct SidebarActions: View {
     @Environment(VaultModel.self) private var model
-    let present: (SidebarSheet) -> Void
 
     var body: some View {
         HStack(spacing: 2) {
             PlainIconButton(systemImage: "square.and.pencil", help: "New Document (⌘N)") {
-                present(.create(.document, folder: model.currentFolder))
+                model.beginNewItem(.document)
             }
             PlainIconButton(systemImage: "folder.badge.plus", help: "New Folder") {
-                present(.create(.folder, folder: model.currentFolder))
+                model.beginNewItem(.folder)
             }
             Spacer(minLength: 0)
         }

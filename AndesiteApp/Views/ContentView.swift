@@ -26,7 +26,6 @@ struct ContentView: View {
 
     @ViewBuilder private func sheetContent(_ sheet: SidebarSheet) -> some View {
         switch sheet {
-        case .create(let kind, let folder): NewItemSheet(kind: kind, folder: folder)
         case .move(let path): MoveSheet(path: path)
         }
     }
@@ -36,7 +35,7 @@ struct ContentView: View {
     }
 
     private func createDocument() {
-        sheet = .create(.document, folder: model.currentFolder)
+        model.beginNewItem(.document)
     }
 
     private func toggleSidebar() {

@@ -27,6 +27,8 @@ final class VaultModel {
     /// Never empty: with nothing else open there is one empty "New Tab".
     private(set) var tabs: [EditorTab]
     private(set) var activeTabID: UUID?
+    /// A document or folder being named inline in the sidebar.
+    var newItemDraft: NewItemDraft?
     /// Waiting for Save / Don't Save / Cancel.
     var pendingAction: PendingAction?
     var errorMessage: String?
@@ -453,8 +455,14 @@ final class VaultModel {
             if let document = documents.first(where: { $0.path == path }) {
                 if !destination.lowercased().hasSuffix(".md") { destination += ".md" }
                 if self.document(document.id) != nil { guard await save(document.id) else { return } }
-                let revision = self.document(document.id)?.revision ?? document.revisionID
-                _ = try await vault.move(path, to: destination, revision: revision)
+                // Saving refreshes the list, so it holds the current revision.
+                let revision = documents.first { $0.id == document.id }?.revisionID ?? document.revisionID
+                let moved = try await vault.move(path, to: destination, revision: revision)
+                update(moved.id) {
+                    $0.path = moved.path
+                    $0.title = moved.displayTitle
+                    $0.revision = moved.revisionID
+                }
             } else {
                 try await vault.moveDirectory(path, to: destination)
                 if emptyFolders.remove(path) != nil { emptyFolders.insert(destination) }
@@ -467,6 +475,30 @@ final class VaultModel {
         } catch {
             errorMessage = "“\(path)” could not be moved. \(Self.describe(error))"
         }
+    }
+
+    /// Starts naming a new document or folder inline in `folder`.
+    func beginNewItem(_ kind: NewItemKind, in folder: String? = nil) {
+        guard vaultURL != nil else { return }
+        newItemDraft = NewItemDraft(kind: kind, folder: folder ?? currentFolder)
+    }
+
+    /// Creates the drafted item with `name` (an empty name cancels).
+    func commitNewItem(named name: String) async {
+        guard let draft = newItemDraft else { return }
+        newItemDraft = nil
+        switch draft.kind {
+        case .document: await createDocument(named: name, in: draft.folder)
+        case .folder: await createFolder(named: name, in: draft.folder)
+        }
+    }
+
+    /// Moves a document or folder into `folder` ("" for the root), keeping its name.
+    func move(_ path: String, intoFolder folder: String) async {
+        let name = path.split(separator: "/").last.map(String.init) ?? path
+        let destination = folder.isEmpty ? name : folder + "/" + name
+        guard destination != path, !(folder + "/").hasPrefix(path + "/") else { return }
+        await move(path, to: destination)
     }
 
     private nonisolated static func relativePath(_ name: String, in folder: String) -> String? {
