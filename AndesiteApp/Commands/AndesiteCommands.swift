@@ -28,6 +28,11 @@ struct AndesiteCommands: Commands {
                 .keyboardShortcut("s")
                 .disabled(!model.hasUnsavedChanges && model.openDocument?.isMissing != true)
         }
+        #if DEBUG
+        CommandGroup(after: .help) {
+            Button("Capture Window Snapshot") { WindowSnapshot.capture(into: model.vaultURL) }
+        }
+        #endif
         CommandGroup(before: .windowList) {
             ForEach(1...9, id: \.self) { number in
                 Button(number == 9 ? "Show Last Tab" : "Show Tab \(number)") { model.activateTab(number: number) }

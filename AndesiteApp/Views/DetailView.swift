@@ -17,7 +17,5 @@ struct DetailView: View {
                 EmptyEditorView(createDocument: createDocument)
             }
         }
-        // The strip takes the title-bar row itself.
-        .ignoresSafeArea(edges: .top)
     }
 }

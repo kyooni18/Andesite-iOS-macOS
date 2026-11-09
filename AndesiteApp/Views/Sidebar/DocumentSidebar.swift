@@ -24,8 +24,5 @@ struct DocumentSidebar: View {
             Divider()
             VaultBar()
         }
-        // The header takes the title-bar row itself.
-        .ignoresSafeArea(edges: .top)
-        .toolbar(removing: .sidebarToggle)
     }
 }

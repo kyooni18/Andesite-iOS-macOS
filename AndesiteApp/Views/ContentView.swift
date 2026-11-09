@@ -1,33 +1,33 @@
 import SwiftUI
 
-/// The main window: the document tree beside the tabbed editor.
+/// The main window: the sidebar, a handle to resize it, and the tabbed
+/// editor, all drawn up into a transparent title bar. (A custom layout
+/// rather than NavigationSplitView, whose editor column gets an opaque
+/// title-bar background that would cover the tab strip.)
 struct ContentView: View {
     @Environment(VaultModel.self) private var model
     @State private var sheet: SidebarSheet?
-    @State private var columns: NavigationSplitViewVisibility = .all
+    @AppStorage("sidebarVisible") private var isSidebarVisible = true
+    @AppStorage("sidebarWidth") private var sidebarWidth: Double = 240
 
     var body: some View {
-        NavigationSplitView(columnVisibility: $columns) {
-            DocumentSidebar(present: { sheet = $0 }, toggleSidebar: toggleSidebar)
-                .navigationSplitViewColumnWidth(min: 180, ideal: 240, max: 400)
-        } detail: {
-            DetailView(createDocument: createDocument,
-                       toggleSidebar: showSidebarAction)
-        }
-        .frame(minWidth: 700, minHeight: 420)
-        // No title: the sidebar header and the tab strip draw the title-bar row.
-        .toolbar(removing: .title)
-        .toolbar {
-            // An empty, invisible item keeps the full-height title bar, so the
-            // window controls sit inset and level with the sidebar header and
-            // the tab strip, which draw themselves in that row.
-            ToolbarItem {
-                Color.clear.frame(width: 1, height: 1).accessibilityHidden(true)
+        HStack(spacing: 0) {
+            if isSidebarVisible {
+                DocumentSidebar(present: { sheet = $0 }, toggleSidebar: toggleSidebar)
+                    .frame(width: sidebarWidth)
+                    .background(Color(nsColor: .windowBackgroundColor))
+                    .transition(.move(edge: .leading))
+                SidebarResizeHandle(width: $sidebarWidth)
             }
-            .sharedBackgroundVisibility(.hidden)
+            DetailView(createDocument: createDocument,
+                       toggleSidebar: isSidebarVisible ? nil : { toggleSidebar() })
+                .background(Color(nsColor: .textBackgroundColor))
         }
-        // Let the tab strip, drawn under the title bar, show through.
-        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
+        .ignoresSafeArea(edges: .top)
+        .frame(minWidth: 700, minHeight: 420)
+        // A transparent, full-height title bar; the sidebar header and the tab
+        // strip draw that row.
+        .background(WindowChrome(rowHeight: SidebarHeader.height))
         .navigationTitle(model.openDocument?.title ?? model.vaultName ?? "Andesite")
         .focusedSceneValue(\.newDocumentAction, newDocumentAction)
         .sheet(item: $sheet, content: sheetContent)
@@ -49,12 +49,7 @@ struct ContentView: View {
         model.beginNewItem(.document)
     }
 
-    /// Offered beside the tabs only while the sidebar is hidden.
-    private var showSidebarAction: (() -> Void)? {
-        columns == .detailOnly ? { toggleSidebar() } : nil
-    }
-
     private func toggleSidebar() {
-        withAnimation { columns = columns == .detailOnly ? .all : .detailOnly }
+        withAnimation(.easeInOut(duration: 0.2)) { isSidebarVisible.toggle() }
     }
 }
