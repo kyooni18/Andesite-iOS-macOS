@@ -19,7 +19,7 @@ struct TitleField: View {
                 title = document.title
                 isFocused = false
             }
-            .padding(.horizontal, 32)
+            .padding(.horizontal, 21)
             .padding(.top, 20)
             .padding(.bottom, 4)
             .onAppear {

@@ -7,15 +7,18 @@ import SwiftUI
 /// Multiple SegnoMarkdownEditor fields can coexist in a single SwiftUI window.
 struct MarkdownEditorAccessBridge: NSViewRepresentable {
     let access: MarkdownEditorAccess
+    let onOpenTag: ((String) -> Void)?
     let onCodeBlocksChange: ([CodeBlockPresentation]) -> Void
 
     func makeNSView(context: Context) -> MarkdownEditorAccessBridgeView {
         access.onCodeBlocksChange = onCodeBlocksChange
+        access.tagPills.onOpenTag = onOpenTag
         return MarkdownEditorAccessBridgeView(access: access)
     }
 
     func updateNSView(_ nsView: MarkdownEditorAccessBridgeView, context: Context) {
         access.onCodeBlocksChange = onCodeBlocksChange
+        access.tagPills.onOpenTag = onOpenTag
         nsView.access = access
         nsView.scheduleResolve()
     }

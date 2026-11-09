@@ -53,3 +53,18 @@ final class AndesiteMarkdownSyntaxTests: XCTestCase {
         }
     }
 }
+
+final class InlineTagsTests: XCTestCase {
+    func testTagsAreFoundLikeObsidian() {
+        let text = """
+        # Heading
+        #음질 #음향 and #nested/tag-1, not a#b, x.com/#y, #2024 or `#code`.
+        ```
+        #fenced
+        ```
+        """
+        XCTAssertEqual(InlineTags.matches(in: text).map(\.name), ["음질", "음향", "nested/tag-1"])
+        let source = text as NSString
+        XCTAssertEqual(InlineTags.matches(in: text).map { source.substring(with: $0.range) }, ["#음질", "#음향", "#nested/tag-1"])
+    }
+}

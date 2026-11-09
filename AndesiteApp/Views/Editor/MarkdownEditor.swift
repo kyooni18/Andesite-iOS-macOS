@@ -7,12 +7,14 @@ struct MarkdownEditor: View {
     @Binding var text: String
     /// Called with a clicked `[[wiki link]]`'s target.
     var openWikiLink: ((String) -> Void)?
+    /// Called with a clicked `#tag`'s name.
+    var openTag: ((String) -> Void)?
     @AppStorage(EditorSettings.fontSizeKey) private var fontSize = EditorSettings.defaultFontSize
     @AppStorage(EditorSettings.fontNameKey) private var fontName = ""
 
     var body: some View {
         SegnoMarkdownEditor("Start writing…", text: $text, fontName: resolvedFontName, fontSize: fontSize,
-                            onOpenWikiLink: openWikiLink)
+                            onOpenWikiLink: openWikiLink, onOpenTag: openTag)
     }
 
     /// The font name from Settings if an installed font has it, else the default.

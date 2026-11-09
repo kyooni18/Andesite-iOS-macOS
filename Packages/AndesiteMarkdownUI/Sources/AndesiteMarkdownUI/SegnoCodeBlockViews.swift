@@ -25,6 +25,7 @@ final class CodeBlockPresentationModel: ObservableObject {
 @MainActor
 final class MarkdownEditorAccess {
     private let codeBlockPresentation = CodeBlockPresentationController()
+    let tagPills = TagPillController()
 
     var onCodeBlocksChange: (([CodeBlockPresentation]) -> Void)? {
         didSet {
@@ -36,6 +37,7 @@ final class MarkdownEditorAccess {
         didSet {
             guard oldValue !== textView else { return }
             codeBlockPresentation.attach(to: textView)
+            tagPills.attach(to: textView)
         }
     }
 }

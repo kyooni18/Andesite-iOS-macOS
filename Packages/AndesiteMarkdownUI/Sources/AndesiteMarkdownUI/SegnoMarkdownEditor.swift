@@ -24,6 +24,7 @@ public struct SegnoMarkdownEditor: View {
     private let rawSourceMode: Bool
     private let isEditable: Bool
     private let onOpenWikiLink: ((String) -> Void)?
+    private let onOpenTag: ((String) -> Void)?
 
     @Environment(\.isEnabled) private var isEnabled
 
@@ -46,8 +47,10 @@ public struct SegnoMarkdownEditor: View {
         codeFontName: String = "SF Mono",
         rawSourceMode: Bool = false,
         onOpenWikiLink: ((String) -> Void)? = nil,
+        onOpenTag: ((String) -> Void)? = nil,
         imageURLForEmbed: (@Sendable (String) -> URL?)? = nil
     ) {
+        self.onOpenTag = onOpenTag
         self.prompt = prompt
         self._text = text
         self.isEditable = isEditable
@@ -73,6 +76,7 @@ public struct SegnoMarkdownEditor: View {
         codeFontName: String = "SF Mono",
         rawSourceMode: Bool = false,
         onOpenWikiLink: ((String) -> Void)? = nil,
+        onOpenTag: ((String) -> Void)? = nil,
         imageURLForEmbed: (@Sendable (String) -> URL?)? = nil
     ) {
         self.init(
@@ -80,6 +84,7 @@ public struct SegnoMarkdownEditor: View {
             fontName: font.fontName, fontSize: font.pointSize,
             codeFontName: codeFontName, rawSourceMode: rawSourceMode,
             onOpenWikiLink: onOpenWikiLink,
+            onOpenTag: onOpenTag,
             imageURLForEmbed: imageURLForEmbed
         )
     }
@@ -118,6 +123,7 @@ public struct SegnoMarkdownEditor: View {
         .background {
             MarkdownEditorAccessBridge(
                 access: editorAccess,
+                onOpenTag: rawSourceMode ? nil : onOpenTag,
                 onCodeBlocksChange: { blocks in
                     if codeBlockModel.blocks != blocks {
                         codeBlockModel.blocks = blocks
