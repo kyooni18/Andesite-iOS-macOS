@@ -14,6 +14,7 @@ struct DocumentTreeRow: View {
             TreeGuides(depth: row.depth, continues: row.continues, isLast: row.isLast)
                 .stroke(Color.secondary.opacity(0.35), lineWidth: 1)
                 .frame(width: TreeGuides.width(depth: row.depth))
+                .padding(.leading, 3)
             HStack(spacing: 0) {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 9, weight: .semibold))
@@ -28,10 +29,12 @@ struct DocumentTreeRow: View {
                     .truncationMode(.middle)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 4)
+            .background(RoundedRectangle(cornerRadius: 5).fill(highlight).padding(-3))
+            .padding(.leading, 1)
+            .padding(.vertical, 0)
             .frame(maxHeight: .infinity)
             // The highlight covers the name only, not the depth guides.
-            .background(RoundedRectangle(cornerRadius: 5).fill(highlight))
+            
         }
         .frame(height: Self.height)
         .contentShape(Rectangle())

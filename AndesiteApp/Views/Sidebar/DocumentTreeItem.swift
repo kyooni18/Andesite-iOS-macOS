@@ -42,8 +42,14 @@ struct DocumentTreeItem: View {
         row.node.documentID != nil && row.node.documentID == model.openDocument?.id
     }
 
+    private var isSelectedFolder: Bool {
+        row.node.isFolder && model.selectedFolder == path
+    }
+
+    /// The open document is accented; a selected folder gets a neutral fill.
     private var background: AnyShapeStyle {
         if isTargeted || isSelected { return AnyShapeStyle(.tint.opacity(0.25)) }
+        if isSelectedFolder { return AnyShapeStyle(Color.primary.opacity(0.1)) }
         return AnyShapeStyle(Color.primary.opacity(isHovering ? 0.06 : 0))
     }
 
@@ -51,6 +57,7 @@ struct DocumentTreeItem: View {
         if let id = row.node.documentID {
             model.open(id, inNewTab: NSEvent.modifierFlags.contains(.command))
         } else {
+            model.selectedFolder = path
             toggle()
         }
     }

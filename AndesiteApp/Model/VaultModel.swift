@@ -27,6 +27,9 @@ final class VaultModel {
     /// Never empty: with nothing else open there is one empty "New Tab".
     private(set) var tabs: [EditorTab]
     private(set) var activeTabID: UUID?
+    /// The folder selected in the sidebar (vault-relative, no trailing
+    /// slash). Selecting one opens nothing; new items go into it.
+    var selectedFolder: String?
     /// A document or folder being named inline in the sidebar.
     var newItemDraft: NewItemDraft?
     /// Waiting for Save / Don't Save / Cancel.
@@ -67,8 +70,10 @@ final class VaultModel {
 
     var hasUnsavedChanges: Bool { activeTab?.needsSaving ?? false }
 
-    /// The folder new documents go into: the active document's folder, or the root.
+    /// Where new items go: the selected folder, else the active document's
+    /// folder, else the root.
     var currentFolder: String {
+        if let selectedFolder { return selectedFolder }
         guard let path = openDocument?.path, let slash = path.lastIndex(of: "/") else { return "" }
         return String(path[..<slash])
     }
@@ -97,6 +102,7 @@ final class VaultModel {
     /// Shows a document: switches to its tab if one has it, otherwise loads it
     /// into the active tab (or a new tab when asked or when there is none).
     func open(_ id: Data, inNewTab: Bool = false) {
+        selectedFolder = nil
         if let existing = tabs.first(where: { $0.document?.id == id }) {
             activeTabID = existing.id
             return
@@ -245,6 +251,8 @@ final class VaultModel {
         session = nil
         documents = []
         emptyFolders = []
+        selectedFolder = nil
+        newItemDraft = nil
         tabs = [EditorTab()]
         activeTabID = tabs[0].id
         indexState = .none
@@ -465,6 +473,7 @@ final class VaultModel {
                 }
             } else {
                 try await vault.moveDirectory(path, to: destination)
+                if selectedFolder == path { selectedFolder = destination }
                 if emptyFolders.remove(path) != nil { emptyFolders.insert(destination) }
             }
             await reloadDocuments()

@@ -179,7 +179,8 @@ struct VaultModelTests {
         model.beginNewItem(.folder, in: "")
         await model.commitNewItem(named: "Ideas")
         #expect(model.emptyFolders == ["Ideas"] && model.newItemDraft == nil)
-        model.beginNewItem(.document, in: "Ideas")
+        model.selectedFolder = "Ideas"  // as clicked in the sidebar
+        model.beginNewItem(.document)
         await model.commitNewItem(named: "First")  // ".md" is added
         try await until { model.openDocument?.path == "Ideas/First.md" }
         #expect(model.emptyFolders.isEmpty)
