@@ -1,21 +1,22 @@
-//
-//  ContentView.swift
-//  Andesite
-//
-//  Created by 김윤 on 11/9/26.
-//
-
 import SwiftUI
+import AndesiteMarkdownUI
 
 struct ContentView: View {
+    @State private var markdown = """
+        # Andesite
+
+        Write **Markdown** here, just like in Segno.
+
+        - Live formatting
+        ```
+        Code blocks
+        ```
+        - LaTeX
+        """
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-        }
-        .padding()
+        SegnoMarkdownEditor("Write Markdown…", text: $markdown)
+            .frame(minWidth: 340, minHeight: 280)
     }
 }
 

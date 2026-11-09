@@ -6,6 +6,10 @@
 	objectVersion = 110;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A1D500000000000000000001 /* AndesiteMarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = A1D500000000000000000004 /* AndesiteMarkdownUI */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		D8F33CA030A189B8001E4D06 /* Andesite.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Andesite.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -22,6 +26,7 @@
 		D8F33C9D30A189B8001E4D06 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
+				A1D500000000000000000001 /* AndesiteMarkdownUI in Frameworks */,
 			);
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -60,6 +65,9 @@
 				D8F33CA230A189B8001E4D06 /* Andesite */,
 			);
 			name = Andesite;
+			packageProductDependencies = (
+				A1D500000000000000000004 /* AndesiteMarkdownUI */,
+			);
 			productName = Andesite;
 			productReference = D8F33CA030A189B8001E4D06 /* Andesite.app */;
 			productType = "com.apple.product-type.application";
@@ -88,6 +96,9 @@
 			);
 			mainGroup = D8F33C9730A189B7001E4D06;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A1D500000000000000000007 /* XCLocalSwiftPackageReference "AndesiteMarkdownUI" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = D8F33CA130A189B8001E4D06 /* Products */;
 			projectDirPath = "";
@@ -339,6 +350,22 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A1D500000000000000000007 /* XCLocalSwiftPackageReference "AndesiteMarkdownUI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/AndesiteMarkdownUI;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A1D500000000000000000004 /* AndesiteMarkdownUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1D500000000000000000007 /* XCLocalSwiftPackageReference "AndesiteMarkdownUI" */;
+			productName = AndesiteMarkdownUI;
+		};
+/* End XCSwiftPackageProductDependency section */
+
 	};
 	rootObject = D8F33C9830A189B7001E4D06 /* Project object */;
 	validationLevel = 1;
