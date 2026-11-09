@@ -52,7 +52,10 @@ final class AppState {
     var sidebarPath: [Route] = []
     var detail = Detail.editor
     var showsSettings = false
-    var showsInspector = false
+    /// Remembered, so the iPad's right-hand column stays as it was left.
+    var showsInspector = UserDefaults.standard.bool(forKey: "ios.showsInspector") {
+        didSet { UserDefaults.standard.set(showsInspector, forKey: "ios.showsInspector") }
+    }
     /// Notes tagged with this, after a tag is tapped.
     var tagSheet: String?
     /// A note or folder (vault-relative) the user is choosing a new folder for.

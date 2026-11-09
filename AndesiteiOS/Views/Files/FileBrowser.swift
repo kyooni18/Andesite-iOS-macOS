@@ -181,6 +181,7 @@ struct RecentNotesSection: View {
                     Button { state.openDocument(document.id) } label: {
                         NoteRowLabel(title: document.displayTitle, folder: document.folder)
                     }
+                    .buttonStyle(RowButtonStyle())
                 }
             }
         }
@@ -228,8 +229,8 @@ struct NodeRow: View {
             } else if let id = node.documentID {
                 Button { state.openDocument(id) } label: {
                     Label(node.name, systemImage: "doc.text")
-                        .foregroundStyle(.primary)
                 }
+                .buttonStyle(RowButtonStyle())
                 .listRowBackground(model.openDocument?.id == id && sizeClass != .compact ? Color.accentColor.opacity(0.15) : nil)
                 .draggable(node.id)
             } else {
@@ -237,6 +238,7 @@ struct NodeRow: View {
                     Label(node.name, systemImage: Self.icon(for: node.name))
                         .foregroundStyle(.secondary)
                 }
+                .buttonStyle(RowButtonStyle())
                 .draggable(node.id)
             }
         }
@@ -502,6 +504,7 @@ struct SearchResultsList: View {
                 Section("Tagged \(trimmed)") {
                     ForEach(tagged, id: \.id) { document in
                         Button { state.openDocument(document.id) } label: { NoteRowLabel(title: document.displayTitle, folder: document.folder) }
+                        .buttonStyle(RowButtonStyle())
                     }
                     if tagged.isEmpty && !isSearching { Text("No notes have this tag.").foregroundStyle(.secondary) }
                 }
@@ -511,6 +514,7 @@ struct SearchResultsList: View {
                     Section("Names") {
                         ForEach(names, id: \.id) { document in
                             Button { state.openDocument(document.id) } label: { NoteRowLabel(title: document.displayTitle, folder: document.folder) }
+                        .buttonStyle(RowButtonStyle())
                         }
                     }
                 }
@@ -581,6 +585,7 @@ struct TaggedNotesView: View {
                         dismiss()
                         state.openDocument(document.id)
                     } label: { NoteRowLabel(title: document.displayTitle, folder: document.folder) }
+                        .buttonStyle(RowButtonStyle())
                 }
                 if notes.isEmpty { Text("No notes have this tag.").foregroundStyle(.secondary) }
             }

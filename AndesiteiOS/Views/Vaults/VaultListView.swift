@@ -77,6 +77,7 @@ struct VaultListView: View {
                     VaultRow(name: vault.name, systemImage: "folder", isOpen: state.openVault == .local(vault.name),
                              detail: nil)
                 }
+                .buttonStyle(RowButtonStyle())
                 .contextMenu {
                     Button { prompt = .rename(vault) } label: { Label("Rename", systemImage: "pencil") }
                     Button(role: .destructive) { deleting = vault } label: { Label("Delete", systemImage: "trash") }
@@ -111,6 +112,7 @@ struct VaultListView: View {
                         VaultRow(name: name, systemImage: "externaldrive.connected.to.line.below",
                                  isOpen: state.openVault == .cloud(name), detail: detail(forCloud: name))
                     }
+                    .buttonStyle(RowButtonStyle())
                     .contextMenu {
                         if state.hasLocalCopy(ofCloudVault: name) {
                             Button(role: .destructive) { removingCopy = name } label: {

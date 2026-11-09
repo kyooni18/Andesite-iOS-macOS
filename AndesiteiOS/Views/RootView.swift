@@ -50,6 +50,18 @@ struct CompactRootView: View {
 
     var body: some View {
         @Bindable var state = state
+        compactStack
+            // On iPhone the inspector is a sheet over the note.
+            .sheet(isPresented: Binding(get: { state.showsInspector && state.compactPath.last == .editor },
+                                        set: { state.showsInspector = $0 })) {
+                InspectorScreen()
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+            }
+    }
+
+    @ViewBuilder private var compactStack: some View {
+        @Bindable var state = state
         NavigationStack(path: $state.compactPath) {
             VaultListView()
                 .navigationDestination(for: AppState.Route.self) { route in
@@ -93,6 +105,11 @@ struct RegularRootView: View {
                 case .graph: GraphScreen(mode: .global)
                 case .localGraph(let id): GraphScreen(mode: .local(id))
                 }
+            }
+            // The inspector is a collapsible right-hand column on iPad.
+            .inspector(isPresented: $state.showsInspector) {
+                InspectorScreen()
+                    .inspectorColumnWidth(min: 260, ideal: 320, max: 420)
             }
         }
         .navigationSplitViewStyle(.balanced)

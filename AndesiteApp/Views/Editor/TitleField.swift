@@ -23,7 +23,11 @@ struct TitleField: View {
             #else
             .submitLabel(.done)
             #endif
+            #if os(macOS)
             .padding(.horizontal, 21)
+            #else
+            .padding(.horizontal, 16)
+            #endif
             .padding(.top, 20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .onAppear {

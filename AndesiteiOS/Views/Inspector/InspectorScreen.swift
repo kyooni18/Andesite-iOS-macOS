@@ -14,26 +14,25 @@ struct InspectorScreen: View {
     @AppStorage("inspector.pane") private var pane = InspectorPane.outline
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
-                Picker("Show", selection: $pane) {
-                    ForEach(InspectorPane.allCases) { option in
-                        Label(option.title, systemImage: option.symbol).labelStyle(.iconOnly).tag(option)
-                            .accessibilityLabel(option.title)
-                    }
+        Group {
+            if sizeClass == .compact {
+                // iPhone: a sheet with its own bar.
+                NavigationStack {
+                    panes
+                        .navigationTitle(pane.title)
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
                 }
-                .pickerStyle(.segmented)
-                .padding(.horizontal)
-                .padding(.vertical, 8)
-                Divider()
-                content
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .navigationTitle(pane.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                if sizeClass == .compact {
-                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            } else {
+                // iPad: a column beside the note; a title here would become the note's.
+                VStack(spacing: 0) {
+                    Text(pane.title)
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal)
+                        .padding(.top, 12)
+                        .accessibilityAddTraits(.isHeader)
+                    panes
                 }
             }
         }
@@ -43,6 +42,23 @@ struct InspectorScreen: View {
         .onChange(of: model.openDocument?.id) { stepAside() }
         .onChange(of: model.tagFilter) { _, tag in if tag != nil { stepAside() } }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    private var panes: some View {
+        VStack(spacing: 0) {
+            Picker("Show", selection: $pane) {
+                ForEach(InspectorPane.allCases) { option in
+                    Label(option.title, systemImage: option.symbol).labelStyle(.iconOnly).tag(option)
+                        .accessibilityLabel(option.title)
+                }
+            }
+            .pickerStyle(.segmented)
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            Divider()
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
     }
 
     @ViewBuilder private var content: some View {

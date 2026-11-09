@@ -88,3 +88,14 @@ private struct IOSAccent: ViewModifier {
         content.tint(color).environment(\.markdownAccentColor, color)
     }
 }
+
+/// A list row that is a button: the whole row is tappable, titles keep
+/// the label colour (not the accent), and it dims while pressed.
+struct RowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.5 : 1)
+    }
+}

@@ -48,10 +48,6 @@ struct EditorScreen: View {
             }
         }
         .toolbar { toolbar }
-        .inspector(isPresented: $state.showsInspector) {
-            InspectorScreen()
-                .inspectorColumnWidth(min: 260, ideal: 320, max: 420)
-        }
         .background(InspectorUpdater())
     }
 
