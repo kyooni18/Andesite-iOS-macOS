@@ -7,7 +7,9 @@ struct SyncSettings: View {
     @Environment(VaultModel.self) private var model
     @State private var server = ""
     @State private var token = ""
-    @State private var interval = SyncInterval.fiveMinutes
+    @State private var interval = SyncInterval.live
+    @State private var remote = RemoteVaultChoice.serverDefault
+    @State private var isSaving = false
     @State private var serverError: String?
     @State private var tokenError: String?
 
@@ -15,16 +17,19 @@ struct SyncSettings: View {
 
     var body: some View {
         Form {
-            if sync.isAvailable {
+            ServerAccountSettings()
+            if let name = model.openCloudVaultName {
+                // A server vault syncs by itself; there is nothing to set.
+                Section("“\(name)”") {
+                    Text("This vault lives on \(model.cloud.displayName) and syncs as notes change.")
+                        .foregroundStyle(.secondary)
+                    if sync.isConfigured { SyncStatusRow() }
+                }
+            } else if sync.isAvailable {
                 connection
                 actions
                 if sync.isConfigured {
                     Section("Status") { SyncStatusRow() }
-                }
-            } else {
-                Section {
-                    Text("Open a vault to set up sync. Each vault syncs with its own server.")
-                        .foregroundStyle(.secondary)
                 }
             }
         }
@@ -57,11 +62,12 @@ struct SyncSettings: View {
                           help: sync.hasToken ? "Leave empty to keep the saved token."
                                               : "The ANDESITE_API_TOKEN the server was started with. Kept in your Keychain.")
             }
+            RemoteVaultPicker(server: server, token: token, choice: $remote)
             Picker("Sync automatically", selection: $interval) {
                 ForEach(SyncInterval.allCases) { Text($0.label).tag($0) }
             }
         } header: {
-            Text("Server for “\(model.vaultName ?? "this vault")”")
+            Text("Sync “\(model.vaultName ?? "this vault")” with a server")
         }
     }
 
@@ -77,7 +83,7 @@ struct SyncSettings: View {
                     .disabled(!hasChanges)
                 Button("Save", action: save)
                     .keyboardShortcut(.defaultAction)
-                    .disabled(!hasChanges)
+                    .disabled(!hasChanges || isSaving)
             }
         } footer: {
             if sync.isConfigured {
@@ -92,25 +98,46 @@ struct SyncSettings: View {
         let saved = sync.configuration
         return server.trimmingCharacters(in: .whitespaces) != (saved?.server ?? "")
             || !token.isEmpty
-            || interval != (saved?.interval ?? .fiveMinutes)
+            || interval != (saved?.interval ?? .live)
+            || remote != RemoteVaultChoice(saved?.vault)
     }
 
     private func save() {
-        guard hasChanges else { return }
+        guard hasChanges, !isSaving else { return }
         serverError = nil
         tokenError = nil
-        do {
-            try sync.save(server: server, token: token.isEmpty ? nil : token, interval: interval)
-            token = ""
-        } catch {
-            serverError = error.server
-            tokenError = error.token
+        let (server, token, interval, remote) = (server, token.isEmpty ? nil : token, interval, remote)
+        isSaving = true
+        Task {
+            defer { isSaving = false }
+            var name: String?
+            switch remote {
+            case .serverDefault: name = nil
+            case .existing(let existing): name = existing
+            case .create(let new):
+                do { try await sync.createRemoteVault(new, server: server, token: token) } catch {
+                    serverError = "Couldn’t create “\(new)” on the server. \(SyncController.describe(error, server: URL(string: server) ?? URL(fileURLWithPath: "/")))"
+                    return
+                }
+                name = new
+            }
+            do {
+                try sync.save(server: server, token: token, interval: interval, remoteVault: name)
+                self.token = ""
+                self.remote = RemoteVaultChoice(name)
+            } catch let error as SyncController.FieldErrors {
+                serverError = error.server
+                tokenError = error.token
+            } catch {
+                serverError = error.localizedDescription
+            }
         }
     }
 
     private func revert() {
         server = sync.configuration?.server ?? ""
-        interval = sync.configuration?.interval ?? .fiveMinutes
+        interval = sync.configuration?.interval ?? .live
+        remote = RemoteVaultChoice(sync.configuration?.vault)
         token = ""
         serverError = nil
         tokenError = nil
@@ -123,7 +150,7 @@ struct SyncSettings: View {
 }
 
 /// Guidance under a field, replaced by the field's error when it has one.
-private struct FieldNote: View {
+struct FieldNote: View {
     let error: String?
     let help: String
 

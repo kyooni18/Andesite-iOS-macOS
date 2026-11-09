@@ -1,7 +1,10 @@
 import Foundation
 
 /// How often a vault syncs on its own. Sync Now works in every case.
+/// `live` syncs moments after a local edit and as soon as the server has
+/// another device's changes; the others are seconds between syncs.
 enum SyncInterval: Int, Codable, CaseIterable, Identifiable {
+    case live = -1
     case manual = 0
     case oneMinute = 60
     case fiveMinutes = 300
@@ -11,6 +14,7 @@ enum SyncInterval: Int, Codable, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
+        case .live: "As changes happen"
         case .manual: "Only when I choose Sync Now"
         case .oneMinute: "Every minute"
         case .fiveMinutes: "Every 5 minutes"
@@ -24,6 +28,9 @@ enum SyncInterval: Int, Codable, CaseIterable, Identifiable {
 struct SyncConfiguration: Codable, Equatable {
     var server: String
     var interval: SyncInterval
+    /// Which of the server's vaults this one syncs with, when the server
+    /// hosts several; nil is the server's only (or `main`) vault.
+    var vault: String? = nil
 
     private static let key = "syncConfigurations"
 

@@ -44,12 +44,56 @@ final class SyncController {
         vaultKey = key
         configuration = SyncConfiguration.load(for: key)
         hasToken = SyncCredentials.token(for: key) != nil
-        restartSchedule()
+        if let setup = pendingSetup, setup.vaultPath == key {
+            pendingSetup = nil
+            try? save(server: setup.server, token: setup.token, interval: .live, remoteVault: setup.remoteVault)
+        } else {
+            restartSchedule()
+        }
+    }
+
+    /// Sync settings for a vault about to be opened (one just downloaded),
+    /// applied when it is attached.
+    struct Setup {
+        var vaultPath: String
+        var server: String
+        var token: String
+        var remoteVault: String?
+    }
+
+    @ObservationIgnored var pendingSetup: Setup?
+
+    // MARK: The server's vaults
+
+    /// The names of the vaults on `server`, or nil when it hosts only one.
+    /// `token` nil uses the open vault's saved token.
+    func remoteVaults(server: String, token: String?) async throws -> [String]? {
+        let client = try client(server: server, token: token)
+        do {
+            return try await client.vaults()
+        } catch SyncTransportError.rejected(404, _) {
+            return nil
+        }
+    }
+
+    func createRemoteVault(_ name: String, server: String, token: String?) async throws {
+        try await client(server: server, token: token).createVault(name)
+    }
+
+    private func client(server: String, token: String?) throws -> SyncClient {
+        let saved = vaultKey.flatMap { SyncCredentials.token(for: $0) }
+        guard let url = URL(string: server.trimmingCharacters(in: .whitespacesAndNewlines)),
+              let token = token?.trimmingCharacters(in: .whitespacesAndNewlines) ?? saved else {
+            throw SyncTransportError.invalidCredential
+        }
+        return try SyncClient(destination: url, token: token)
     }
 
     func detach() {
         schedule?.cancel()
         schedule = nil
+        pushSoon?.cancel()
+        pushSoon = nil
         generation = UUID()
         vault = nil
         vaultKey = nil
@@ -63,7 +107,7 @@ final class SyncController {
 
     /// Checks and saves new settings, then syncs once to confirm them.
     /// `token` nil keeps the stored token.
-    func save(server: String, token: String?, interval: SyncInterval) throws(FieldErrors) {
+    func save(server: String, token: String?, interval: SyncInterval, remoteVault: String? = nil) throws(FieldErrors) {
         guard let key = vaultKey else { return }
         let server = server.trimmingCharacters(in: .whitespacesAndNewlines)
         let newToken = token?.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -89,7 +133,7 @@ final class SyncController {
                 throw FieldErrors(token: "The token could not be saved in the Keychain. \(error.localizedDescription)")
             }
         }
-        let configuration = SyncConfiguration(server: server, interval: interval)
+        let configuration = SyncConfiguration(server: server, interval: interval, vault: remoteVault)
         SyncConfiguration.save(configuration, for: key)
         self.configuration = configuration
         hasToken = true
@@ -111,41 +155,109 @@ final class SyncController {
 
     // MARK: Syncing
 
+    /// Starts a sync, or a second one right after the current one, so a
+    /// change made during a sync is never left behind.
     func syncNow() {
-        guard !isSyncing, let vault, let configuration, let key = vaultKey,
-              let url = URL(string: configuration.server), let token = SyncCredentials.token(for: key) else { return }
-        let generation = self.generation
+        if isSyncing { syncAgain = true; return }
+        Task { await runSync() }
+    }
+
+    /// Told about every change to the vault. In live mode, a sync follows a
+    /// moment after the changes stop, so a burst of edits goes up together.
+    /// Changes a sync itself applied are skipped.
+    func vaultChanged() {
+        guard configuration?.interval == .live, isConfigured, !isApplying else { return }
+        pushSoon?.cancel()
+        pushSoon = Task { [weak self] in
+            try? await Task.sleep(for: Self.pushDelay)
+            guard !Task.isCancelled else { return }
+            self?.syncNow()
+        }
+    }
+
+    private static let pushDelay = Duration.seconds(1)
+
+    @ObservationIgnored private var syncAgain = false
+    @ObservationIgnored private var isApplying = false
+    @ObservationIgnored private var pushSoon: Task<Void, Never>?
+
+    /// One sync, then any that were asked for while it ran.
+    private func runSync() async {
+        guard !isSyncing else { syncAgain = true; return }
         isSyncing = true
-        Task {
+        repeat {
+            syncAgain = false
+            guard let vault, let configuration, let key = vaultKey,
+                  let url = URL(string: configuration.server), let token = SyncCredentials.token(for: key) else { break }
+            let generation = self.generation
             let outcome: Outcome
             do {
-                let report = try await vault.sync(with: url, token: token)
-                outcome = .succeeded(.now, report)
+                outcome = .succeeded(.now, try await vault.sync(with: url, token: token, vault: configuration.vault))
             } catch {
                 outcome = .failed(.now, Self.describe(error, server: url))
             }
             guard self.generation == generation else { return }
-            isSyncing = false
             lastOutcome = outcome
-            if case .succeeded(_, let report) = outcome, report.applied > 0 { onApplied?() }
-        }
+            if case .succeeded(_, let report) = outcome, report.applied > 0 {
+                // The vault reports the files the sync wrote as changes;
+                // they are not edits to send back.
+                isApplying = true
+                onApplied?()
+                Task { [weak self] in
+                    try? await Task.sleep(for: .seconds(2))
+                    self?.isApplying = false
+                }
+            }
+        } while syncAgain
+        isSyncing = false
     }
 
     private func restartSchedule(syncNow startNow: Bool = false) {
         schedule?.cancel()
         schedule = nil
+        pushSoon?.cancel()
+        pushSoon = nil
         generation = UUID()
         isSyncing = false
+        syncAgain = false
         guard isConfigured, let configuration else { return }
-        let seconds = configuration.interval.rawValue
-        if seconds == 0 {
+        switch configuration.interval {
+        case .manual:
             if startNow { syncNow() }
-            return
+        case .live:
+            schedule = Task { [weak self] in await self?.followServer() }
+        default:
+            let seconds = configuration.interval.rawValue
+            schedule = Task { [weak self] in
+                while !Task.isCancelled {
+                    await self?.runSync()
+                    try? await Task.sleep(for: .seconds(seconds))
+                }
+            }
         }
-        schedule = Task { [weak self] in
-            while !Task.isCancelled {
-                self?.syncNow()
-                try? await Task.sleep(for: .seconds(seconds))
+    }
+
+    /// Live mode: sync, then keep one request open until the server has
+    /// another device's changes, and sync again. After a failure, waits
+    /// longer each time (up to a minute) before trying again.
+    private func followServer() async {
+        var retryDelay = 0
+        while !Task.isCancelled {
+            await runSync()
+            if Task.isCancelled { return }
+            if lastSyncFailed {
+                retryDelay = min(max(retryDelay * 2, 2), 60)
+                try? await Task.sleep(for: .seconds(retryDelay))
+                continue
+            }
+            retryDelay = 0
+            guard let vault, let configuration, let key = vaultKey, let url = URL(string: configuration.server),
+                  let token = SyncCredentials.token(for: key),
+                  let client = try? SyncClient(destination: url, token: token, vault: configuration.vault) else { return }
+            // Returns early when the server has changes; an error (server
+            // gone, network change) falls through to a sync that reports it.
+            do { _ = try await client.waitForChanges(vault, seconds: 25) } catch {
+                try? await Task.sleep(for: .seconds(2))
             }
         }
     }

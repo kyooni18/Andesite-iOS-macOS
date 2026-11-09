@@ -31,6 +31,8 @@ final class VaultModel {
     private(set) var activeTabID: UUID?
     /// Previously opened vaults, most recent first (remembered in UserDefaults).
     private(set) var recentVaults: [URL] = []
+    /// The server whose vaults are listed and opened from the app.
+    let cloud = CloudAccount()
     /// The folder selected in the sidebar (vault-relative, no trailing
     /// slash). Selecting one opens nothing; new items go into it.
     var selectedFolder: String?
@@ -217,6 +219,30 @@ final class VaultModel {
     // MARK: Requests that save first, and ask only if saving fails
 
     func requestOpenVault(_ url: URL) { perform(.openVault(url)) }
+
+    /// Opens the server vault `name`, keeping its notes in the app's own
+    /// storage and syncing them as they change.
+    func openCloudVault(_ name: String) {
+        guard let server = cloud.server, let token = cloud.token else { return }
+        do {
+            let folder = try cloud.folder(for: name)
+            var path = folder.resolvingSymlinksInPath().path(percentEncoded: false)
+            while path.count > 1, path.hasSuffix("/") { path.removeLast() }
+            let saved = SyncConfiguration.load(for: path)
+            if saved?.server != server || saved?.vault != name || SyncCredentials.token(for: path) != token {
+                sync.pendingSetup = .init(vaultPath: path, server: server, token: token, remoteVault: name)
+            }
+            requestOpenVault(folder)
+        } catch {
+            errorMessage = "“\(name)” could not be opened. \(Self.describe(error))"
+        }
+    }
+
+    /// The server vault the open vault is, if it is one.
+    var openCloudVaultName: String? {
+        guard let vaultURL, CloudVaults.contains(vaultURL) else { return nil }
+        return vaultURL.lastPathComponent
+    }
     func requestCloseVault() { perform(.closeVault) }
 
     /// Retry saving (true), discard the edits (false) or cancel (nil) the pending action.
@@ -285,6 +311,7 @@ final class VaultModel {
         let onEvent: @Sendable (VaultEvent) -> Void = { [weak self] _ in
             Task { @MainActor in
                 guard let self, self.session == session else { return }
+                self.sync.vaultChanged()
                 await self.reloadDocuments()
             }
         }

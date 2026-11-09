@@ -20,7 +20,9 @@ enum VaultBookmark {
 
     /// Records `url` as the most recently opened vault and reopens it at launch.
     static func remember(_ url: URL) {
-        guard let data = try? url.bookmarkData(options: creationOptions) else { return }
+        // A cloud vault lives in the app's own container, which needs (and
+        // may refuse) no security scope.
+        guard let data = (try? url.bookmarkData(options: creationOptions)) ?? (try? url.bookmarkData()) else { return }
         let others = stored.filter { resolve($0)?.standardizedFileURL != url.standardizedFileURL }
         store([data] + others.prefix(limit - 1))
         defaults.set(true, forKey: reopenKey)
@@ -66,6 +68,7 @@ enum VaultBookmark {
 
     private static func resolve(_ data: Data) -> URL? {
         var stale = false
-        return try? URL(resolvingBookmarkData: data, options: resolutionOptions, bookmarkDataIsStale: &stale)
+        return (try? URL(resolvingBookmarkData: data, options: resolutionOptions, bookmarkDataIsStale: &stale))
+            ?? (try? URL(resolvingBookmarkData: data, bookmarkDataIsStale: &stale))
     }
 }
