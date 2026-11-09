@@ -114,6 +114,7 @@ public struct SegnoMarkdownEditor: View {
             }
         }
         .background(Color(nsColor: .textBackgroundColor))
+        .background(LinkCursor())
         .background {
             MarkdownEditorAccessBridge(
                 access: editorAccess,
@@ -166,6 +167,7 @@ public struct SegnoMarkdownEditor: View {
         if let imageProvider {
             configuration.services.images = imageProvider
         }
+        configuration.services.wikiLinks = AndesiteWikiLinks()
         configuration.rawSourceMode = rawSourceMode
         configuration.extensions = [HighlightExtension(), StrikethroughExtension()]
         return configuration

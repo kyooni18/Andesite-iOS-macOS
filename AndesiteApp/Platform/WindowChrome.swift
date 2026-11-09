@@ -27,6 +27,7 @@ struct WindowChrome: NSViewRepresentable {
         var centerY: CGFloat
         let leadingInset: CGFloat
         nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
+        private var titleObservation: NSKeyValueObservation?
 
         init(rowHeight: CGFloat, centerY: CGFloat, leadingInset: CGFloat) {
             self.rowHeight = rowHeight
@@ -52,6 +53,11 @@ struct WindowChrome: NSViewRepresentable {
                 observers.append(NotificationCenter.default.addObserver(forName: name, object: window, queue: .main) { [weak self] _ in
                     MainActor.assumeIsolated { self?.placeWindowControls() }
                 })
+            }
+            // A new title (opening a document) lays the title bar out again,
+            // which puts the controls back too.
+            titleObservation = window.observe(\.title) { [weak self] _, _ in
+                DispatchQueue.main.async { MainActor.assumeIsolated { self?.placeWindowControls() } }
             }
             DispatchQueue.main.async { self.placeWindowControls() }
         }
