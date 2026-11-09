@@ -43,6 +43,8 @@ final class GraphSession {
     @ObservationIgnored private weak var store: GraphStore?
     @ObservationIgnored private var engine: GraphLayoutEngine?
     @ObservationIgnored private var running: Task<Void, Never>?
+    /// Counts layouts, so frames from one that was replaced are dropped.
+    @ObservationIgnored private var layoutGeneration = 0
     @ObservationIgnored private var dragging: Int?
     @ObservationIgnored private var hitIndex: (frame: Int, cell: Float, index: GraphHitIndex)?
     @ObservationIgnored private var frame = 0
@@ -106,7 +108,11 @@ final class GraphSession {
 
     private func replaceLayout(with next: GraphSubset, previous: [Data: SIMD2<Float>]) {
         guard let data else { return }
+        // The old layout stops here, so the new one can start at once.
         running?.cancel()
+        running = nil
+        layoutGeneration += 1
+        let generation = layoutGeneration
         subset = next
         var local: [Int32: Int32] = [:]
         for (offset, global) in next.nodes.enumerated() { local[global] = Int32(offset) }
@@ -130,7 +136,10 @@ final class GraphSession {
         highlighted = []
         updateMatches()
         if known == 0 { hasFitted = false }
-        engine = GraphLayoutEngine(simulation) { [weak self] frame in self?.receive(frame) }
+        engine = GraphLayoutEngine(simulation) { [weak self] frame in
+            guard let self, self.layoutGeneration == generation else { return }
+            self.receive(frame)
+        }
         if isActive { resume() }
     }
 
@@ -154,7 +163,10 @@ final class GraphSession {
         running = task
         Task { [weak self] in
             await task.value
-            if self?.running == task { self?.running = nil }
+            guard let self, self.running == task else { return }
+            self.running = nil
+            // Reheated (a drag, new settings) just as it settled: keep going.
+            if self.isActive, self.engine === engine, await !engine.isSettled { self.resume() }
         }
     }
 

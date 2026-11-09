@@ -118,6 +118,24 @@ import AndesiteCore
         #expect(zip(p, again.positions).allSatisfy { simd_distance($0, $1) < 15 })
     }
 
+    @MainActor @Test func aChangedGraphKeepsMovingAfterTheLayoutIsReplaced() async throws {
+        let session = GraphSession(mode: .global, store: nil)
+        session.size = CGSize(width: 400, height: 300)
+        session.show(sample())
+        session.resume()
+        // A change arrives while the first layout is still running.
+        try await Task.sleep(for: .milliseconds(50))
+        let ids = (sample().nodes.map(\.id) + [Data("f".utf8)])
+        let nodes = sample().nodes + [GraphData.Node(id: ids[5], name: "f", path: "f.md", folder: "", tags: [], kind: .note)]
+        session.show(GraphData(nodes: nodes, links: [(ids[0], ids[1]), (ids[5], ids[0])]))
+        let start = session.positions
+        #expect(start.count == 6)
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(session.positions.count == 6)
+        #expect(zip(start, session.positions).contains { simd_distance($0, $1) > 1 }, "the new layout never ran")
+        session.stop()
+    }
+
     @Test func viewportZoomKeepsTheAnchorAndFitShowsEverything() {
         var viewport = GraphViewport()
         let size = CGSize(width: 400, height: 300)

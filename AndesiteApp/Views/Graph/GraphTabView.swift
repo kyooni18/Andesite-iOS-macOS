@@ -11,7 +11,8 @@ struct GraphTabView: View {
 
     var body: some View {
         let session = store.session(for: tabID, mode: graph.mode)
-        GraphView(session: session, open: open)
+        GraphView(session: session, open: { model.openGraphNode($0, inNewTab: $1) })
+            .modifier(GraphPreferences(session: session))
             .overlay(alignment: .topTrailing) { GraphControls(session: session) }
             .overlay(alignment: .bottomLeading) { status(session) }
             .overlay { placeholder(session) }
@@ -21,17 +22,6 @@ struct GraphTabView: View {
             .onChange(of: model.tabs.map(\.id)) { _, tabs in store.keepSessions(for: tabs) }
     }
 
-    /// A note opens beside the graph (`open` keeps graph tabs); a tag lists
-    /// its notes in the sidebar; an unresolved link creates its note, as
-    /// clicking it in the editor does.
-    private func open(_ node: GraphData.Node, inNewTab: Bool) {
-        switch node.kind {
-        case .note: model.open(node.id, inNewTab: inNewTab)
-        case .attachment: model.openInDefaultApp(node.path)
-        case .tag: model.tagFilter = node.path
-        case .unresolved: Task { await model.openWikiLink(node.path, inNewTab: inNewTab) }
-        }
-    }
 
     @ViewBuilder private func placeholder(_ session: GraphSession) -> some View {
         if let failure = store.failure {
@@ -125,8 +115,6 @@ struct GraphControls: View {
             if isOpen { panel }
         }
         .padding(10)
-        .onAppear(perform: apply)
-        .onChange(of: settingsKey) { apply() }
     }
 
     private var panel: some View {
@@ -209,6 +197,28 @@ struct GraphControls: View {
         }
     }
 
+}
+
+/// Applies the remembered display, force and filter settings to a graph
+/// session, now and whenever they change (in any graph's panel).
+struct GraphPreferences: ViewModifier {
+    let session: GraphSession
+    @AppStorage("graph.nodeSize") private var nodeSize = 1.0
+    @AppStorage("graph.linkDistance") private var linkDistance = 70.0
+    @AppStorage("graph.repulsion") private var repulsion = 260.0
+    @AppStorage("graph.centerForce") private var centerForce = 0.05
+    @AppStorage("graph.showIsolated") private var showIsolated = true
+    @AppStorage("graph.showAttachments") private var showAttachments = false
+    @AppStorage("graph.showTags") private var showTags = false
+    @AppStorage("graph.showUnresolved") private var showUnresolved = true
+    @AppStorage("graph.localDepth") private var localDepth = 1
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear(perform: apply)
+            .onChange(of: settingsKey) { apply() }
+    }
+
     /// Everything stored that the session needs, to notice any change.
     private var settingsKey: [Double] {
         [nodeSize, linkDistance, repulsion, centerForce, showIsolated ? 1 : 0, showAttachments ? 1 : 0,
@@ -246,5 +256,50 @@ private struct GraphMessage: View {
         .frame(maxWidth: 320)
         .padding()
         .allowsHitTesting(false)
+    }
+}
+
+extension VaultModel {
+    /// What clicking a graph node does: a note opens (beside a graph tab,
+    /// which `open` keeps); a tag lists its notes in the sidebar; an
+    /// unresolved link creates its note, as clicking it in the editor does.
+    func openGraphNode(_ node: GraphData.Node, inNewTab: Bool) {
+        switch node.kind {
+        case .note: open(node.id, inNewTab: inNewTab)
+        case .attachment: openInDefaultApp(node.path)
+        case .tag: tagFilter = node.path
+        case .unresolved: Task { await openWikiLink(node.path, inNewTab: inNewTab) }
+        }
+    }
+}
+
+/// The active note's neighbourhood in the inspector: the same graph view as
+/// a graph tab, without the settings panel (which a graph tab's changes).
+struct LocalGraphPane: View {
+    @Environment(VaultModel.self) private var model
+    @Environment(GraphStore.self) private var store
+    let document: OpenDocument
+
+    var body: some View {
+        let session = store.localSession(for: document.id)
+        GraphView(session: session, open: { model.openGraphNode($0, inNewTab: $1) })
+            .modifier(GraphPreferences(session: session))
+            .overlay(alignment: .topTrailing) {
+                HStack(spacing: 0) {
+                    PlainIconButton(systemImage: "arrow.up.left.and.arrow.down.right", help: "Zoom to Fit") { session.zoomToFit() }
+                    PlainIconButton(systemImage: "macwindow", help: "Open in a Tab (⇧⌥⌘G)") { model.openGraph(local: true) }
+                }
+                .padding(6)
+            }
+            .overlay {
+                if store.data == nil {
+                    ProgressView().controlSize(.small)
+                } else if session.isCenterMissing {
+                    Text("This note isn’t indexed yet.")
+                        .font(.system(size: 12)).foregroundStyle(.secondary)
+                }
+            }
+            .onChange(of: model.indexGeneration, initial: true) { store.refresh(from: model) }
+            .onChange(of: model.indexState) { store.refresh(from: model) }
     }
 }

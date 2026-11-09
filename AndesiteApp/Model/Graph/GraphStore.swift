@@ -17,6 +17,8 @@ final class GraphStore {
     @ObservationIgnored private var loadedGeneration: Int?
     @ObservationIgnored private var loading: Task<Void, Never>?
     @ObservationIgnored private var sessions: [UUID: GraphSession] = [:]
+    /// The inspector's local graph, for one note at a time.
+    @ObservationIgnored private var local: (id: Data, session: GraphSession)?
     /// The vault graph's layout by node ID, from the last time it was shown.
     @ObservationIgnored var savedPositions: [Data: SIMD2<Float>] = [:]
 
@@ -43,6 +45,7 @@ final class GraphStore {
                 failure = nil
                 loadedGeneration = generation
                 for session in sessions.values { session.show(built) }
+                local?.session.show(built)
             } catch is CancellationError {
                 return
             } catch VaultRuntimeError.indexNotReady {
@@ -64,6 +67,16 @@ final class GraphStore {
         return session
     }
 
+    /// The inspector's local graph of note `id`; the previous note's ends.
+    func localSession(for id: Data) -> GraphSession {
+        if let local, local.id == id { return local.session }
+        local?.session.stop()
+        let session = GraphSession(mode: .local(id), store: self)
+        local = (id, session)
+        if let data { session.show(data) }
+        return session
+    }
+
     /// Ends the sessions of tabs that were closed.
     func keepSessions(for tabs: [UUID]) {
         let open = Set(tabs)
@@ -78,6 +91,8 @@ final class GraphStore {
         loading?.cancel()
         for session in sessions.values { session.stop() }
         sessions = [:]
+        local?.session.stop()
+        local = nil
         data = nil
         isLoading = false
         failure = nil

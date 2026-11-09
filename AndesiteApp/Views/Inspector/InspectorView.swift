@@ -1,47 +1,99 @@
 import SwiftUI
 
-/// The right-hand pane: what the active document contains (outline,
-/// properties, tags) and how it connects (backlinks, outgoing links), in
-/// sections that fold independently.
+/// What the inspector shows, one at a time.
+enum InspectorPane: String, CaseIterable, Identifiable {
+    case outline, properties, tags, backlinks, outgoing, graph
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .outline: "Outline"
+        case .properties: "Properties"
+        case .tags: "Tags"
+        case .backlinks: "Backlinks"
+        case .outgoing: "Outgoing Links"
+        case .graph: "Local Graph"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .outline: "list.bullet.indent"
+        case .properties: "slider.horizontal.3"
+        case .tags: "tag"
+        case .backlinks: "arrow.uturn.backward"
+        case .outgoing: "arrow.up.right"
+        case .graph: "point.3.connected.trianglepath.dotted"
+        }
+    }
+}
+
+/// The right-hand sidebar: one view of the active note at a time (its
+/// outline, properties, tags, backlinks, outgoing links or local graph),
+/// chosen with the switcher along the bottom.
 struct InspectorView: View {
     static let widthRange: ClosedRange<Double> = 200...480
 
     @Environment(VaultModel.self) private var model
     @Environment(InspectorModel.self) private var inspector
+    @AppStorage("inspector.pane") private var pane = InspectorPane.outline
     let toggleInspector: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
             header
             Divider()
-            if let document = model.openDocument {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        OutlineSection(document: document)
-                        PropertiesSection(document: document)
-                        TagsSection(document: document)
-                        BacklinksSection()
-                        OutgoingLinksSection(document: document)
+            Group {
+                if let document = model.openDocument {
+                    if pane == .graph {
+                        LocalGraphPane(document: document)
+                            .id(document.id)
+                    } else {
+                        ScrollView {
+                            content(document)
+                                .padding(.bottom, 12)
+                        }
                     }
-                    .padding(.bottom, 12)
+                } else {
+                    // Nothing to inspect: the pane stays quiet.
+                    Color.clear
                 }
-                .scrollIndicators(.automatic)
-            } else {
-                // Nothing to inspect: the pane stays quiet.
-                Spacer(minLength: 0)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            Divider()
+            switcher
         }
         .background(InspectorUpdater())
+    }
+
+    @ViewBuilder private func content(_ document: OpenDocument) -> some View {
+        switch pane {
+        case .outline: OutlineSection(document: document)
+        case .properties: PropertiesSection(document: document)
+        case .tags: TagsSection(document: document)
+        case .backlinks: BacklinksSection()
+        case .outgoing: OutgoingLinksSection(document: document)
+        case .graph: EmptyView()
+        }
+    }
+
+    /// One button per pane along the bottom edge.
+    private var switcher: some View {
+        HStack(spacing: 2) {
+            ForEach(InspectorPane.allCases) { option in
+                InspectorTabButton(pane: option, isSelected: option == pane) { pane = option }
+            }
+        }
+        .padding(.horizontal, 6)
+        .frame(maxWidth: .infinity)
+        .frame(height: 34)
     }
 
     /// Level with the tab strip: the inspector's own controls.
     private var header: some View {
         HStack(spacing: 0) {
             Spacer(minLength: 0)
-            PlainIconButton(systemImage: "point.3.connected.trianglepath.dotted", help: "Open Local Graph (⇧⌥⌘G)") {
-                model.openGraph(local: true)
-            }
-            .disabled(model.openDocument == nil)
             PlainIconButton(systemImage: "sidebar.right", help: "Hide Inspector (⌥⌘I)", action: toggleInspector)
                 .padding(.trailing, 8)
         }
@@ -66,11 +118,10 @@ private struct InspectorUpdater: View {
     }
 }
 
-/// A titled section that folds; whether it's folded is remembered.
+/// A pane's title (with a count and an optional action), then its content.
 struct InspectorSection<Content: View, Accessory: View>: View {
     let title: String
     var count: Int?
-    @AppStorage private var isCollapsed: Bool
     @ViewBuilder let content: () -> Content
     @ViewBuilder let accessory: () -> Accessory
 
@@ -79,47 +130,58 @@ struct InspectorSection<Content: View, Accessory: View>: View {
          @ViewBuilder accessory: @escaping () -> Accessory = { EmptyView() }) {
         self.title = title
         self.count = count
-        _isCollapsed = AppStorage(wrappedValue: false, "inspector.\(id).collapsed")
         self.content = content
         self.accessory = accessory
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 4) {
-                Button {
-                    withAnimation(.easeInOut(duration: 0.15)) { isCollapsed.toggle() }
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 9, weight: .semibold))
-                            .rotationEffect(.degrees(isCollapsed ? 0 : 90))
-                            .frame(width: 10)
-                        Text(title)
-                            .font(.system(size: 11.5, weight: .semibold))
-                        if let count {
-                            Text("\(count)")
-                                .font(.system(size: 11).monospacedDigit())
-                                .foregroundStyle(.tertiary)
-                        }
-                        Spacer(minLength: 0)
-                    }
+            HStack(spacing: 5) {
+                Text(title)
+                    .font(.system(size: 11.5, weight: .semibold))
                     .foregroundStyle(.secondary)
-                    .contentShape(Rectangle())
+                    .accessibilityAddTraits(.isHeader)
+                if let count {
+                    Text("\(count)")
+                        .font(.system(size: 11).monospacedDigit())
+                        .foregroundStyle(.tertiary)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(title), \(isCollapsed ? "collapsed" : "expanded")")
+                Spacer(minLength: 0)
                 accessory()
             }
             .padding(.horizontal, 12)
             .padding(.top, 10)
             .padding(.bottom, 4)
-            if !isCollapsed {
-                content()
-                    .padding(.horizontal, 8)
-                    .padding(.bottom, 4)
-            }
+            content()
+                .padding(.horizontal, 8)
         }
+    }
+}
+
+/// One of the switcher's buttons: the pane's symbol, its name on hover and
+/// for accessibility, the selected one in the accent colour.
+private struct InspectorTabButton: View {
+    let pane: InspectorPane
+    let isSelected: Bool
+    let select: () -> Void
+    @State private var isHovering = false
+
+    var body: some View {
+        Button(action: select) {
+            Image(systemName: pane.symbol)
+                .font(.system(size: 13))
+                .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                .frame(maxWidth: .infinity)
+                .frame(height: 26)
+                .background(RoundedRectangle(cornerRadius: 5).fill(
+                    isSelected ? AnyShapeStyle(.tint.opacity(0.15)) : AnyShapeStyle(Color.primary.opacity(isHovering ? 0.06 : 0))))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovering = $0 }
+        .help(pane.title)
+        .accessibilityLabel(pane.title)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
