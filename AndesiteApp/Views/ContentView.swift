@@ -27,7 +27,8 @@ struct ContentView: View {
         .frame(minWidth: 700, minHeight: 420)
         // A transparent, full-height title bar; the sidebar header and the tab
         // strip draw that row.
-        .background(WindowChrome(rowHeight: SidebarHeader.height))
+        .background(WindowChrome(rowHeight: TitleRow.height, centerY: TitleRow.centerY,
+                                 leadingInset: TitleRow.controlsLeading))
         .navigationTitle(model.openDocument?.title ?? model.vaultName ?? "Andesite")
         .focusedSceneValue(\.newDocumentAction, newDocumentAction)
         .sheet(item: $sheet, content: sheetContent)

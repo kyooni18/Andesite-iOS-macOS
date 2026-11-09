@@ -3,9 +3,6 @@ import SwiftUI
 /// The sidebar's top row, level with the window controls:
 /// [window controls] [Files / Search] … [sidebar toggle].
 struct SidebarHeader: View {
-    /// Room for the close, minimize and zoom buttons.
-    static let windowControlsWidth: CGFloat = 78
-    static let height: CGFloat = 52
 
     @Binding var mode: SidebarMode
     let toggleSidebar: () -> Void
@@ -16,8 +13,10 @@ struct SidebarHeader: View {
             Spacer(minLength: 0)
             PlainIconButton(systemImage: "sidebar.left", help: "Hide Sidebar", action: toggleSidebar)
         }
-        .padding(.leading, Self.windowControlsWidth)
+        .padding(.leading, TitleRow.controlsWidth)
         .padding(.trailing, 8)
-        .frame(height: Self.height)
+        // Centre the buttons on the shared line (below the row's middle).
+        .padding(.top, 2 * TitleRow.centerY - TitleRow.height)
+        .frame(height: TitleRow.height)
     }
 }

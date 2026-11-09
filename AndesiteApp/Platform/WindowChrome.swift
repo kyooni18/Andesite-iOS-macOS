@@ -8,24 +8,29 @@ import SwiftUI
 /// strip, `rowHeight` tall). A toolbar would push the content below it.
 struct WindowChrome: NSViewRepresentable {
     var rowHeight: CGFloat
-    var leadingInset: CGFloat = 18
+    /// The controls' centre line, from the top of the window.
+    var centerY: CGFloat
+    var leadingInset: CGFloat
 
     func makeNSView(context: Context) -> ChromeView {
-        ChromeView(rowHeight: rowHeight, leadingInset: leadingInset)
+        ChromeView(rowHeight: rowHeight, centerY: centerY, leadingInset: leadingInset)
     }
 
     func updateNSView(_ view: ChromeView, context: Context) {
         view.rowHeight = rowHeight
+        view.centerY = centerY
         view.placeWindowControls()
     }
 
     final class ChromeView: NSView {
         var rowHeight: CGFloat
+        var centerY: CGFloat
         let leadingInset: CGFloat
         nonisolated(unsafe) private var observers: [NSObjectProtocol] = []
 
-        init(rowHeight: CGFloat, leadingInset: CGFloat) {
+        init(rowHeight: CGFloat, centerY: CGFloat, leadingInset: CGFloat) {
             self.rowHeight = rowHeight
+            self.centerY = centerY
             self.leadingInset = leadingInset
             super.init(frame: .zero)
         }
@@ -51,7 +56,7 @@ struct WindowChrome: NSViewRepresentable {
             DispatchQueue.main.async { self.placeWindowControls() }
         }
 
-        /// Makes the title bar `rowHeight` tall and centres the controls in it.
+        /// Makes the title bar `rowHeight` tall and centres the controls on `centerY`.
         func placeWindowControls() {
             guard let window, !window.styleMask.contains(.fullScreen),
                   let close = window.standardWindowButton(.closeButton),
@@ -66,7 +71,8 @@ struct WindowChrome: NSViewRepresentable {
                 guard let button = window.standardWindowButton(kind) else { continue }
                 let spacing = button.frame.width + 7
                 button.setFrameOrigin(NSPoint(x: leadingInset + CGFloat(index) * spacing,
-                                              y: (rowHeight - button.frame.height) / 2))
+                                              // The title bar is not flipped: y counts from its bottom.
+                                              y: rowHeight - centerY - button.frame.height / 2))
             }
         }
 

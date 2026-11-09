@@ -5,7 +5,7 @@ import SwiftUI
 /// a hairline outline and opens into the editor. Edits save themselves, so
 /// there is no unsaved marker.
 struct TabItem: View {
-    static let height: CGFloat = 34
+    static let height: CGFloat = TitleRow.tabHeight
 
     @Environment(VaultModel.self) private var model
     let tab: EditorTab

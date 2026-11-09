@@ -4,7 +4,6 @@ import SwiftUI
 /// window controls: the tabs sitting on the strip's bottom edge, a button
 /// for an empty tab, and at the right end a menu of all tabs.
 struct TabBar: View {
-    static let height: CGFloat = SidebarHeader.height
 
     @Environment(VaultModel.self) private var model
     /// Set only while the sidebar is hidden, so it can be shown again.
@@ -15,7 +14,7 @@ struct TabBar: View {
             if let showSidebar {
                 PlainIconButton(systemImage: "sidebar.left", help: "Show Sidebar", action: showSidebar)
                     .frame(height: TabItem.height)
-                    .padding(.leading, SidebarHeader.windowControlsWidth)
+                    .padding(.leading, TitleRow.controlsWidth)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .bottom, spacing: 0) {
@@ -33,7 +32,7 @@ struct TabBar: View {
                 .frame(height: TabItem.height)
                 .padding(.trailing, 8)
         }
-        .frame(height: Self.height, alignment: .bottom)
+        .frame(height: TitleRow.height, alignment: .bottom)
         .background(alignment: .bottom) {
             // The strip's bottom edge; the active tab covers it to join the editor.
             Divider()
