@@ -17,7 +17,7 @@
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		D8F33CA230A189B8001E4D06 /* Andesite */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Andesite;
+			path = AndesiteApp;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
