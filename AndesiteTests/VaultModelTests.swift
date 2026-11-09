@@ -21,7 +21,7 @@ struct VaultModelTests {
     }
 
     @Test func openEditSaveRefreshAndReopen() async throws {
-        let model = VaultModel()
+        let model = VaultModel(remembersVault: false)
         defer { cleanUp(model) }
         model.requestOpenVault(vault)
         try await until(10, { model.indexState == .ready }, model.errorMessage ?? "")
@@ -31,7 +31,7 @@ struct VaultModelTests {
         #expect(!model.documents.contains { $0.path == "picture.png" })
 
         let welcome = try #require(model.documents.first { $0.path == "Welcome.md" })
-        model.requestSelection(welcome.id)
+        model.open(welcome.id)
         try await until { model.openDocument?.text == "# Welcome\n" }
         #expect(model.openDocument?.title == "Welcome")
         #expect(!model.hasUnsavedChanges)
@@ -52,7 +52,7 @@ struct VaultModelTests {
         // A rename keeps the selection (same document identity).
         try FileManager.default.moveItem(at: vault.appending(path: "Welcome.md"), to: vault.appending(path: "Hello.md"))
         try await until { model.openDocument?.path == "Hello.md" }
-        #expect(model.selection == welcome.id && model.openDocument?.title == "Hello")
+        #expect(model.openDocument?.id == welcome.id && model.openDocument?.title == "Hello")
 
         // Close and reopen: the saved state is still there.
         model.requestCloseVault()
@@ -82,21 +82,78 @@ struct VaultModelTests {
         #expect(model.openDocument?.hasConflict == false && !model.hasUnsavedChanges)
     }
 
-    @Test func switchingWithUnsavedEditsAsksFirst() async throws {
+    @Test func openingReplacesTheCurrentTabAndTabsKeepTheirEdits() async throws {
         let model = try await openWelcome()
         defer { cleanUp(model) }
         let plans = try #require(model.documents.first { $0.path == "Projects/Plans.md" })
-        model.openDocument?.text = "# Unsaved\n"
+        let note = try #require(model.documents.first { $0.path == "Note 1.md" })
 
-        model.requestSelection(plans.id)
-        #expect(model.pendingAction == .select(plans.id))
-        await model.resolvePendingAction(save: nil)  // Cancel
+        // Opening from the sidebar replaces the current (clean) tab.
+        model.open(plans.id)
+        try await until { model.openDocument?.path == "Projects/Plans.md" }
+        #expect(model.tabs.count == 1)
+
+        // An empty tab, then a document in it; edits stay with their tab.
+        model.newTab()
+        #expect(model.tabs.count == 2 && model.openDocument == nil)
+        model.open(note.id)
+        try await until { model.openDocument?.path == "Note 1.md" }
+        model.openDocument?.text = "# Unsaved\n"
+        model.activateTab(number: 1)
+        #expect(model.openDocument?.path == "Projects/Plans.md")
+        model.activateTab(number: 9)
         #expect(model.openDocument?.text == "# Unsaved\n")
 
-        model.requestSelection(plans.id)
-        await model.resolvePendingAction(save: false)  // Don't Save
-        #expect(model.openDocument?.path == "Projects/Plans.md")
-        #expect(try read("Welcome.md") == "# Welcome\n")
+        // A document already open in a tab is switched to, not opened twice.
+        model.activateTab(number: 1)
+        model.open(note.id)
+        #expect(model.activeTabID == model.tabs[1].id)
+
+        // Replacing or closing a tab saves its edits first.
+        let welcome = try #require(model.documents.first { $0.path == "Welcome.md" })
+        model.activateTab(number: 2)
+        model.open(welcome.id)
+        try await until { model.openDocument?.path == "Welcome.md" }
+        #expect(model.pendingAction == nil)
+        #expect(try read("Note 1.md") == "# Unsaved\n")
+        model.openDocument?.text = "# Welcome, edited\n"
+        model.requestCloseTab()
+        try await until { model.tabs.count == 1 && model.openDocument?.path == "Projects/Plans.md" }
+        #expect(try read("Welcome.md") == "# Welcome, edited\n")
+    }
+
+    @Test func editsSaveThemselvesAndMovesFollowOpenTabs() async throws {
+        let model = VaultModel(remembersVault: false, autosaveDelay: .milliseconds(100))
+        defer { cleanUp(model) }
+        model.requestOpenVault(vault)
+        try await until { model.indexState == .ready }
+        model.open(try #require(model.documents.first { $0.path == "Welcome.md" }).id)
+        try await until { model.openDocument != nil }
+
+        model.edit("# Typed\n")
+        try await until { (try? read("Welcome.md")) == "# Typed\n" }
+        #expect(!model.hasUnsavedChanges)
+
+        await model.move("Welcome.md", to: "Projects/Moved")
+        #expect(model.openDocument?.path == "Projects/Moved.md")
+        #expect(try read("Projects/Moved.md") == "# Typed\n")
+        await model.move("Projects", to: "Archive")
+        // Folder moves reach the index through the watcher, so allow a moment.
+        try await until { model.openDocument?.path == "Archive/Moved.md" }
+    }
+
+    @Test func conflictBlocksClosingUntilTheUserDecides() async throws {
+        let model = try await openWelcome()
+        defer { cleanUp(model) }
+        model.openDocument?.text = "# Mine\n"
+        try write("Welcome.md", "# Theirs\n")
+        try await until { model.openDocument?.hasConflict == true }
+        model.requestCloseTab()
+        try await until { model.pendingAction != nil }
+        #expect(model.tabs.count == 1)
+        await model.resolvePendingAction(save: false)  // Discard Changes
+        #expect(model.tabs.count == 1 && model.openDocument == nil)  // back to one empty tab
+        #expect(try read("Welcome.md") == "# Theirs\n")
     }
 
     @Test func documentDeletedWhileEditingCanBeRecreated() async throws {
@@ -110,7 +167,7 @@ struct VaultModelTests {
     }
 
     @Test func emptyAndInvalidVaults() async throws {
-        let model = VaultModel()
+        let model = VaultModel(remembersVault: false)
         defer { cleanUp(model) }
         let empty = root.appending(path: "Empty")
         try FileManager.default.createDirectory(at: empty, withIntermediateDirectories: true)
@@ -118,9 +175,12 @@ struct VaultModelTests {
         try await until { model.indexState == .ready }
         #expect(model.documents.isEmpty)
 
-        await model.createDocument(named: "First")
-        try await until { model.openDocument?.path == "First.md" }
-        #expect(try String(contentsOf: empty.appending(path: "First.md"), encoding: .utf8) == "")
+        await model.createFolder(named: "Ideas")
+        #expect(model.emptyFolders == ["Ideas"])
+        await model.createDocument(named: "First", in: "Ideas")
+        try await until { model.openDocument?.path == "Ideas/First.md" }
+        #expect(model.emptyFolders.isEmpty)
+        #expect(try String(contentsOf: empty.appending(path: "Ideas/First.md"), encoding: .utf8) == "")
 
         model.requestOpenVault(root.appending(path: "does-not-exist"))
         try await until { model.errorMessage != nil }
@@ -130,11 +190,11 @@ struct VaultModelTests {
     // MARK: Helpers
 
     private func openWelcome() async throws -> VaultModel {
-        let model = VaultModel()
+        let model = VaultModel(remembersVault: false)
         model.requestOpenVault(vault)
         try await until { model.indexState == .ready }
         let welcome = try #require(model.documents.first { $0.path == "Welcome.md" })
-        model.requestSelection(welcome.id)
+        model.open(welcome.id)
         try await until { model.openDocument?.path == "Welcome.md" }
         return model
     }

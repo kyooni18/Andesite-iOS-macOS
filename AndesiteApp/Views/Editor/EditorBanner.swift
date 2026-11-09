@@ -15,10 +15,11 @@ struct EditorBanner<Actions: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             actions
         }
+        .font(.system(size: 12))
         .controlSize(.small)
         .padding(.horizontal, 14)
-        .padding(.vertical, 8)
-        .background(.bar)
+        .padding(.vertical, 7)
+        .background(tint.opacity(0.1))
         .overlay(alignment: .bottom) { Divider() }
     }
 }

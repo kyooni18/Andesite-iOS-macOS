@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct AndesiteApp: App {
+    @NSApplicationDelegateAdaptor private var appDelegate: AppDelegate
     @State private var model = VaultModel()
 
     var body: some Scene {
@@ -9,8 +10,16 @@ struct AndesiteApp: App {
         Window("Andesite", id: "main") {
             ContentView()
                 .environment(model)
-                .task { await model.restoreLastVault() }
+                .task {
+                    appDelegate.model = model
+                    await model.restoreLastVault()
+                }
         }
+        .windowStyle(.hiddenTitleBar)
         .commands { AndesiteCommands(model: model) }
+
+        Settings {
+            SettingsView()
+        }
     }
 }

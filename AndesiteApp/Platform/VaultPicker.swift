@@ -14,5 +14,12 @@ enum VaultPicker {
         panel.allowsMultipleSelection = false
         return await panel.begin() == .OK ? panel.url : nil
     }
+
+    /// Shows the picker and opens the chosen folder in `model`.
+    static func openVault(in model: VaultModel) {
+        Task {
+            if let url = await chooseVault() { model.requestOpenVault(url) }
+        }
+    }
 }
 #endif

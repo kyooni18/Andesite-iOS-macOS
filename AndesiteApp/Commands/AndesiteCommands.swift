@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// File menu commands: New Document (⌘N), Open Vault (⌘O), Close Vault, Save (⌘S).
+/// File menu: New Document (⌘N), Open Vault (⌘O), New Tab (⌘T), Close Tab (⌘W), Save (⌘S).
+/// Window menu: switch tabs with ⌘1–⌘9.
 struct AndesiteCommands: Commands {
     let model: VaultModel
     @FocusedValue(\.newDocumentAction) private var newDocument
@@ -9,23 +10,31 @@ struct AndesiteCommands: Commands {
         CommandGroup(replacing: .newItem) {
             Button("New Document…") { newDocument?() }
                 .keyboardShortcut("n")
-                .disabled(model.vaultURL == nil || newDocument == nil)
+                .disabled(newDocument == nil)
             Divider()
-            Button("Open Vault…") { openVault() }
+            Button("Open Vault…") { VaultPicker.openVault(in: model) }
                 .keyboardShortcut("o")
             Button("Close Vault") { model.requestCloseVault() }
                 .disabled(model.vaultURL == nil)
         }
         CommandGroup(replacing: .saveItem) {
+            Button("New Tab") { model.newTab() }
+                .keyboardShortcut("t")
+            Button("Close Tab") { model.requestCloseTab() }
+                .keyboardShortcut("w")
+                .disabled(model.tabs.isEmpty)
+            Divider()
             Button("Save") { Task { await model.save() } }
                 .keyboardShortcut("s")
                 .disabled(!model.hasUnsavedChanges && model.openDocument?.isMissing != true)
         }
-    }
-
-    private func openVault() {
-        Task {
-            if let url = await VaultPicker.chooseVault() { model.requestOpenVault(url) }
+        CommandGroup(before: .windowList) {
+            ForEach(1...9, id: \.self) { number in
+                Button(number == 9 ? "Show Last Tab" : "Show Tab \(number)") { model.activateTab(number: number) }
+                    .keyboardShortcut(KeyEquivalent(Character(String(number))))
+                    .disabled(model.tabs.isEmpty)
+            }
+            Divider()
         }
     }
 }

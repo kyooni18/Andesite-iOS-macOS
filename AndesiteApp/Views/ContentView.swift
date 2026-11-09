@@ -1,36 +1,45 @@
 import SwiftUI
 
-/// The main window: the document sidebar beside the editor, or a welcome
-/// screen when no vault is open.
+/// The main window: the document tree beside the tabbed editor.
 struct ContentView: View {
     @Environment(VaultModel.self) private var model
-    @State private var isCreatingDocument = false
+    @State private var sheet: SidebarSheet?
+    @State private var columns: NavigationSplitViewVisibility = .all
 
     var body: some View {
-        Group {
-            if model.vaultURL == nil {
-                WelcomeView()
-            } else {
-                NavigationSplitView {
-                    DocumentSidebar()
-                        .navigationSplitViewColumnWidth(min: 180, ideal: 240, max: 400)
-                } detail: {
-                    detail
-                }
-            }
+        NavigationSplitView(columnVisibility: $columns) {
+            DocumentSidebar(present: { sheet = $0 })
+                .navigationSplitViewColumnWidth(min: 180, ideal: 240, max: 400)
+        } detail: {
+            DetailView(createDocument: createDocument, toggleSidebar: toggleSidebar)
         }
         .frame(minWidth: 700, minHeight: 420)
-        .focusedSceneValue(\.newDocumentAction, model.vaultURL == nil ? nil : { isCreatingDocument = true })
-        .sheet(isPresented: $isCreatingDocument) { NewDocumentSheet() }
+        // No title or toolbar items besides the tabs, which sit in the
+        // title-bar row beside the window controls.
+        .toolbar(removing: .title)
+        .navigationTitle(model.openDocument?.title ?? model.vaultName ?? "Andesite")
+        .focusedSceneValue(\.newDocumentAction, newDocumentAction)
+        .sheet(item: $sheet, content: sheetContent)
         .unsavedChangesAlert()
         .errorAlert()
     }
 
-    @ViewBuilder private var detail: some View {
-        if model.openDocument != nil {
-            DocumentEditorView()
-        } else {
-            NoSelectionView()
+    @ViewBuilder private func sheetContent(_ sheet: SidebarSheet) -> some View {
+        switch sheet {
+        case .create(let kind, let folder): NewItemSheet(kind: kind, folder: folder)
+        case .move(let path): MoveSheet(path: path)
         }
+    }
+
+    private var newDocumentAction: (() -> Void)? {
+        model.vaultURL == nil ? nil : { createDocument() }
+    }
+
+    private func createDocument() {
+        sheet = .create(.document, folder: model.currentFolder)
+    }
+
+    private func toggleSidebar() {
+        withAnimation { columns = columns == .detailOnly ? .all : .detailOnly }
     }
 }

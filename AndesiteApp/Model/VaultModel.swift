@@ -2,27 +2,31 @@ import Foundation
 import Observation
 import AndesiteCore
 
-/// App state for one open vault: the document list, the open document and
-/// its unsaved edits. All backend calls run off the main actor; results are
-/// applied here only if they still belong to the current vault session.
+/// App state for one open vault: the document list, the tabs and their
+/// unsaved edits. All backend calls run off the main actor; results are
+/// applied only if they still belong to the current vault session.
 @MainActor @Observable
 final class VaultModel {
     enum IndexState { case none, indexing, ready }
 
     /// Something the user asked for that would discard unsaved edits.
     enum PendingAction: Equatable {
-        case select(Data?)
+        case closeTab(UUID)
+        case replace(tab: UUID, with: Data)
         case openVault(URL)
         case closeVault
     }
 
     private(set) var vaultURL: URL?
     private(set) var documents: [IndexedDocument] = []
+    /// Folders created in this session that hold no documents yet (the
+    /// backend lists documents, not folders).
+    private(set) var emptyFolders: Set<String> = []
     private(set) var indexState: IndexState = .none
     private(set) var isOpening = false
-    private(set) var isSaving = false
-    private(set) var selection: Data?
-    var openDocument: OpenDocument?
+    /// Never empty: with nothing else open there is one empty "New Tab".
+    private(set) var tabs: [EditorTab]
+    private(set) var activeTabID: UUID?
     /// Waiting for Save / Don't Save / Cancel.
     var pendingAction: PendingAction?
     var errorMessage: String?
@@ -32,45 +36,157 @@ final class VaultModel {
     @ObservationIgnored private var isAccessingScope = false
     @ObservationIgnored private var isReloading = false
     @ObservationIgnored private var reloadAgain = false
-    @ObservationIgnored private var loadToken = UUID()
+    @ObservationIgnored private var autosaves: [Data: Task<Void, Never>] = [:]
+    /// How long typing must pause before an edit is saved.
+    @ObservationIgnored private let autosaveDelay: Duration
+    /// Whether opening and closing vaults updates the remembered last vault.
+    @ObservationIgnored private let remembersVault: Bool
+
+    init(remembersVault: Bool = true, autosaveDelay: Duration = .milliseconds(800)) {
+        self.remembersVault = remembersVault
+        self.autosaveDelay = autosaveDelay
+        let tab = EditorTab()
+        tabs = [tab]
+        activeTabID = tab.id
+    }
 
     var vaultName: String? { vaultURL?.lastPathComponent }
-    var hasUnsavedChanges: Bool { openDocument?.isDirty ?? false }
+    var activeTab: EditorTab? { tabs.first { $0.id == activeTabID } }
 
-    // MARK: Requests that may need to resolve unsaved changes first
-
-    func requestSelection(_ id: Data?) {
-        guard id != selection else { return }
-        perform(.select(id))
+    /// The active tab's document.
+    var openDocument: OpenDocument? {
+        get { activeTab?.document }
+        set {
+            guard let newValue, let index = tabs.firstIndex(where: { $0.id == activeTabID }),
+                  tabs[index].document?.id == newValue.id else { return }
+            tabs[index].document = newValue
+        }
     }
+
+    var hasUnsavedChanges: Bool { activeTab?.needsSaving ?? false }
+
+    /// The folder new documents go into: the active document's folder, or the root.
+    var currentFolder: String {
+        guard let path = openDocument?.path, let slash = path.lastIndex(of: "/") else { return "" }
+        return String(path[..<slash])
+    }
+
+    /// Titles of the documents a pending action would discard.
+    var pendingDocumentTitles: [String] {
+        switch pendingAction {
+        case .closeTab(let id), .replace(let id, _):
+            return tabs.filter { $0.id == id }.compactMap(\.document?.title)
+        case .openVault, .closeVault:
+            return tabs.filter(\.needsSaving).compactMap(\.document?.title)
+        case nil:
+            return []
+        }
+    }
+
+    // MARK: Tabs
+
+    func newTab() {
+        let tab = EditorTab()
+        let insertAt = tabs.firstIndex { $0.id == activeTabID }.map { $0 + 1 } ?? tabs.endIndex
+        tabs.insert(tab, at: insertAt)
+        activeTabID = tab.id
+    }
+
+    /// Shows a document: switches to its tab if one has it, otherwise loads it
+    /// into the active tab (or a new tab when asked or when there is none).
+    func open(_ id: Data, inNewTab: Bool = false) {
+        if let existing = tabs.first(where: { $0.document?.id == id }) {
+            activeTabID = existing.id
+            return
+        }
+        if inNewTab || activeTab == nil { newTab() }
+        guard let tab = activeTab else { return }
+        perform(.replace(tab: tab.id, with: id))
+    }
+
+    private func load(_ id: Data, into tabID: UUID) async {
+        guard let vault, let entry = documents.first(where: { $0.id == id }) else { return }
+        let session = self.session
+        do {
+            let (document, content) = try await vault.read(entry.path)
+            guard self.session == session, let index = tabs.firstIndex(where: { $0.id == tabID }) else { return }
+            tabs[index].document = OpenDocument(document, text: Self.text(content))
+        } catch {
+            errorMessage = "“\(entry.displayTitle)” could not be opened. \(Self.describe(error))"
+            await reloadDocuments()
+        }
+    }
+
+    func activateTab(_ id: UUID) { activeTabID = id }
+
+    /// ⌘1–⌘8 pick that tab; ⌘9 always picks the last one.
+    func activateTab(number: Int) {
+        guard !tabs.isEmpty else { return }
+        let index = number >= 9 ? tabs.count - 1 : number - 1
+        if tabs.indices.contains(index) { activeTabID = tabs[index].id }
+    }
+
+    func requestCloseTab(_ id: UUID? = nil) {
+        guard let id = id ?? activeTabID, tabs.contains(where: { $0.id == id }) else { return }
+        perform(.closeTab(id))
+    }
+
+    private func closeTab(_ id: UUID) {
+        guard let index = tabs.firstIndex(where: { $0.id == id }) else { return }
+        tabs.remove(at: index)
+        if tabs.isEmpty {
+            tabs = [EditorTab()]
+            activeTabID = tabs[0].id
+        } else if activeTabID == id {
+            activeTabID = tabs.isEmpty ? nil : tabs[min(index, tabs.count - 1)].id
+        }
+    }
+
+    // MARK: Requests that save first, and ask only if saving fails
 
     func requestOpenVault(_ url: URL) { perform(.openVault(url)) }
     func requestCloseVault() { perform(.closeVault) }
 
-    /// Save (true), discard (false) or cancel (nil) the pending action.
+    /// Retry saving (true), discard the edits (false) or cancel (nil) the pending action.
     func resolvePendingAction(save: Bool?) async {
         guard let action = pendingAction else { return }
         pendingAction = nil
         guard let save else { return }
         if save {
-            guard await self.save() else { return }
-        } else {
-            openDocument = nil
+            guard await saveAll(affectedBy: action) else { pendingAction = action; return }
         }
         await run(action)
     }
 
+    /// Saves whatever `action` would replace, then runs it. If something
+    /// cannot be saved (a conflict, say), asks before discarding it.
     private func perform(_ action: PendingAction) {
-        if hasUnsavedChanges {
-            pendingAction = action
-        } else {
-            Task { await run(action) }
+        Task {
+            if await saveAll(affectedBy: action) {
+                await run(action)
+            } else {
+                pendingAction = action
+            }
         }
+    }
+
+    private func saveAll(affectedBy action: PendingAction) async -> Bool {
+        let affected: [EditorTab]
+        switch action {
+        case .closeTab(let id), .replace(let id, _): affected = tabs.filter { $0.id == id }
+        case .openVault, .closeVault: affected = tabs
+        }
+        var saved = true
+        for document in affected.compactMap(\.document) where document.isDirty || document.isMissing {
+            if await self.save(document.id) == false { saved = false }
+        }
+        return saved
     }
 
     private func run(_ action: PendingAction) async {
         switch action {
-        case .select(let id): await select(id)
+        case .closeTab(let id): closeTab(id)
+        case .replace(let tab, let document): await load(document, into: tab)
         case .openVault(let url): await openVault(at: url)
         case .closeVault: await closeVault(forget: true)
         }
@@ -79,7 +195,7 @@ final class VaultModel {
     // MARK: Vault lifecycle
 
     func restoreLastVault() async {
-        guard vault == nil, let url = VaultBookmark.restore() else { return }
+        guard remembersVault, vault == nil, let url = VaultBookmark.restore() else { return }
         await openVault(at: url)
     }
 
@@ -111,7 +227,7 @@ final class VaultModel {
                 return
             }
             self.vault = vault
-            VaultBookmark.remember(url)
+            if remembersVault { VaultBookmark.remember(url) }
             await reloadDocuments()
         } catch {
             guard self.session == session else { return }
@@ -126,14 +242,15 @@ final class VaultModel {
         self.vault = nil
         session = nil
         documents = []
-        selection = nil
-        openDocument = nil
+        emptyFolders = []
+        tabs = [EditorTab()]
+        activeTabID = tabs[0].id
         indexState = .none
         isOpening = false
         if isAccessingScope { vaultURL?.stopAccessingSecurityScopedResource() }
         isAccessingScope = false
         vaultURL = nil
-        if forget { VaultBookmark.forget() }
+        if forget, remembersVault { VaultBookmark.forget() }
         if let vault { await Self.close(vault) }
     }
 
@@ -156,8 +273,9 @@ final class VaultModel {
                 let all = try await Self.allDocuments(in: vault)
                 guard self.session == session else { return }
                 documents = all
+                emptyFolders = emptyFolders.filter { folder in !all.contains { $0.path.hasPrefix(folder + "/") } }
                 indexState = .ready
-                await reconcileOpenDocument()
+                for document in tabs.compactMap(\.document) { await reconcile(document.id) }
             } catch VaultRuntimeError.indexNotReady {
                 // The watcher reports `.indexReady` when the first scan ends.
                 indexState = .indexing
@@ -186,67 +304,62 @@ final class VaultModel {
         return result.sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
     }
 
-    /// Brings the open document in line with a refreshed list: follows
+    /// Brings an open document in line with a refreshed list: follows
     /// renames, picks up outside edits, and flags deletions and conflicts.
-    private func reconcileOpenDocument() async {
-        guard let vault, let current = openDocument else { return }
-        guard let entry = documents.first(where: { $0.id == current.id }) else {
+    private func reconcile(_ id: Data) async {
+        guard let vault, let current = document(id) else { return }
+        guard let entry = documents.first(where: { $0.id == id }) else {
             if current.isDirty {
-                openDocument?.isMissing = true
-            } else {
-                openDocument = nil
-                selection = nil
+                update(id) { $0.isMissing = true }
+            } else if let index = tabs.firstIndex(where: { $0.document?.id == id }) {
+                tabs[index].document = nil
             }
             return
         }
-        openDocument?.path = entry.path
-        openDocument?.title = entry.displayTitle
-        openDocument?.isMissing = false
+        update(id) {
+            $0.path = entry.path
+            $0.title = entry.displayTitle
+            $0.isMissing = false
+        }
         guard entry.revisionID != current.revision else { return }
         // The list may predate our own save; confirm against the current head.
         guard let (head, content) = try? await vault.read(entry.path),
-              openDocument?.id == current.id, head.revisionID != openDocument?.revision else { return }
-        if openDocument?.isDirty == true {
-            openDocument?.hasConflict = true
+              let latest = document(id), head.revisionID != latest.revision else { return }
+        if latest.isDirty {
+            update(id) { $0.hasConflict = true }
         } else {
-            openDocument = OpenDocument(head, text: Self.text(content))
+            update(id) { $0 = OpenDocument(head, text: Self.text(content)) }
         }
     }
 
-    // MARK: Opening documents
+    // MARK: Editing and saving
 
-    private func select(_ id: Data?) async {
-        selection = id
-        guard let vault, let id, let entry = documents.first(where: { $0.id == id }) else {
-            openDocument = nil
-            return
-        }
-        let token = UUID()
-        loadToken = token
-        do {
-            let (document, content) = try await vault.read(entry.path)
-            guard loadToken == token, selection == id else { return }
-            openDocument = OpenDocument(document, text: Self.text(content))
-        } catch {
-            guard loadToken == token else { return }
-            openDocument = nil
-            selection = nil
-            errorMessage = "“\(entry.displayTitle)” could not be opened. \(Self.describe(error))"
-            await reloadDocuments()
+    /// Changes the active document's text and saves it once typing pauses.
+    func edit(_ text: String) {
+        guard let id = openDocument?.id, openDocument?.text != text else { return }
+        openDocument?.text = text
+        autosaves[id]?.cancel()
+        autosaves[id] = Task { [autosaveDelay] in
+            try? await Task.sleep(for: autosaveDelay)
+            guard !Task.isCancelled else { return }
+            await self.save(id)
         }
     }
 
-    // MARK: Saving
+    /// Saves every edited document now (before quitting, for example).
+    func saveAll() async -> Bool {
+        await saveAll(affectedBy: .closeVault)
+    }
 
-    /// Saves the open document if the vault still holds the revision it was
-    /// based on. Returns false, keeping the edits, if it did not save.
+    /// Saves a document (the active one by default) if the vault still holds
+    /// the revision it was based on. Returns false, keeping the edits, if not.
     @discardableResult
-    func save() async -> Bool {
-        guard let vault, let document = openDocument else { return true }
+    func save(_ id: Data? = nil) async -> Bool {
+        guard let vault, let document = document(id ?? openDocument?.id) else { return true }
+        autosaves[document.id]?.cancel()
+        autosaves[document.id] = nil
         guard document.isDirty || document.isMissing else { return true }
         guard !document.hasConflict else { return false }
-        isSaving = true
-        defer { isSaving = false }
         let text = document.text
         do {
             let saved = document.isMissing
@@ -256,9 +369,9 @@ final class VaultModel {
             await reloadDocuments()
             return true
         } catch VaultError.conflict {
-            if openDocument?.id == document.id { openDocument?.hasConflict = true }
+            update(document.id) { $0.hasConflict = true }
         } catch VaultError.notFound {
-            if openDocument?.id == document.id { openDocument?.isMissing = true }
+            update(document.id) { $0.isMissing = true }
             errorMessage = "“\(document.title)” no longer exists. Save again to recreate it."
         } catch {
             errorMessage = "“\(document.title)” could not be saved. \(Self.describe(error))"
@@ -266,52 +379,50 @@ final class VaultModel {
         return false
     }
 
-    /// Resolves a conflict by saving the editor's text over the current revision.
+    /// Resolves the active document's conflict by saving its text over the current revision.
     func overwriteWithEditorText() async {
         guard let vault, let document = openDocument else { return }
         do {
             let head = try await vault.document(document.path)
             let saved = try await vault.update(document.path, document.text, revision: head.revisionID)
             markSaved(saved, text: document.text, of: document.id)
-            openDocument?.hasConflict = false
+            update(document.id) { $0.hasConflict = false }
             await reloadDocuments()
         } catch {
             errorMessage = "“\(document.title)” could not be saved. \(Self.describe(error))"
         }
     }
 
-    /// Resolves a conflict by discarding the editor's text.
+    /// Resolves the active document's conflict by discarding its text.
     func reloadFromVault() async {
         guard let vault, let document = openDocument else { return }
         do {
             let (head, content) = try await vault.read(document.path)
-            guard openDocument?.id == document.id else { return }
-            openDocument = OpenDocument(head, text: Self.text(content))
+            update(document.id) { $0 = OpenDocument(head, text: Self.text(content)) }
         } catch {
             errorMessage = "“\(document.title)” could not be reloaded. \(Self.describe(error))"
         }
     }
 
     private func markSaved(_ saved: IndexedDocument, text: String, of id: Data) {
-        guard openDocument?.id == id else { return }
-        openDocument?.revision = saved.revisionID
-        openDocument?.savedText = text
-        openDocument?.isMissing = false
+        update(id) {
+            $0.revision = saved.revisionID
+            $0.savedText = text
+            $0.isMissing = false
+        }
     }
 
-    // MARK: Creating documents
+    // MARK: Creating documents and folders
 
-    /// Creates an empty note at the vault root (or `name` as a relative
-    /// path) and opens it.
-    func createDocument(named name: String) async {
-        guard let vault else { return }
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return }
-        let path = trimmed.lowercased().hasSuffix(".md") ? trimmed : trimmed + ".md"
+    /// Creates an empty note in `folder` (a vault-relative path, "" for the
+    /// root) and opens it in the active tab.
+    func createDocument(named name: String, in folder: String = "") async {
+        guard let vault, let relative = Self.relativePath(name, in: folder) else { return }
+        let path = relative.lowercased().hasSuffix(".md") ? relative : relative + ".md"
         do {
             let created = try await vault.create(path, "")
             await reloadDocuments()
-            perform(.select(created.id))
+            open(created.id)
         } catch VaultError.alreadyExists {
             errorMessage = "A document named “\(path)” already exists."
         } catch {
@@ -319,7 +430,63 @@ final class VaultModel {
         }
     }
 
+    func createFolder(named name: String, in folder: String = "") async {
+        guard let vault, let path = Self.relativePath(name, in: folder) else { return }
+        do {
+            try await vault.createDirectory(path)
+            emptyFolders.insert(path)
+        } catch VaultError.alreadyExists {
+            errorMessage = "A folder named “\(path)” already exists."
+        } catch {
+            errorMessage = "“\(path)” could not be created. \(Self.describe(error))"
+        }
+    }
+
+    /// Moves or renames a document (`path` ends in .md) or a folder to
+    /// `newPath`; links to it are updated. Open tabs follow the move.
+    func move(_ path: String, to newPath: String) async {
+        guard let vault else { return }
+        var destination = newPath.trimmingCharacters(in: .whitespacesAndNewlines)
+        while destination.hasSuffix("/") { destination.removeLast() }
+        guard !destination.isEmpty, destination != path else { return }
+        do {
+            if let document = documents.first(where: { $0.path == path }) {
+                if !destination.lowercased().hasSuffix(".md") { destination += ".md" }
+                if self.document(document.id) != nil { guard await save(document.id) else { return } }
+                let revision = self.document(document.id)?.revision ?? document.revisionID
+                _ = try await vault.move(path, to: destination, revision: revision)
+            } else {
+                try await vault.moveDirectory(path, to: destination)
+                if emptyFolders.remove(path) != nil { emptyFolders.insert(destination) }
+            }
+            await reloadDocuments()
+        } catch VaultError.alreadyExists {
+            errorMessage = "“\(destination)” already exists."
+        } catch VaultError.conflict {
+            errorMessage = "“\(path)” changed while it was being moved. Try again."
+        } catch {
+            errorMessage = "“\(path)” could not be moved. \(Self.describe(error))"
+        }
+    }
+
+    private nonisolated static func relativePath(_ name: String, in folder: String) -> String? {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        return folder.isEmpty ? trimmed : folder + "/" + trimmed
+    }
+
     // MARK: Helpers
+
+    private func document(_ id: Data?) -> OpenDocument? {
+        guard let id else { return nil }
+        return tabs.lazy.compactMap(\.document).first { $0.id == id }
+    }
+
+    /// Applies `body` to the open document `id`, in whichever tab shows it.
+    private func update(_ id: Data, _ body: (inout OpenDocument) -> Void) {
+        guard let index = tabs.firstIndex(where: { $0.document?.id == id }) else { return }
+        body(&tabs[index].document!)
+    }
 
     private nonisolated static func text(_ data: Data) -> String {
         String(decoding: data, as: UTF8.self)
@@ -330,6 +497,8 @@ final class VaultModel {
         case let error as VaultError: return error.description.prefix(1).uppercased() + error.description.dropFirst() + "."
         case ProcessLockError.unavailable: return "It is already open in another window or app."
         case VaultOpenError.stateHistoryRequiresMigration: return "The folder was moved or copied from another vault."
+        case VaultPathRegistryError.invalidVaultPath, VaultPathRegistryError.invalidDirectory:
+            return "The folder or one of its parent folders can't be used."
         default: return "(\(String(describing: error)))"
         }
     }

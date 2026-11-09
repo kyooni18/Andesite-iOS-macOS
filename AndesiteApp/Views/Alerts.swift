@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension View {
-    /// Asks whether to save before an action that would discard unsaved edits.
+    /// Asks before an action would discard edits that could not be saved.
     func unsavedChangesAlert() -> some View { modifier(UnsavedChangesAlert()) }
     /// Presents the model's error message.
     func errorAlert() -> some View { modifier(ErrorAlert()) }
@@ -12,17 +12,20 @@ private struct UnsavedChangesAlert: ViewModifier {
 
     func body(content: Content) -> some View {
         content.alert(title, isPresented: isPresented) {
-            Button("Save") { resolve(save: true) }
+            Button("Try Again") { resolve(save: true) }
                 .keyboardShortcut(.defaultAction)
-            Button("Don't Save", role: .destructive) { resolve(save: false) }
+            Button("Discard Changes", role: .destructive) { resolve(save: false) }
             Button("Cancel", role: .cancel) { resolve(save: nil) }
         } message: {
-            Text("Your changes will be lost if you don't save them.")
+            Text("The file changed outside Andesite or could not be written. Your changes are lost if you discard them.")
         }
     }
 
     private var title: String {
-        "Do you want to save the changes you made to “\(model.openDocument?.title ?? "this document")”?"
+        let titles = model.pendingDocumentTitles
+        return titles.count == 1
+            ? "“\(titles[0])” could not be saved."
+            : "\(titles.count) documents could not be saved."
     }
 
     private var isPresented: Binding<Bool> {

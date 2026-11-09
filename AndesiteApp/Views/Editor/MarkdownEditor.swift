@@ -5,8 +5,9 @@ import AndesiteMarkdownUI
 /// can be replaced without changing anything else. The text is Markdown source.
 struct MarkdownEditor: View {
     @Binding var text: String
+    @AppStorage(EditorSettings.fontSizeKey) private var fontSize = EditorSettings.defaultFontSize
 
     var body: some View {
-        SegnoMarkdownEditor("Start writing…", text: $text, fontSize: 15)
+        SegnoMarkdownEditor("Start writing…", text: $text, fontSize: fontSize)
     }
 }
