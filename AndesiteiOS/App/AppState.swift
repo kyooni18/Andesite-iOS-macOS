@@ -24,22 +24,6 @@ enum VaultRef: Codable, Hashable {
 /// foreground and the background.
 @MainActor @Observable
 final class AppState {
-    /// Where a compact (iPhone) layout is.
-    enum Route: Hashable {
-        case folder(String)
-        case editor
-        case graph
-        case localGraph(Data)
-        case tag(String)
-    }
-
-    /// What the detail column of a regular (iPad) layout shows.
-    enum Detail: Hashable {
-        case editor
-        case graph
-        case localGraph(Data)
-    }
-
     let model: VaultModel
     let library: VaultLibrary
     let graph = GraphStore()
@@ -47,10 +31,14 @@ final class AppState {
     let recents = RecentDocuments()
 
     private(set) var openVault: VaultRef?
-    var compactPath: [Route] = []
-    /// The sidebar's stack on iPad: the vault list, then the vault.
-    var sidebarPath: [Route] = []
-    var detail = Detail.editor
+    /// The left sidebar: a drawer over the note on narrow screens, a
+    /// column beside it on wide ones (`isSidebarPersistent`).
+    var showsSidebar = false
+    var isSidebarPersistent = false
+    /// All tabs as cards, in place of the open one.
+    var showsTabOverview = false
+    /// The vault list over the open vault, to switch or manage vaults.
+    var showsVaultManager = false
     var showsSettings = false
     /// Remembered, so the iPad's right-hand column stays as it was left.
     var showsInspector = UserDefaults.standard.bool(forKey: "ios.showsInspector") {
@@ -78,10 +66,8 @@ final class AppState {
     /// Opens a vault and shows its files. Unsaved edits in the vault being
     /// left are saved first; if they can't be, the user is asked.
     func open(_ ref: VaultRef) async {
-        if openVault == ref, model.vaultURL != nil {
-            showVault()
-            return
-        }
+        showsVaultManager = false
+        if openVault == ref, model.vaultURL != nil { return }
         if model.vaultURL != nil {
             guard await model.closeAndWait() else {
                 model.errorMessage = "The open notes couldn’t be saved, so the vault was left open."
@@ -102,7 +88,7 @@ final class AppState {
         case .cloud(let name):
             model.openCloudVault(name)
         }
-        showVault()
+        showsTabOverview = false
         await waitForOpening()
         guard model.vaultURL != nil else {
             openVault = nil
@@ -113,20 +99,13 @@ final class AppState {
         if case .local = ref, let url = model.vaultURL { startPresenting(url) }
     }
 
-    private func showVault() {
-        compactPath = [.folder("")]
-        sidebarPath = [.folder("")]
-        detail = .editor
-    }
-
     /// Closes the vault and goes back to the vault list.
     func closeVault() async {
         guard await model.closeAndWait() else { return }
         stopPresenting()
         graph.reset()
         openVault = nil
-        compactPath = []
-        sidebarPath = []
+        showsTabOverview = false
         UserDefaults.standard.removeObject(forKey: Self.lastVaultKey)
     }
 
@@ -137,6 +116,18 @@ final class AppState {
               let ref = try? JSONDecoder().decode(VaultRef.self, from: data) else { return }
         if case .cloud = ref, !model.cloud.isConnected { return }
         await open(ref)
+        #if DEBUG
+        // Screenshots: `-debug.showsSidebar YES`, `-debug.showsTabOverview YES`,
+        // `-debug.tabPerNote YES`.
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "debug.showsSidebar") { showsSidebar = true }
+        if defaults.bool(forKey: "debug.tabPerNote") {
+            for _ in 0..<60 where model.documents.isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
+            for document in model.documents { model.open(document.id, inNewTab: true) }
+            if model.tabs.first?.document == nil, model.tabs.count > 1, let empty = model.tabs.first { model.closeTab(empty.id) }
+        }
+        if defaults.bool(forKey: "debug.showsTabOverview") { showsTabOverview = true }
+        #endif
     }
 
     /// Waits until the vault the model is opening is open (or failed).
@@ -155,8 +146,7 @@ final class AppState {
         stopPresenting()
         graph.reset()
         openVault = nil
-        compactPath = []
-        sidebarPath = []
+        showsTabOverview = false
         UserDefaults.standard.removeObject(forKey: Self.lastVaultKey)
         return true
     }
@@ -187,20 +177,38 @@ final class AppState {
         showEditor()
     }
 
+    /// Brings the open tab forward: the drawer and the tab cards step aside.
     func showEditor() {
-        detail = .editor
-        if compactPath.last != .editor { compactPath.append(.editor) }
+        showsTabOverview = false
+        if !isSidebarPersistent { showsSidebar = false }
     }
 
+    /// The vault's graph, in a tab of its own (as on the Mac).
     func showGraph() {
-        detail = .graph
-        if compactPath.last != .graph { compactPath.append(.graph) }
+        model.openGraph()
+        showEditor()
     }
 
-    /// A note's neighbourhood, full screen.
+    /// The open note's neighbourhood, in a tab of its own.
     func showLocalGraph(_ id: Data) {
-        detail = .localGraph(id)
-        if compactPath.last != .localGraph(id) { compactPath.append(.localGraph(id)) }
+        if model.openDocument?.id != id { model.open(id) }
+        model.openGraph(local: true)
+        showEditor()
+    }
+
+    // MARK: Tabs
+
+    /// The next (or previous) tab, wrapping around.
+    func cycleTab(by step: Int) {
+        let tabs = model.tabs
+        guard tabs.count > 1, let index = tabs.firstIndex(where: { $0.id == model.activeTabID }) else { return }
+        model.activateTab(tabs[(index + step + tabs.count) % tabs.count].id)
+    }
+
+    /// An empty tab, shown at once.
+    func newTab() {
+        model.newTab()
+        showEditor()
     }
 
     /// Follows a graph node: a note opens; a tag lists its notes; an

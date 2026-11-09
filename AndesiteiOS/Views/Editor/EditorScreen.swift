@@ -1,10 +1,9 @@
 import SwiftUI
 import AndesiteCore
 
-/// The open note, edge to edge: a conflict or missing-file notice when
-/// needed, its title, then the Markdown editor (with its formatting bar
-/// above the keyboard). Back and forward follow the note history; the
-/// other open notes are a menu away instead of a tab strip.
+/// The active tab's note: a conflict or missing-file notice when needed,
+/// its title, then the Markdown editor (with its formatting bar above the
+/// keyboard). An empty tab shows a start page.
 struct EditorScreen: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
@@ -12,7 +11,6 @@ struct EditorScreen: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
-        @Bindable var state = state
         Group {
             if let document = model.openDocument {
                 VStack(spacing: 0) {
@@ -32,65 +30,24 @@ struct EditorScreen: View {
                         .id(document.id)
                 }
                 .background(Color(uiColor: .systemBackground))
-                .navigationTitle(document.title)
-                .navigationBarTitleDisplayMode(.inline)
-                .toolbarTitleMenu { titleMenu(document) }
             } else {
-                ContentUnavailableView {
-                    Label(model.vaultURL == nil ? "No Vault Open" : "No Note Open", systemImage: "doc.text")
-                } description: {
-                    Text(model.vaultURL == nil ? "Choose a vault to start writing." : "Choose a note, or write a new one.")
-                } actions: {
-                    if model.vaultURL != nil {
-                        Button("New Note") { newNote() }.buttonStyle(.borderedProminent)
-                    }
-                }
+                StartPage()
             }
         }
-        .toolbar { toolbar }
-        .background(InspectorUpdater())
-    }
-
-    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarTrailing) {
-            if model.openDocument != nil {
-                if sizeClass != .compact {
+        .toolbar {
+            // On iPhone, history and a new note sit under the thumb.
+            if sizeClass == .compact && !state.showsTabOverview {
+                ToolbarItemGroup(placement: .bottomBar) {
                     Button { model.goBack() } label: { Label("Back", systemImage: "chevron.backward") }
                         .disabled(!model.canGoBack)
                     Button { model.goForward() } label: { Label("Forward", systemImage: "chevron.forward") }
                         .disabled(!model.canGoForward)
+                    Spacer()
+                    Button { newNote() } label: { Label("New Note", systemImage: "square.and.pencil") }
                 }
-                OpenNotesMenu()
-                Button { state.showsInspector.toggle() } label: { Label("Inspector", systemImage: "sidebar.right") }
             }
         }
-        if model.openDocument != nil, sizeClass == .compact {
-            ToolbarItemGroup(placement: .bottomBar) {
-                Button { model.goBack() } label: { Label("Back", systemImage: "chevron.backward") }
-                    .disabled(!model.canGoBack)
-                Button { model.goForward() } label: { Label("Forward", systemImage: "chevron.forward") }
-                    .disabled(!model.canGoForward)
-                Spacer()
-                SyncStatusButton()
-                Spacer()
-                Button { newNote() } label: { Label("New Note", systemImage: "square.and.pencil") }
-            }
-        }
-    }
-
-    @ViewBuilder private func titleMenu(_ document: OpenDocument) -> some View {
-        Button { model.renamingPath = document.path } label: { Label("Rename", systemImage: "pencil") }
-        Button { state.movingPath = document.path } label: { Label("Move…", systemImage: "folder") }
-        if let url = model.fileURL(document.path) {
-            ShareLink(item: url) { Label("Share", systemImage: "square.and.arrow.up") }
-        }
-        Button { state.showLocalGraph(document.id) } label: {
-            Label("Local Graph", systemImage: "point.3.connected.trianglepath.dotted")
-        }
-        Button { Task { await model.save() } } label: { Label("Save Now", systemImage: "square.and.arrow.down") }
-            .disabled(!model.hasUnsavedChanges)
-        Divider()
-        Button(role: .destructive) { model.deletionRequest = document.path } label: { Label("Delete", systemImage: "trash") }
+        .background(InspectorUpdater())
     }
 
     private var text: Binding<String> {
@@ -109,32 +66,51 @@ struct EditorScreen: View {
     }
 }
 
-/// The notes open at once (the Mac's tabs; "Open in New Tab" in a note's
-/// context menu adds one): switch to one, or close this one.
-struct OpenNotesMenu: View {
+/// An empty tab: recent notes to pick up, or a new one.
+private struct StartPage: View {
+    @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
 
     var body: some View {
-        Menu {
-            Section("Open Notes") {
-                ForEach(model.tabs.filter { $0.document != nil }) { tab in
-                    Button {
-                        model.activateTab(tab.id)
-                    } label: {
-                        if tab.id == model.activeTabID {
-                            Label(tab.title + (tab.needsSaving ? " •" : ""), systemImage: "checkmark")
-                        } else {
-                            Text(tab.title + (tab.needsSaving ? " •" : ""))
+        let recent = state.openVault.map { vault in
+            state.recents.ids(in: vault).compactMap { id in model.documents.first { $0.id == id } }
+        } ?? []
+        VStack(spacing: 18) {
+            Spacer(minLength: 0)
+            Image(systemName: "doc.text").font(.system(size: 40, weight: .light)).foregroundStyle(.tertiary)
+            Text(model.isOpening || model.indexState == .indexing && model.documents.isEmpty ? "Opening…" : "No Note Open")
+                .font(.title3.weight(.semibold))
+            HStack(spacing: 10) {
+                Button {
+                    Task {
+                        await model.createUntitledDocument(in: model.currentFolder)
+                        state.showEditor()
+                    }
+                } label: { Label("New Note", systemImage: "square.and.pencil") }
+                .buttonStyle(.borderedProminent)
+                Button {
+                    withAnimation(WorkspaceView.panel) { state.showsSidebar = true }
+                } label: { Label("Browse", systemImage: "sidebar.leading") }
+                .buttonStyle(.bordered)
+            }
+            .disabled(model.vaultURL == nil)
+            if !recent.isEmpty {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Recent").font(.footnote.weight(.semibold)).foregroundStyle(.secondary).padding(.bottom, 4)
+                    ForEach(recent.prefix(6), id: \.id) { document in
+                        Button { state.openDocument(document.id) } label: {
+                            NoteRowLabel(title: document.displayTitle, folder: document.folder)
+                                .padding(.vertical, 6)
                         }
+                        .buttonStyle(RowButtonStyle())
                     }
                 }
+                .frame(maxWidth: 360)
+                .padding(.top, 8)
             }
-            if model.tabs.count > 1 {
-                Button { model.requestCloseTab() } label: { Label("Close This Note", systemImage: "xmark.square") }
-            }
-        } label: {
-            Label("Open Notes", systemImage: "square.on.square")
+            Spacer(minLength: 0)
         }
-        .accessibilityHint("Switch between the notes you have open")
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }

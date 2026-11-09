@@ -35,128 +35,6 @@ extension VaultModel {
     }
 }
 
-// MARK: iPhone: one folder per screen
-
-/// A folder's notes, files and subfolders. At the vault's root, also its
-/// recent notes; with search text, search results instead.
-struct FolderView: View {
-    @Environment(AppState.self) private var state
-    @Environment(VaultModel.self) private var model
-    let folder: String
-    @State private var query = ""
-    @State private var importsFiles = false
-    private let tree = TreeOptionsStorage()
-
-    var body: some View {
-        let nodes = DocumentTree.children(of: folder, in: model.tree(tree.options))
-        List {
-            if !query.isEmpty {
-                SearchResultsList(query: query)
-            } else {
-                if folder.isEmpty { RecentNotesSection() }
-                Section {
-                    ForEach(nodes) { node in
-                        NodeRow(node: node, depth: 0, folderLink: true)
-                    }
-                    if nodes.isEmpty && model.indexState == .ready {
-                        Text(folder.isEmpty ? "No notes yet. Tap the pencil to write one." : "This folder is empty.")
-                            .foregroundStyle(.secondary)
-                    }
-                }
-            }
-        }
-        .overlay { if model.indexState == .indexing && model.documents.isEmpty { IndexingView() } }
-        .navigationTitle(folder.isEmpty ? (model.vaultName ?? "Vault") : NoteName.of(folder))
-        .searchable(text: $query, prompt: "Search notes or #tags")
-        .refreshable { await refresh() }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { FolderMenu(folder: folder, importsFiles: $importsFiles) }
-            ToolbarItemGroup(placement: .bottomBar) {
-                Button { model.beginNewItem(.folder, in: folder) } label: { Label("New Folder", systemImage: "folder.badge.plus") }
-                Spacer()
-                SyncStatusButton()
-                Spacer()
-                Button { newNote() } label: { Label("New Note", systemImage: "square.and.pencil") }
-            }
-        }
-        .fileImporter(isPresented: $importsFiles, allowedContentTypes: [.item, .folder], allowsMultipleSelection: true) { result in
-            guard case .success(let urls) = result else { return }
-            Task { await model.importItems(urls, into: folder) }
-        }
-        .fileActionDialogs()
-    }
-
-    private func newNote() {
-        Task {
-            await model.createUntitledDocument(in: folder)
-            state.showEditor()
-        }
-    }
-
-    private func refresh() async {
-        await model.refreshFromDisk()
-        if model.sync.isConfigured { await model.sync.syncAndWait() }
-    }
-}
-
-/// The vault's actions for the toolbar: sorting, graph, import, close.
-struct FolderMenu: View {
-    @Environment(AppState.self) private var state
-    @Environment(VaultModel.self) private var model
-    let folder: String
-    @Binding var importsFiles: Bool
-    @AppStorage("treeSort") private var sort = TreeOptions.Sort.name
-    @AppStorage("treeReversed") private var reversed = false
-    @AppStorage("treeFoldersFirst") private var foldersFirst = true
-    @AppStorage("treeShowsOtherFiles") private var showsOtherFiles = false
-
-    var body: some View {
-        Menu {
-            Button { state.showGraph() } label: { Label("Graph", systemImage: "point.3.connected.trianglepath.dotted") }
-            Button { importsFiles = true } label: { Label("Import Files…", systemImage: "square.and.arrow.down") }
-            Divider()
-            Picker(selection: $sort) {
-                ForEach(TreeOptions.Sort.allCases) { Text($0.label).tag($0) }
-            } label: { Label("Sort By", systemImage: "arrow.up.arrow.down") }
-            .pickerStyle(.menu)
-            Toggle(sort == .name ? "Z to A" : "Oldest First", isOn: $reversed)
-            Toggle("Folders on Top", isOn: $foldersFirst)
-            Toggle("Show Other Files", isOn: $showsOtherFiles)
-            Divider()
-            if model.sync.isConfigured {
-                Button { model.sync.syncNow() } label: { Label("Sync Now", systemImage: "arrow.triangle.2.circlepath") }
-            }
-            Button { state.showsSettings = true } label: { Label("Settings", systemImage: "gearshape") }
-            Button { Task { await state.closeVault() } } label: { Label("Close Vault", systemImage: "xmark.circle") }
-        } label: {
-            Label("More", systemImage: "ellipsis.circle")
-        }
-    }
-}
-
-/// Sync state in the toolbar: a spinner while syncing, a warning after a
-/// failed sync (tap to retry), nothing for a vault that doesn't sync.
-struct SyncStatusButton: View {
-    @Environment(VaultModel.self) private var model
-
-    var body: some View {
-        let sync = model.sync
-        if sync.isConfigured {
-            Button { sync.syncNow() } label: {
-                if sync.isSyncing {
-                    HStack(spacing: 6) { ProgressView().controlSize(.small); Text("Syncing").font(.caption) }
-                } else if sync.lastSyncFailed {
-                    Label("Not synced", systemImage: "exclamationmark.icloud").labelStyle(.titleAndIcon).font(.caption)
-                } else {
-                    Label("Synced", systemImage: "checkmark.icloud").labelStyle(.titleAndIcon).font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .accessibilityHint("Syncs with the server now")
-        }
-    }
-}
-
 struct IndexingView: View {
     var body: some View {
         VStack(spacing: 10) {
@@ -206,32 +84,31 @@ struct NoteRowLabel: View {
 
 // MARK: Rows
 
-/// A note, file or folder. `folderLink` makes a folder open its own screen
-/// (iPhone); otherwise it expands in place (the iPad sidebar).
+/// A note, file or folder in the sidebar's tree. Tapping a folder opens
+/// or closes it (`toggle`); tapping a note opens it.
 struct NodeRow: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
     let node: DocumentNode
     let depth: Int
-    let folderLink: Bool
+    var toggle: (() -> Void)?
 
     var body: some View {
         Group {
             if node.isFolder {
-                if folderLink {
-                    NavigationLink(value: AppState.Route.folder(String(node.id.dropLast()))) {
-                        Label(node.name, systemImage: "folder")
-                    }
-                } else {
+                Button { toggle?() } label: {
                     Label(node.name, systemImage: "folder")
                 }
+                .buttonStyle(RowButtonStyle())
             } else if let id = node.documentID {
                 Button { state.openDocument(id) } label: {
                     Label(node.name, systemImage: "doc.text")
                 }
                 .buttonStyle(RowButtonStyle())
-                .listRowBackground(model.openDocument?.id == id && sizeClass != .compact ? Color.accentColor.opacity(0.15) : nil)
+                .listRowBackground(RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(Color.primary.opacity(model.openDocument?.id == id ? 0.07 : 0))
+                    .padding(.horizontal, 6))
                 .draggable(node.id)
             } else {
                 Button { model.openInDefaultApp(node.id) } label: {
@@ -398,65 +275,8 @@ struct MoveSheet: View {
     }
 }
 
-// MARK: iPad sidebar
-
-/// The vault as an expandable tree, with search, for the iPad sidebar.
-struct VaultSidebar: View {
-    @Environment(AppState.self) private var state
-    @Environment(VaultModel.self) private var model
-    @State private var importsFiles = false
-    private let tree = TreeOptionsStorage()
-
-    var body: some View {
-        @Bindable var sidebar = model.sidebar
-        List {
-            if !sidebar.searchQuery.isEmpty {
-                SearchResultsList(query: sidebar.searchQuery)
-            } else {
-                RecentNotesSection()
-                Section(model.vaultName ?? "Vault") {
-                    OutlineRows(nodes: model.tree(tree.options), depth: 0)
-                }
-            }
-        }
-        .listStyle(.sidebar)
-        .overlay { if model.indexState == .indexing && model.documents.isEmpty { IndexingView() } }
-        .navigationTitle(model.vaultName ?? "Vault")
-        .searchable(text: $sidebar.searchQuery, placement: .sidebar, prompt: "Search notes or #tags")
-        .refreshable {
-            await model.refreshFromDisk()
-            if model.sync.isConfigured { await model.sync.syncAndWait() }
-        }
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) { FolderMenu(folder: "", importsFiles: $importsFiles) }
-            ToolbarItemGroup(placement: .bottomBar) {
-                Button { model.beginNewItem(.folder) } label: { Label("New Folder", systemImage: "folder.badge.plus") }
-                Spacer()
-                SyncStatusButton()
-                Spacer()
-                Button {
-                    Task {
-                        await model.createUntitledDocument(in: model.currentFolder)
-                        state.showEditor()
-                    }
-                } label: { Label("New Note", systemImage: "square.and.pencil") }
-            }
-        }
-        .fileImporter(isPresented: $importsFiles, allowedContentTypes: [.item, .folder], allowsMultipleSelection: true) { result in
-            guard case .success(let urls) = result else { return }
-            Task { await model.importItems(urls, into: model.currentFolder) }
-        }
-        .dropDestination(for: URL.self) { urls, _ in
-            // Files dragged in from another app are copied into the vault.
-            Task { await model.importItems(urls, into: "") }
-            return !urls.isEmpty
-        }
-        .fileActionDialogs()
-    }
-}
-
 /// Folders expand in place, remembering what's open (per vault).
-private struct OutlineRows: View {
+struct OutlineRows: View {
     @Environment(VaultModel.self) private var model
     let nodes: [DocumentNode]
     let depth: Int
@@ -467,10 +287,12 @@ private struct OutlineRows: View {
                 DisclosureGroup(isExpanded: expanded(node.id)) {
                     OutlineRows(nodes: children, depth: depth + 1)
                 } label: {
-                    NodeRow(node: node, depth: depth, folderLink: false)
+                    NodeRow(node: node, depth: depth) {
+                        withAnimation(.smooth(duration: 0.2)) { expanded(node.id).wrappedValue.toggle() }
+                    }
                 }
             } else {
-                NodeRow(node: node, depth: depth, folderLink: false)
+                NodeRow(node: node, depth: depth)
             }
         }
     }

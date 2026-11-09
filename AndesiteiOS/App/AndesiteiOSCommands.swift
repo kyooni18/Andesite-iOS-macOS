@@ -34,9 +34,23 @@ struct AndesiteiOSCommands: Commands {
                 .disabled(state.model.vaultURL == nil)
             Button("Inspector") { state.showsInspector.toggle() }
                 .keyboardShortcut("i", modifiers: [.command, .option])
-            Button("Close Note") { state.model.requestCloseTab() }
+            Divider()
+            Button("New Tab") { state.newTab() }
+                .keyboardShortcut("t")
+                .disabled(state.model.vaultURL == nil)
+            Button("Close Tab") { state.model.requestCloseTab() }
                 .keyboardShortcut("w")
-                .disabled(state.model.openDocument == nil)
+                .disabled(state.model.vaultURL == nil)
+            Button("Next Tab") { state.cycleTab(by: 1) }
+                .keyboardShortcut(.tab, modifiers: .control)
+            Button("Previous Tab") { state.cycleTab(by: -1) }
+                .keyboardShortcut(.tab, modifiers: [.control, .shift])
+            Button("Show All Tabs") { state.showsTabOverview.toggle() }
+                .keyboardShortcut("\\", modifiers: [.command, .shift])
+                .disabled(state.model.vaultURL == nil)
+            Divider()
+            Button("Sidebar") { state.showsSidebar.toggle() }
+                .keyboardShortcut("s", modifiers: [.command, .control])
         }
         CommandGroup(replacing: .appSettings) {
             Button("Settings…") { state.showsSettings = true }

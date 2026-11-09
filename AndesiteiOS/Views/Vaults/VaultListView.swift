@@ -142,17 +142,9 @@ struct VaultListView: View {
         }
     }
 
+    /// Whether the vault is on this device yet (it works offline once it is).
     private func detail(forCloud name: String) -> String? {
-        if state.openVault == .cloud(name) {
-            let sync = model.sync
-            if sync.isSyncing { return "Syncing…" }
-            switch sync.lastOutcome {
-            case .succeeded(let date, _)?: return "Synced \(date.formatted(.relative(presentation: .named)))"
-            case .failed?: return "Not synced — offline or unreachable"
-            case nil: return "Open"
-            }
-        }
-        return state.hasLocalCopy(ofCloudVault: name) ? "Downloaded" : "Not downloaded yet"
+        state.openVault == .cloud(name) || state.hasLocalCopy(ofCloudVault: name) ? nil : "Not downloaded yet"
     }
 
     // MARK: Actions

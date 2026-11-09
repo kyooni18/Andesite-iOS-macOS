@@ -1,71 +1,72 @@
 import SwiftUI
 import AndesiteCore
 
-/// The vault's graph, or one note's neighbourhood, full screen: the same
-/// session, layout and drawing as on the Mac, driven by touch. Search
-/// rings matching notes; filters, display and forces are in a sheet.
+/// A graph tab: the vault's graph or a note's neighbourhood, with the
+/// Mac's session, layout and drawing, driven by touch. A search field and
+/// the view controls float over it; filters and forces are in a sheet.
 struct GraphScreen: View {
-    enum Mode: Hashable {
-        case global
-        case local(Data)
-    }
-
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
     @Environment(GraphStore.self) private var store
-    let mode: Mode
+    let tabID: UUID
+    let mode: GraphTab.Mode
     @State private var showsOptions = false
 
-    /// The global graph keeps one session (and its layout) while the vault is open.
-    private static let globalID = UUID()
-
     var body: some View {
-        let session = session
-        @Bindable var bindable = session
+        let session = store.session(for: tabID, mode: mode)
         GraphView(session: session, open: { node, _ in state.openGraphNode(node) })
             .modifier(GraphPreferences(session: session))
             .background(Color(uiColor: .systemBackground))
             .overlay { placeholder(session) }
+            .overlay(alignment: .top) { controls(session) }
             .overlay(alignment: .bottomLeading) { legend(session) }
-            .ignoresSafeArea(.container, edges: .bottom)
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $bindable.searchText, placement: .toolbar, prompt: "Find a note or #tag")
-            .onSubmit(of: .search) { session.revealFirstMatch() }
-            .toolbar {
-                ToolbarItemGroup(placement: .topBarTrailing) {
-                    Button { session.zoomToFit() } label: { Label("Zoom to Fit", systemImage: "arrow.up.left.and.arrow.down.right") }
-                        .keyboardShortcut("0")
-                    Menu {
-                        Button { session.resetView() } label: { Label("Reset View", systemImage: "scope") }
-                        Button { session.relayout() } label: { Label("Lay Out Again", systemImage: "arrow.triangle.2.circlepath") }
-                        Divider()
-                        Button { showsOptions = true } label: { Label("Filters and Forces…", systemImage: "slider.horizontal.3") }
-                    } label: {
-                        Label("Graph Options", systemImage: "ellipsis.circle")
-                    }
-                }
-            }
             .sheet(isPresented: $showsOptions) {
                 GraphOptionsSheet(session: session)
                     .presentationDetents([.medium, .large])
             }
             .onChange(of: model.indexGeneration, initial: true) { store.refresh(from: model) }
             .onChange(of: model.indexState) { store.refresh(from: model) }
+            .onChange(of: model.tabs.map(\.id)) { _, tabs in store.keepSessions(for: tabs) }
     }
 
-    private var session: GraphSession {
-        switch mode {
-        case .global: store.session(for: Self.globalID, mode: .global)
-        case .local(let id): store.localSession(for: id)
+    private func controls(_ session: GraphSession) -> some View {
+        @Bindable var session = session
+        return HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField("Find a note or #tag", text: $session.searchText)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.search)
+                    .onSubmit { session.revealFirstMatch() }
+                if !session.searchText.isEmpty {
+                    Text("\(session.matches.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                }
+            }
+            .padding(.horizontal, 12)
+            .frame(height: 40)
+            .frame(maxWidth: 320)
+            .background(.regularMaterial, in: Capsule())
+            Spacer(minLength: 0)
+            Button { session.zoomToFit() } label: {
+                Image(systemName: "arrow.up.left.and.arrow.down.right").frame(width: 40, height: 40)
+            }
+            .background(.regularMaterial, in: Circle())
+            .accessibilityLabel("Zoom to Fit")
+            .keyboardShortcut("0")
+            Menu {
+                Button { session.resetView() } label: { Label("Reset View", systemImage: "scope") }
+                Button { session.relayout() } label: { Label("Lay Out Again", systemImage: "arrow.triangle.2.circlepath") }
+                Divider()
+                Button { showsOptions = true } label: { Label("Filters and Forces…", systemImage: "slider.horizontal.3") }
+            } label: {
+                Image(systemName: "slider.horizontal.3").frame(width: 40, height: 40)
+            }
+            .background(.regularMaterial, in: Circle())
+            .accessibilityLabel("Graph Options")
         }
-    }
-
-    private var title: String {
-        switch mode {
-        case .global: "Graph"
-        case .local(let id): model.documents.first { $0.id == id }?.displayTitle ?? "Local Graph"
-        }
+        .buttonStyle(.plain)
+        .padding(12)
     }
 
     @ViewBuilder private func placeholder(_ session: GraphSession) -> some View {

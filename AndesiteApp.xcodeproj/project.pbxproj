@@ -90,7 +90,6 @@
 				Views/Sidebar/VaultMenu.swift,
 				Views/Tabs/TabBar.swift,
 				Views/Tabs/TabItem.swift,
-				Views/Tabs/TabShape.swift,
 				Views/TitleRow.swift,
 			);
 			target = C2D500000000000000000008 /* Andesite iOS */;

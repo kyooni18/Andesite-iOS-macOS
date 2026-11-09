@@ -1,0 +1,159 @@
+import SwiftUI
+import AndesiteCore
+
+/// The open vault: the left sidebar and the main column (tab strip, then
+/// the open tab or all tabs as cards), laid out like Yeet's. On a narrow
+/// screen the sidebar is a drawer: the main column slides aside with
+/// rounded corners while the sidebar slides in, and a swipe from the
+/// leading edge drags it open. From 760 points wide it is a column.
+struct WorkspaceView: View {
+    @Environment(AppState.self) private var state
+    @Environment(VaultModel.self) private var model
+    @State private var dragProgress: CGFloat?
+
+    /// The same spring as Yeet's panels.
+    static let panel = Animation.spring(response: 0.42, dampingFraction: 0.90, blendDuration: 0.12)
+    static let persistentWidth: CGFloat = 760
+
+    var body: some View {
+        // The outer reader knows the screen's insets; the inner one, edge to
+        // edge, lays out the columns.
+        GeometryReader { outer in
+            let insets = outer.safeAreaInsets
+            GeometryReader { geometry in
+            let width = geometry.size.width
+            let persistent = width >= Self.persistentWidth
+            let sidebarWidth = persistent ? min(340, max(280, width * 0.27)) : min(320, max(268, width * 0.8))
+            let progress = min(1, max(0, dragProgress ?? (state.showsSidebar ? 1 : 0)))
+            let drawer = persistent ? 0 : progress
+            let mainOffset = persistent ? sidebarWidth * progress : (sidebarWidth + 7) * progress
+            let mainWidth = persistent ? width - sidebarWidth * progress : width
+
+            ZStack(alignment: .topLeading) {
+                MainColumn(isSidebarPersistent: persistent)
+                    .frame(width: mainWidth, height: geometry.size.height)
+                    .background(Color(uiColor: .systemBackground))
+                    .clipShape(RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous))
+                    .overlay(alignment: .leading) {
+                        Rectangle().fill(Color.primary.opacity(0.075 * Double(progress))).frame(width: 0.5)
+                    }
+                    .overlay {
+                        // Over a shifted note, a tap closes the drawer.
+                        if !persistent && state.showsSidebar {
+                            Color.black.opacity(0.001)
+                                .contentShape(Rectangle())
+                                .onTapGesture { withAnimation(Self.panel) { state.showsSidebar = false } }
+                                .accessibilityLabel("Close Sidebar")
+                                .accessibilityAddTraits(.isButton)
+                        }
+                    }
+                    .shadow(color: .black.opacity(0.09 * Double(drawer)), radius: 18, x: -5)
+                    .offset(x: mainOffset)
+                    .zIndex(1)
+
+                SidebarPanel(isPersistent: persistent, safeArea: insets)
+                    .frame(width: sidebarWidth, height: geometry.size.height)
+                    // Always in the hierarchy; only moved and made touchable.
+                    .offset(x: -(sidebarWidth + 7) * (1 - progress))
+                    .allowsHitTesting(progress > 0.99 || (persistent && state.showsSidebar))
+                    .accessibilityHidden(!state.showsSidebar)
+                    .zIndex(2)
+            }
+            .onAppear { updateLayout(persistent: persistent) }
+            .onChange(of: persistent) { _, value in updateLayout(persistent: value) }
+        }
+            // Edge to edge, so the sliding note's rounded corners show; the
+            // columns inside keep clear of the bars and the notch.
+            .ignoresSafeArea(.container)
+        }
+        .animation(Self.panel, value: state.showsSidebar)
+        .background {
+            if !state.isSidebarPersistent && !state.showsTabOverview {
+                SidebarGestureBridge(
+                    isEnabled: true,
+                    isOpen: state.showsSidebar,
+                    width: 300,
+                    onProgress: { progress in
+                        var transaction = Transaction()
+                        transaction.animation = nil
+                        withTransaction(transaction) { dragProgress = progress }
+                    },
+                    onEnd: { open in
+                        withAnimation(Self.panel) {
+                            dragProgress = nil
+                            state.showsSidebar = open
+                        }
+                    }
+                )
+                .frame(width: 0, height: 0)
+            }
+        }
+        .fileActionDialogs()
+    }
+
+    /// A column on wide windows starts shown; a drawer starts closed.
+    private func updateLayout(persistent: Bool) {
+        guard persistent != state.isSidebarPersistent || dragProgress != nil else {
+            state.isSidebarPersistent = persistent
+            return
+        }
+        state.isSidebarPersistent = persistent
+        dragProgress = nil
+        state.showsSidebar = persistent
+    }
+}
+
+/// The note side: the tab strip on top, then the open tab, or every tab
+/// as a card. The inspector is a column beside it on iPad, a sheet on iPhone.
+struct MainColumn: View {
+    @Environment(AppState.self) private var state
+    @Environment(VaultModel.self) private var model
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    let isSidebarPersistent: Bool
+
+    var body: some View {
+        @Bindable var state = state
+        NavigationStack {
+            VStack(spacing: 0) {
+                TabStrip(isSidebarPersistent: isSidebarPersistent)
+                ZStack {
+                    TabContent()
+                        .opacity(state.showsTabOverview ? 0 : 1)
+                        .allowsHitTesting(!state.showsTabOverview)
+                    if state.showsTabOverview {
+                        TabOverview()
+                            .transition(.opacity.combined(with: .scale(scale: 1.04)))
+                    }
+                }
+                .animation(.smooth(duration: 0.25), value: state.showsTabOverview)
+            }
+            .toolbar(.hidden, for: .navigationBar)
+        }
+        .inspector(isPresented: Binding(get: { state.showsInspector && sizeClass != .compact },
+                                        set: { state.showsInspector = $0 })) {
+            InspectorScreen()
+                .inspectorColumnWidth(min: 260, ideal: 320, max: 420)
+        }
+        .sheet(isPresented: Binding(get: { state.showsInspector && sizeClass == .compact },
+                                    set: { state.showsInspector = $0 })) {
+            InspectorScreen()
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+    }
+}
+
+/// What the active tab shows: its note, its graph, or (an empty tab) a
+/// start page.
+struct TabContent: View {
+    @Environment(VaultModel.self) private var model
+
+    var body: some View {
+        if let tab = model.activeTab, let graph = tab.graph {
+            GraphScreen(tabID: tab.id, mode: graph.mode)
+                .id(tab.id)
+        } else {
+            EditorScreen()
+        }
+    }
+}

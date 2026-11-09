@@ -1,29 +1,35 @@
 import SwiftUI
-import AndesiteCore
 import QuickLook
+import AndesiteCore
 
-/// Picks the layout by the space the window has: a navigation stack on
-/// iPhone (and narrow iPad windows), a sidebar, editor and inspector on
-/// iPad. The model holds all state, so switching between them (rotating,
-/// resizing in Split View or Stage Manager) keeps everything.
+/// The vault list until a vault is open, then the workspace: the sidebar
+/// and the tabbed notes. One layout for iPhone and iPad; it adapts to the
+/// window's width (rotation, Split View, Stage Manager) as it changes.
 struct RootView: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
-    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         @Bindable var state = state
         @Bindable var model = model
         Group {
-            if sizeClass == .compact {
-                CompactRootView()
+            if state.openVault != nil || model.vaultURL != nil {
+                WorkspaceView()
             } else {
-                RegularRootView()
+                NavigationStack { VaultListView() }
             }
         }
         .unsavedChangesAlert()
         .errorAlert()
         .sheet(isPresented: $state.showsSettings) { SettingsScreen() }
+        .sheet(isPresented: $state.showsVaultManager) {
+            NavigationStack {
+                VaultListView()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) { Button("Done") { state.showsVaultManager = false } }
+                    }
+            }
+        }
         .sheet(item: Binding(get: { state.tagSheet.map(TagRef.init) }, set: { state.tagSheet = $0?.tag })) { ref in
             NavigationStack { TaggedNotesView(tag: ref.tag) }
                 .presentationDetents([.medium, .large])
@@ -41,77 +47,5 @@ struct RootView: View {
     private struct TagRef: Identifiable {
         let tag: String
         var id: String { tag }
-    }
-}
-
-/// iPhone: vaults › folders › note, each a screen of its own.
-struct CompactRootView: View {
-    @Environment(AppState.self) private var state
-
-    var body: some View {
-        @Bindable var state = state
-        compactStack
-            // On iPhone the inspector is a sheet over the note.
-            .sheet(isPresented: Binding(get: { state.showsInspector && state.compactPath.last == .editor },
-                                        set: { state.showsInspector = $0 })) {
-                InspectorScreen()
-                    .presentationDetents([.medium, .large])
-                    .presentationDragIndicator(.visible)
-            }
-    }
-
-    @ViewBuilder private var compactStack: some View {
-        @Bindable var state = state
-        NavigationStack(path: $state.compactPath) {
-            VaultListView()
-                .navigationDestination(for: AppState.Route.self) { route in
-                    switch route {
-                    case .folder(let path): FolderView(folder: path)
-                    case .editor: EditorScreen()
-                    case .graph: GraphScreen(mode: .global)
-                    case .localGraph(let id): GraphScreen(mode: .local(id))
-                    case .tag(let tag): TaggedNotesView(tag: tag)
-                    }
-                }
-        }
-    }
-}
-
-/// iPad: the vault's files in a sidebar, the note (or graph) beside it,
-/// and the inspector on the right when there's room for it.
-struct RegularRootView: View {
-    @Environment(AppState.self) private var state
-    @Environment(VaultModel.self) private var model
-    @State private var columns = NavigationSplitViewVisibility.all
-
-    var body: some View {
-        @Bindable var state = state
-        NavigationSplitView(columnVisibility: $columns) {
-            NavigationStack(path: $state.sidebarPath) {
-                VaultListView()
-                    .navigationDestination(for: AppState.Route.self) { route in
-                        switch route {
-                        case .folder: VaultSidebar()
-                        case .tag(let tag): TaggedNotesView(tag: tag)
-                        default: EmptyView()
-                        }
-                    }
-            }
-            .navigationSplitViewColumnWidth(min: 260, ideal: 300, max: 420)
-        } detail: {
-            NavigationStack {
-                switch state.detail {
-                case .editor: EditorScreen()
-                case .graph: GraphScreen(mode: .global)
-                case .localGraph(let id): GraphScreen(mode: .local(id))
-                }
-            }
-            // The inspector is a collapsible right-hand column on iPad.
-            .inspector(isPresented: $state.showsInspector) {
-                InspectorScreen()
-                    .inspectorColumnWidth(min: 260, ideal: 320, max: 420)
-            }
-        }
-        .navigationSplitViewStyle(.balanced)
     }
 }

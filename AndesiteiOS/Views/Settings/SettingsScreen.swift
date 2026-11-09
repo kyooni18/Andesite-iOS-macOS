@@ -90,7 +90,6 @@ private struct VaultSyncSection: View {
                 Picker("Sync", selection: Binding(get: { configuration.interval }, set: { setInterval($0, configuration) })) {
                     ForEach(SyncInterval.allCases) { Text($0.label).tag($0) }
                 }
-                LabeledContent("Status") { SyncStatusText() }
                 Button { sync.syncNow() } label: { Label("Sync Now", systemImage: "arrow.triangle.2.circlepath") }
                     .disabled(sync.isSyncing)
             } else {
@@ -110,23 +109,6 @@ private struct VaultSyncSection: View {
             try model.sync.save(server: configuration.server, token: nil, interval: interval, remoteVault: configuration.vault)
         } catch {
             model.errorMessage = error.server ?? error.token ?? "The sync setting couldn’t be saved."
-        }
-    }
-}
-
-struct SyncStatusText: View {
-    @Environment(VaultModel.self) private var model
-
-    var body: some View {
-        let sync = model.sync
-        if sync.isSyncing {
-            Text("Syncing…")
-        } else {
-            switch sync.lastOutcome {
-            case .succeeded(let date, _)?: Text("Synced \(date.formatted(.relative(presentation: .named)))")
-            case .failed(_, let message)?: Text(message).foregroundStyle(.red)
-            case nil: Text("Not yet synced")
-            }
         }
     }
 }
