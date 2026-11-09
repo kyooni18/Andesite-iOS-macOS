@@ -84,6 +84,26 @@ final class AndesiteiOSTests {
         #expect(library.localVaults.isEmpty)
     }
 
+    /// On a device the container is under /var, a symlink to /private/var;
+    /// the Mac's /tmp is the same kind of symlink, visible to the Simulator.
+    @Test func vaultsOpenThroughASymlinkedParentLikeADevicesVar() async throws {
+        let folder = URL(fileURLWithPath: "/tmp/AndesiteSymlinkTest-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: URL(fileURLWithPath: VaultPath.canonical(folder))) }
+        // What failed: "/tmp/…" goes through the symlink and is refused.
+        #expect(folder.resolvingSymlinksInPath().path(percentEncoded: false).hasPrefix("/tmp/"))
+        #expect(throws: (any Error).self) { try Vault(at: folder.resolvingSymlinksInPath().path(percentEncoded: false)) }
+        let path = VaultPath.canonical(folder)
+        #expect(path.hasPrefix("/private/tmp/"))
+        let vault = try Vault(at: path)
+        try vault.close()
+        let model = VaultModel(remembersVault: false)
+        model.requestOpenVault(folder)
+        try await until("the vault to open") { model.indexState == .ready || model.errorMessage != nil }
+        #expect(model.errorMessage == nil)
+        #expect(VaultPath.realPath("/tmp/does/not/exist") == "/private/tmp/does/not/exist")
+    }
+
     // MARK: Editing
 
     @Test func testEditingSavesTheExactSourceAndOutsideChangesAreNeverOverwritten() async throws {

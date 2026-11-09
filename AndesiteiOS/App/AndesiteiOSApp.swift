@@ -41,9 +41,9 @@ extension AppState {
     /// in one of the local vaults opens there; anything else is copied into
     /// the open vault (or the first one).
     func openExternal(_ url: URL) async {
-        let path = url.standardizedFileURL.resolvingSymlinksInPath().path(percentEncoded: false)
+        let path = VaultPath.canonical(url)
         for vault in library.localVaults {
-            let root = vault.url.resolvingSymlinksInPath().path(percentEncoded: false)
+            let root = VaultPath.canonical(vault.url)
             let prefix = root.hasSuffix("/") ? root : root + "/"
             guard path.hasPrefix(prefix) else { continue }
             await open(.local(vault.name))

@@ -115,8 +115,7 @@ final class VaultLibrary {
 
     /// Removes the catalog and stored versions kept for the vault at `url`.
     static func removeState(of url: URL) {
-        var path = url.resolvingSymlinksInPath().path(percentEncoded: false)
-        while path.count > 1, path.hasSuffix("/") { path.removeLast() }
+        let path = VaultPath.canonical(url)
         guard let state = try? Vault.plannedStateDirectory(vaultDirectory: path) else { return }
         try? FileManager.default.removeItem(atPath: state)
     }

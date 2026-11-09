@@ -58,3 +58,39 @@ extension View {
         #endif
     }
 }
+
+/// The path AndesiteCore wants for a vault folder: absolute, without
+/// symlinks or a trailing slash. Also the key its sync settings and token
+/// are stored under.
+enum VaultPath {
+    nonisolated static func canonical(_ url: URL) -> String {
+        #if os(macOS)
+        var path = url.resolvingSymlinksInPath().path(percentEncoded: false)
+        #else
+        // On a device the app's container is under /var, a symlink to
+        // /private/var. `resolvingSymlinksInPath` strips "/private" again
+        // (by design), leaving a path through the symlink, which the backend
+        // rightly refuses; realpath gives the real one.
+        var path = realPath(url.standardizedFileURL.path(percentEncoded: false))
+        #endif
+        while path.count > 1, path.hasSuffix("/") { path.removeLast() }
+        return path
+    }
+
+    /// `path` with every symlink resolved, for a path that may not exist
+    /// yet (its deepest existing folder is resolved, the rest appended).
+    nonisolated static func realPath(_ path: String) -> String {
+        var existing = path
+        var rest: [String] = []
+        while !existing.isEmpty, existing != "/" {
+            if let resolved = realpath(existing, nil) {
+                defer { free(resolved) }
+                let base = String(cString: resolved)
+                return ([base] + rest.reversed()).joined(separator: "/")
+            }
+            rest.append((existing as NSString).lastPathComponent)
+            existing = (existing as NSString).deletingLastPathComponent
+        }
+        return path
+    }
+}

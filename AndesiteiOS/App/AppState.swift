@@ -165,8 +165,7 @@ final class AppState {
     func removeLocalCopy(ofCloudVault name: String) async {
         guard await closeIfOpen(.cloud(name)), let folder = try? model.cloud.folder(for: name) else { return }
         VaultLibrary.removeState(of: folder)
-        var path = folder.resolvingSymlinksInPath().path(percentEncoded: false)
-        while path.count > 1, path.hasSuffix("/") { path.removeLast() }
+        let path = VaultPath.canonical(folder)
         SyncConfiguration.save(nil, for: path)
         SyncCredentials.removeToken(for: path)
         try? FileManager.default.removeItem(at: folder)

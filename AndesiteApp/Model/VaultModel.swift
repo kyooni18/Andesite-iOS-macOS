@@ -275,8 +275,7 @@ final class VaultModel {
         guard let server = cloud.server, let token = cloud.token else { return }
         do {
             let folder = try cloud.folder(for: name)
-            var path = folder.resolvingSymlinksInPath().path(percentEncoded: false)
-            while path.count > 1, path.hasSuffix("/") { path.removeLast() }
+            let path = VaultPath.canonical(folder)
             let saved = SyncConfiguration.load(for: path)
             if saved?.server != server || saved?.vault != name || SyncCredentials.token(for: path) != token {
                 sync.pendingSetup = .init(vaultPath: path, server: server, token: token, remoteVault: name)
@@ -373,8 +372,7 @@ final class VaultModel {
             }
         }
         // The backend wants a canonical absolute path: no symlinks, no trailing slash.
-        var path = url.resolvingSymlinksInPath().path(percentEncoded: false)
-        while path.count > 1, path.hasSuffix("/") { path.removeLast() }
+        let path = VaultPath.canonical(url)
         do {
             let vault = try await Task.detached {
                 try Vault(at: path, options: Vault.Options(monitor: Self.monitorSettings, onEvent: onEvent))
