@@ -1,6 +1,8 @@
 import Foundation
 #if os(macOS)
 import AppKit
+#elseif os(iOS)
+import UIKit
 #endif
 
 /// Moves around a `SegnoMarkdownEditor` from outside it, by line of the
@@ -121,6 +123,89 @@ public final class MarkdownEditorNavigator {
     }
 
     private func line(at offset: Int, in starts: [Int]) -> Int {
+        var low = 0, high = starts.count - 1
+        while low < high {
+            let mid = (low + high + 1) / 2
+            if starts[mid] <= offset { low = mid } else { high = mid - 1 }
+        }
+        return low + 1
+    }
+    #elseif os(iOS)
+    private weak var textView: UITextView?
+    private var pendingLine: Int?
+    private var lastTopLine: Int?
+    private var updateScheduled = false
+
+    /// Scrolls `line` to the top of the editor and puts the caret at its
+    /// start. Before the editor is on screen, it happens once it is.
+    public func reveal(line: Int) {
+        guard let textView, textView.window != nil else {
+            pendingLine = line
+            return
+        }
+        pendingLine = nil
+        let starts = Self.lineOffsets(textView.text ?? "")
+        let offset = starts[min(max(line, 1), starts.count) - 1]
+        textView.selectedRange = NSRange(location: offset, length: 0)
+        guard let position = textView.position(from: textView.beginningOfDocument, offset: offset) else { return }
+        // Layout is lazy far from what's on screen: scroll there, then correct.
+        for pass in 0..<2 {
+            let caret = textView.caretRect(for: position)
+            let maxY = max(0, textView.contentSize.height - textView.bounds.height + textView.adjustedContentInset.bottom)
+            let y = min(max(-textView.adjustedContentInset.top, caret.minY - textView.textContainerInset.top), maxY)
+            textView.setContentOffset(CGPoint(x: 0, y: y), animated: false)
+            if pass == 0 { textView.layoutIfNeeded() }
+        }
+        scrolled()
+    }
+
+    /// The first line at least partly visible.
+    public var topLine: Int? {
+        guard let textView else { return nil }
+        let point = CGPoint(x: textView.textContainerInset.left + 1,
+                            y: textView.contentOffset.y + textView.adjustedContentInset.top + 4)
+        guard let position = textView.closestPosition(to: point) else { return nil }
+        let offset = textView.offset(from: textView.beginningOfDocument, to: position)
+        return Self.line(at: offset, in: Self.lineOffsets(textView.text ?? ""))
+    }
+
+    func attach(to textView: UITextView) {
+        guard textView !== self.textView else { return }
+        self.textView = textView
+        lastTopLine = nil
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let line = self.pendingLine else { return }
+            self.reveal(line: line)
+        }
+    }
+
+    /// Called as the editor scrolls; reports the top line once per burst.
+    func scrolled() {
+        guard !updateScheduled else { return }
+        updateScheduled = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            self.updateScheduled = false
+            guard let line = self.topLine, line != self.lastTopLine else { return }
+            self.lastTopLine = line
+            self.onTopLineChange?(line)
+        }
+    }
+
+    static func lineOffsets(_ text: String) -> [Int] {
+        let ns = text as NSString
+        var starts = [0]
+        var index = 0
+        while index < ns.length {
+            let found = ns.range(of: "\n", options: .literal, range: NSRange(location: index, length: ns.length - index))
+            guard found.location != NSNotFound else { break }
+            index = NSMaxRange(found)
+            starts.append(index)
+        }
+        return starts
+    }
+
+    static func line(at offset: Int, in starts: [Int]) -> Int {
         var low = 0, high = starts.count - 1
         while low < high {
             let mid = (low + high + 1) / 2

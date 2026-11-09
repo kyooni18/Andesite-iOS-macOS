@@ -212,6 +212,34 @@ final class SyncController {
         isSyncing = false
     }
 
+    // MARK: App lifecycle (iOS)
+
+    /// Stops automatic syncing while the app is in the background. The
+    /// settings stay; a sync already running finishes.
+    func suspend() {
+        schedule?.cancel()
+        schedule = nil
+        pushSoon?.cancel()
+        pushSoon = nil
+    }
+
+    /// Restarts automatic syncing after `suspend`, with a sync at once.
+    func resume() {
+        guard isConfigured else { return }
+        restartSchedule(syncNow: true)
+    }
+
+    /// Syncs once and waits for it (background time, pull to refresh).
+    /// False if the vault doesn't sync or the sync failed.
+    @discardableResult
+    func syncAndWait(timeout: Duration = .seconds(25)) async -> Bool {
+        guard isConfigured else { return false }
+        let clock = ContinuousClock(), deadline = clock.now + timeout
+        while isSyncing, clock.now < deadline { try? await Task.sleep(for: .milliseconds(100)) }
+        await runSync()
+        return !lastSyncFailed
+    }
+
     private func restartSchedule(syncNow startNow: Bool = false) {
         schedule?.cancel()
         schedule = nil

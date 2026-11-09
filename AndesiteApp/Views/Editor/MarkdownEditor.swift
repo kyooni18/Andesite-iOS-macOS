@@ -18,10 +18,11 @@ struct MarkdownEditor: View {
     var onTopLineChange: ((Int) -> Void)?
     @AppStorage(EditorSettings.fontSizeKey) private var fontSize = EditorSettings.defaultFontSize
     @AppStorage(EditorSettings.fontNameKey) private var fontName = ""
+    @AppStorage(EditorSettings.codeFontNameKey) private var codeFontName = ""
     @State private var navigator = MarkdownEditorNavigator()
 
     var body: some View {
-        SegnoMarkdownEditor("Start writing…", text: $text, fontName: resolvedFontName, fontSize: fontSize,
+        SegnoMarkdownEditor("", text: $text, fontName: resolvedFontName, fontSize: fontSize, codeFontName: resolvedCodeFontName,
                             onOpenWikiLink: openWikiLink, onOpenTag: openTag, navigator: navigator, header: header)
             .onAppear { navigator.onTopLineChange = onTopLineChange }
             .onChange(of: reveal, initial: true) { _, request in
@@ -31,10 +32,23 @@ struct MarkdownEditor: View {
             }
     }
 
+    private var resolvedCodeFontName: String {
+        #if os(macOS)
+        EditorSettings.defaultCodeFontName
+        #else
+        UIFont(name: codeFontName, size: fontSize) != nil ? codeFontName : ""
+        #endif
+    }
+
     /// The font name from Settings if an installed font has it, else the default.
     private var resolvedFontName: String {
         let name = fontName.trimmingCharacters(in: .whitespaces)
+        #if os(macOS)
         guard !name.isEmpty, NSFont(name: name, size: fontSize) != nil else { return EditorSettings.defaultFontName }
+        #else
+        // iOS: "" is the system font (San Francisco, which UIFont can't name).
+        guard !name.isEmpty, UIFont(name: name, size: fontSize) != nil else { return "" }
+        #endif
         return name
     }
 }

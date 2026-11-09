@@ -148,22 +148,3 @@ struct SyncSettings: View {
         revert()
     }
 }
-
-/// Guidance under a field, replaced by the field's error when it has one.
-struct FieldNote: View {
-    let error: String?
-    let help: String
-
-    var body: some View {
-        Group {
-            if let error {
-                Label(error, systemImage: "exclamationmark.circle.fill")
-                    .foregroundStyle(.red)
-            } else {
-                Text(help).foregroundStyle(.secondary)
-            }
-        }
-        .font(.caption)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-}

@@ -15,10 +15,14 @@ struct TitleField: View {
             .font(.system(size: 26, weight: .bold))
             .focused($isFocused)
             .onSubmit(commit)
+            #if os(macOS)
             .onExitCommand {
                 title = document.title
                 isFocused = false
             }
+            #else
+            .submitLabel(.done)
+            #endif
             .padding(.horizontal, 21)
             .padding(.top, 20)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -37,7 +41,11 @@ struct TitleField: View {
         model.titleFocusRequest = nil
         isFocused = true
         // Select the placeholder name so typing replaces it.
+        #if os(macOS)
         DispatchQueue.main.async { NSApp.sendAction(#selector(NSText.selectAll(_:)), to: nil, from: nil) }
+        #else
+        DispatchQueue.main.async { UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil) }
+        #endif
     }
 
     private func commit() {

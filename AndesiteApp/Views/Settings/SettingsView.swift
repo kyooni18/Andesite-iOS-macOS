@@ -1,13 +1,5 @@
 import SwiftUI
 
-enum EditorSettings {
-    static let fontSizeKey = "editorFontSize"
-    static let defaultFontSize: Double = 15
-    static let fontNameKey = "editorFontName"
-    /// Used when the name is empty or no installed font has it.
-    static let defaultFontName = "SF Pro"
-}
-
 /// The Settings window (⌘,): General, and Sync for the open vault.
 struct SettingsView: View {
     enum Tab: String { case general, sync }

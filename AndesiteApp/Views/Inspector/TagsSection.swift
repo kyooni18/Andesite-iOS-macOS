@@ -51,10 +51,33 @@ struct TagsSection: View {
             .background(Capsule().strokeBorder(.tint, lineWidth: 1))
             .focused($fieldFocused)
             .onSubmit(add)
-            .onExitCommand { isAdding = false }
+            .onEscape { isAdding = false }
             .onChange(of: fieldFocused) { _, focused in if !focused { add() } }
+            #if os(macOS)
             .textInputSuggestions(matching, id: \.self) { Text($0).textInputCompletion($0) }
+            #else
+            .overlay(alignment: .topLeading) { suggestionRow.offset(y: 30) }
+            #endif
     }
+
+    #if os(iOS)
+    /// iOS has no completion menu: matching tags as buttons under the field.
+    private var suggestionRow: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(matching, id: \.self) { tag in
+                    Button("#" + tag) {
+                        newTag = tag
+                        add()
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
+            }
+        }
+        .frame(width: 260, alignment: .leading)
+    }
+    #endif
 
     /// Tags already in the vault that start with what's typed.
     private var matching: [String] {

@@ -115,7 +115,7 @@ private struct PropertyRow: View {
         switch kind {
         case .checkbox:
             Toggle("", isOn: Binding(get: { property.value == .bool(true) }, set: { set(.bool($0)) }))
-                .toggleStyle(.checkbox)
+                .checkboxStyle()
                 .labelsHidden()
         case .date, .datetime:
             let time = kind == .datetime
@@ -124,7 +124,7 @@ private struct PropertyRow: View {
                 set: { set(.date(PropertyFormat.string(from: $0, time: time))) }),
                        displayedComponents: time ? [.date, .hourAndMinute] : [.date])
                 .labelsHidden()
-                .datePickerStyle(.field)
+                .fieldDatePickerStyle()
                 .controlSize(.small)
         case .list:
             ListValueEditor(items: PropertyFormat.items(property.value)) { set(.list($0)) }
@@ -206,7 +206,7 @@ struct CommitField: View {
             .onChange(of: text) { _, value in if !isFocused { draft = value } }
             .onSubmit { send() }
             .onChange(of: isFocused) { _, focused in if !focused { send() } }
-            .onExitCommand {
+            .onEscape {
                 draft = text
                 isFocused = false
             }
@@ -239,7 +239,7 @@ private struct NewPropertyRow: View {
                 .controlSize(.small)
                 .focused($isFocused)
                 .onSubmit(commit)
-                .onExitCommand { done(nil, kind) }
+                .onEscape { done(nil, kind) }
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 3)

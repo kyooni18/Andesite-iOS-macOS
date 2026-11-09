@@ -26,7 +26,7 @@ public enum InlineTags {
         }
     }
 
-    private static let pattern = try! NSRegularExpression(
+    static let pattern = try! NSRegularExpression(
         pattern: #"(?<![\p{L}\p{N}_/#&:.])#([\p{L}\p{N}_\-/]+)"#)
 
     /// Fenced code blocks and inline code spans.

@@ -1,5 +1,7 @@
 import Foundation
+#if canImport(AppKit)
 import AppKit
+#endif
 import Observation
 import AndesiteCore
 import AndesiteMarkdownUI
@@ -292,6 +294,14 @@ final class VaultModel {
     }
     func requestCloseVault() { perform(.closeVault) }
 
+    /// Saves and closes the open vault, and returns once it is closed.
+    /// False (still open) if edits couldn't be saved.
+    func closeAndWait() async -> Bool {
+        guard await saveAll() else { return false }
+        await closeVault(forget: true)
+        return true
+    }
+
     /// Retry saving (true), discard the edits (false) or cancel (nil) the pending action.
     func resolvePendingAction(save: Bool?) async {
         guard let action = pendingAction else { return }
@@ -367,7 +377,7 @@ final class VaultModel {
         while path.count > 1, path.hasSuffix("/") { path.removeLast() }
         do {
             let vault = try await Task.detached {
-                try Vault(at: path, options: Vault.Options(onEvent: onEvent))
+                try Vault(at: path, options: Vault.Options(monitor: Self.monitorSettings, onEvent: onEvent))
             }.value
             guard self.session == session else {
                 await Self.close(vault)
@@ -391,6 +401,16 @@ final class VaultModel {
             }
             errorMessage = "“\(url.lastPathComponent)” could not be opened as a vault. \(Self.describe(error))"
         }
+    }
+
+    /// iOS has no FSEvents: outside edits (Files, other apps) are found by
+    /// rescanning, often while the app is in front, and on returning to it.
+    private nonisolated static var monitorSettings: VaultMonitorSettings {
+        #if os(macOS)
+        VaultMonitorSettings()
+        #else
+        VaultMonitorSettings(fallbackRescan: 5)
+        #endif
     }
 
     /// Closes the backend session and releases folder access.
@@ -786,11 +806,18 @@ final class VaultModel {
     /// previous one can be told apart.
     var vaultSession: UUID? { session }
 
-    /// Opens a file that isn't a note in its default app.
+    /// Opens a file that isn't a note in its default app (on iOS, a preview).
     func openInDefaultApp(_ path: String) {
         guard let vaultURL else { return }
+        #if os(macOS)
         NSWorkspace.shared.open(vaultURL.appending(path: path))
+        #else
+        filePreview = vaultURL.appending(path: path)
+        #endif
     }
+
+    /// A file that isn't a note, for the iOS app to preview.
+    var filePreview: URL?
 
     /// Renames the document `id` to `title` in the same folder.
     func rename(_ id: Data, to title: String) async {

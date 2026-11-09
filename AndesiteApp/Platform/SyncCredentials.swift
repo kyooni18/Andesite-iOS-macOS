@@ -14,14 +14,23 @@ enum SyncCredentials {
 
     static func token(for vault: String) -> String? {
         if let token = read(vault, modern: true) { return token }
+        #if !os(macOS)
+        // iOS has only the data-protection keychain: no legacy copy.
+        return nil
+        #else
         // Stored by an earlier build: move it (this read may ask once).
         guard let legacy = read(vault, modern: false) else { return nil }
         if (try? write(legacy, for: vault, modern: true)) != nil { delete(vault, modern: false) }
         return legacy
+        #endif
     }
 
     /// Stores the token, replacing any earlier one. Throws if the Keychain refuses.
     static func setToken(_ token: String, for vault: String) throws {
+        #if !os(macOS)
+        // One keychain on iOS: "deleting the legacy copy" would delete this one.
+        try write(token, for: vault, modern: true)
+        #else
         do {
             try write(token, for: vault, modern: true)
             delete(vault, modern: false)
@@ -29,11 +38,14 @@ enum SyncCredentials {
             // A build without the keychain entitlement: keep the legacy store.
             try write(token, for: vault, modern: false)
         }
+        #endif
     }
 
     static func removeToken(for vault: String) {
         delete(vault, modern: true)
+        #if os(macOS)
         delete(vault, modern: false)
+        #endif
     }
 
     // MARK: Keychain
@@ -73,7 +85,9 @@ enum SyncCredentials {
                                     kSecAttrAccount as String: vault]
         // Always explicit: left out, a query can reach both keychains, and
         // removing the legacy copy would delete the new one too.
+        #if os(macOS)
         query[kSecUseDataProtectionKeychain as String] = modern
+        #endif
         return query
     }
 

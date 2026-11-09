@@ -5,6 +5,8 @@ import AppKit
 import MarkdownEngine
 import MarkdownEngineCodeBlocks
 import MarkdownEngineLatex
+#elseif os(iOS)
+import UIKit
 #endif
 
 /// A SwiftUI Markdown field backed by the same native editor used by Segno on macOS.
@@ -146,22 +148,20 @@ public struct SegnoMarkdownEditor: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .allowsHitTesting(false)
         }
-        #else
-        ZStack(alignment: .topLeading) {
-            TextEditor(text: $text)
-                .font(.custom(fontName, size: fontSize))
-                .disabled(!isEditable || !isEnabled)
-
-            if text.isEmpty && !prompt.isEmpty {
-                Text(prompt)
-                    .font(.custom(fontName, size: fontSize))
-                    .foregroundStyle(.tertiary)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 16)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+        #elseif os(iOS)
+        AndesiteTextEditor(text: $text, fontName: fontName, fontSize: fontSize, codeFontName: codeFontName,
+                           isEditable: isEditable && isEnabled, navigator: navigator) { target in
+            switch target {
+            case .wikiLink(let name): onOpenWikiLink?(name)
+            case .tag(let name): onOpenTag?(name)
+            case .embed(let name): onOpenWikiLink?(name)
+            case .url(let url): UIApplication.shared.open(url)
             }
         }
+        #else
+        TextEditor(text: $text)
+            .font(.custom(fontName, size: fontSize))
+            .disabled(!isEditable || !isEnabled)
         #endif
     }
 

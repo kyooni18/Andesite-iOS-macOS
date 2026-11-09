@@ -16,14 +16,14 @@ struct BacklinksSection: View {
                     ForEach(groups) { group in
                         VStack(alignment: .leading, spacing: 0) {
                             InspectorRow {
-                                model.open(group.sourceID, inNewTab: NSEvent.modifierFlags.contains(.command))
+                                model.open(group.sourceID, inNewTab: PlatformSupport.commandHeld)
                             } label: {
                                 NoteLabel(name: group.name, folder: group.folder)
                             }
                             .help(group.path)
                             ForEach(group.mentions) { mention in
                                 InspectorRow {
-                                    let inNewTab = NSEvent.modifierFlags.contains(.command)
+                                    let inNewTab = PlatformSupport.commandHeld
                                     if let line = mention.line {
                                         model.open(group.sourceID, line: line, inNewTab: inNewTab)
                                     } else {
@@ -88,7 +88,7 @@ struct OutgoingLinksSection: View {
     }
 
     private func follow(_ link: OutgoingLink) {
-        let inNewTab = NSEvent.modifierFlags.contains(.command)
+        let inNewTab = PlatformSupport.commandHeld
         switch link.status {
         case .resolved(let id, _):
             model.open(id, inNewTab: inNewTab)
@@ -96,7 +96,7 @@ struct OutgoingLinksSection: View {
             // Like clicking the link in the editor: creates the note.
             Task { await model.openWikiLink(link.target, inNewTab: inNewTab) }
         case .external:
-            if let url = URL(string: link.target) { NSWorkspace.shared.open(url) }
+            if let url = URL(string: link.target) { PlatformSupport.open(url) }
         case .ambiguous:
             break
         }

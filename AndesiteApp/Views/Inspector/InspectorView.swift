@@ -29,6 +29,7 @@ enum InspectorPane: String, CaseIterable, Identifiable {
     }
 }
 
+#if os(macOS)
 /// The right-hand sidebar: one view of the active note at a time (its
 /// outline, properties, tags, backlinks, outgoing links or local graph),
 /// chosen with the switcher along the bottom.
@@ -102,10 +103,11 @@ struct InspectorView: View {
         .background(Color.primary.opacity(0.045))
     }
 }
+#endif
 
 /// Keeps the inspector in step with the active document, its text and the
 /// index. A view of its own, so a keystroke re-evaluates only this.
-private struct InspectorUpdater: View {
+struct InspectorUpdater: View {
     @Environment(VaultModel.self) private var model
     @Environment(InspectorModel.self) private var inspector
 
