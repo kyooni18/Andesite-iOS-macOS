@@ -9,7 +9,7 @@ struct DocumentSidebar: View {
     @State private var expandedFolders: Set<String> = []
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 3) {
             SidebarActions(present: present)
             Divider()
             List(selection: selection) {
@@ -21,14 +21,13 @@ struct DocumentSidebar: View {
                             DocumentTreeContextMenu(node: row.node, present: present,
                                                     collapseAll: { expandedFolders = [] })
                         }
-                        .listRowInsets(EdgeInsets(top: 0, leading: 8, bottom: 0, trailing: 8))
+                        .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 8))
                 }
             }
             .listStyle(.sidebar)
             .environment(\.sidebarRowSize, .small)
             .environment(\.defaultMinListRowHeight, DocumentTreeRow.height)
             .overlay { SidebarStatusView() }
-            Divider()
             VaultBar()
         }
         .toolbar(removing: .sidebarToggle)

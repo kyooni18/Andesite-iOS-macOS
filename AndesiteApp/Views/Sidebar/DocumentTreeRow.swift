@@ -9,7 +9,7 @@ struct DocumentTreeRow: View {
     let isExpanded: Bool
 
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 0) {
             TreeGuides(depth: row.depth, continues: row.continues, isLast: row.isLast)
                 .stroke(Color.secondary.opacity(0.35), lineWidth: 1)
                 .frame(width: TreeGuides.width(depth: row.depth))
@@ -21,7 +21,7 @@ struct DocumentTreeRow: View {
                 .opacity(row.node.isFolder ? 1 : 0)
             Text(row.node.name)
                 .font(.system(size: 13))
-                .foregroundStyle(row.node.isFolder ? .secondary : .primary)
+                .foregroundStyle(.primary)
                 .lineLimit(1)
                 .truncationMode(.middle)
             Spacer(minLength: 0)

@@ -6,21 +6,13 @@
 	objectVersion = 110;
 	objects = {
 
-		B1D500000000000000000001 /* AndesiteTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AndesiteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		B1D500000000000000000002 /* AndesiteTests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = AndesiteTests;
-			sourceTree = "<group>";
-		};
-		B1D500000000000000000003 /* Sources */ = {isa = PBXSourcesBuildPhase; files = (); };
-		B1D500000000000000000004 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; files = (B1D500000000000000000011 /* AndesiteCore in Frameworks */,); };
+/* Begin PBXBuildFile section */
+		A1D500000000000000000001 /* AndesiteMarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = A1D500000000000000000004 /* AndesiteMarkdownUI */; };
+		A1D500000000000000000011 /* AndesiteCore in Frameworks */ = {isa = PBXBuildFile; productRef = A1D500000000000000000014 /* AndesiteCore */; };
 		B1D500000000000000000011 /* AndesiteCore in Frameworks */ = {isa = PBXBuildFile; productRef = B1D500000000000000000012 /* AndesiteCore */; };
-		B1D500000000000000000012 /* AndesiteCore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A1D500000000000000000017 /* XCLocalSwiftPackageReference "Andesite" */;
-			productName = AndesiteCore;
-		};
-		B1D500000000000000000005 /* Resources */ = {isa = PBXResourcesBuildPhase; files = (); };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
 		B1D500000000000000000006 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = D8F33C9830A189B7001E4D06 /* Project object */;
@@ -28,11 +20,64 @@
 			remoteGlobalIDString = D8F33C9F30A189B8001E4D06;
 			remoteInfo = Andesite;
 		};
-		B1D500000000000000000007 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = D8F33C9F30A189B8001E4D06 /* Andesite */;
-			targetProxy = B1D500000000000000000006 /* PBXContainerItemProxy */;
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		B1D500000000000000000001 /* AndesiteTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AndesiteTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D8F33CA030A189B8001E4D06 /* Andesite.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Andesite.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		B1D500000000000000000002 /* AndesiteTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AndesiteTests;
+			sourceTree = "<group>";
 		};
+		D8F33CA230A189B8001E4D06 /* AndesiteApp */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AndesiteApp;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B1D500000000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				B1D500000000000000000011 /* AndesiteCore in Frameworks */,
+			);
+		};
+		D8F33C9D30A189B8001E4D06 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				A1D500000000000000000001 /* AndesiteMarkdownUI in Frameworks */,
+				A1D500000000000000000011 /* AndesiteCore in Frameworks */,
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		D8F33C9730A189B7001E4D06 = {
+			isa = PBXGroup;
+			children = (
+				D8F33CA230A189B8001E4D06 /* AndesiteApp */,
+				B1D500000000000000000002 /* AndesiteTests */,
+				D8F33CA130A189B8001E4D06 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D8F33CA130A189B8001E4D06 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D8F33CA030A189B8001E4D06 /* Andesite.app */,
+				B1D500000000000000000001 /* AndesiteTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
 		B1D500000000000000000008 /* AndesiteTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = B1D500000000000000000009 /* Build configuration list for PBXNativeTarget "AndesiteTests" */;
@@ -57,14 +102,106 @@
 			productReference = B1D500000000000000000001 /* AndesiteTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		B1D500000000000000000009 /* Build configuration list for PBXNativeTarget "AndesiteTests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				B1D50000000000000000000A /* Debug configuration for PBXNativeTarget "AndesiteTests" */,
-				B1D50000000000000000000B /* Release configuration for PBXNativeTarget "AndesiteTests" */,
+		D8F33C9F30A189B8001E4D06 /* Andesite */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D8F33CAB30A189B9001E4D06 /* Build configuration list for PBXNativeTarget "Andesite" */;
+			buildPhases = (
+				D8F33C9C30A189B8001E4D06 /* Sources */,
+				D8F33C9D30A189B8001E4D06 /* Frameworks */,
+				D8F33C9E30A189B8001E4D06 /* Resources */,
 			);
-			defaultConfigurationName = Release;
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				D8F33CA230A189B8001E4D06 /* AndesiteApp */,
+			);
+			name = Andesite;
+			packageProductDependencies = (
+				A1D500000000000000000004 /* AndesiteMarkdownUI */,
+				A1D500000000000000000014 /* AndesiteCore */,
+			);
+			productName = Andesite;
+			productReference = D8F33CA030A189B8001E4D06 /* Andesite.app */;
+			productType = "com.apple.product-type.application";
 		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D8F33C9830A189B7001E4D06 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					B1D500000000000000000008 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = D8F33C9F30A189B8001E4D06;
+					};
+					D8F33C9F30A189B8001E4D06 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+				};
+			};
+			buildConfigurationList = D8F33C9B30A189B7001E4D06 /* Build configuration list for PBXProject "AndesiteApp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = D8F33C9730A189B7001E4D06;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A1D500000000000000000007 /* XCLocalSwiftPackageReference "Packages/AndesiteMarkdownUI" */,
+				A1D500000000000000000017 /* XCLocalSwiftPackageReference "../Andesite" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D8F33CA130A189B8001E4D06 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D8F33C9F30A189B8001E4D06 /* Andesite */,
+				B1D500000000000000000008 /* AndesiteTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B1D500000000000000000005 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		D8F33C9E30A189B8001E4D06 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B1D500000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		D8F33C9C30A189B8001E4D06 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B1D500000000000000000007 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D8F33C9F30A189B8001E4D06 /* Andesite */;
+			targetProxy = B1D500000000000000000006 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
 		B1D50000000000000000000A /* Debug configuration for PBXNativeTarget "AndesiteTests" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -109,138 +246,7 @@
 			};
 			name = Release;
 		};
-/* Begin PBXBuildFile section */
-		A1D500000000000000000001 /* AndesiteMarkdownUI in Frameworks */ = {isa = PBXBuildFile; productRef = A1D500000000000000000004 /* AndesiteMarkdownUI */; };
-		A1D500000000000000000011 /* AndesiteCore in Frameworks */ = {isa = PBXBuildFile; productRef = A1D500000000000000000014 /* AndesiteCore */; };
-/* End PBXBuildFile section */
-
-/* Begin PBXFileReference section */
-		D8F33CA030A189B8001E4D06 /* Andesite.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Andesite.app; sourceTree = BUILT_PRODUCTS_DIR; };
-/* End PBXFileReference section */
-
-/* Begin PBXFileSystemSynchronizedRootGroup section */
-		D8F33CA230A189B8001E4D06 /* Andesite */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = AndesiteApp;
-			sourceTree = "<group>";
-		};
-/* End PBXFileSystemSynchronizedRootGroup section */
-
-/* Begin PBXFrameworksBuildPhase section */
-		D8F33C9D30A189B8001E4D06 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			files = (
-				A1D500000000000000000001 /* AndesiteMarkdownUI in Frameworks */,
-				A1D500000000000000000011 /* AndesiteCore in Frameworks */,
-			);
-		};
-/* End PBXFrameworksBuildPhase section */
-
-/* Begin PBXGroup section */
-		D8F33C9730A189B7001E4D06 = {
-			isa = PBXGroup;
-			children = (
-				D8F33CA230A189B8001E4D06 /* Andesite */,
-				B1D500000000000000000002 /* AndesiteTests */,
-				D8F33CA130A189B8001E4D06 /* Products */,
-			);
-			sourceTree = "<group>";
-		};
-		D8F33CA130A189B8001E4D06 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				D8F33CA030A189B8001E4D06 /* Andesite.app */,
-				B1D500000000000000000001 /* AndesiteTests.xctest */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-/* End PBXGroup section */
-
-/* Begin PBXNativeTarget section */
-		D8F33C9F30A189B8001E4D06 /* Andesite */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = D8F33CAB30A189B9001E4D06 /* Build configuration list for PBXNativeTarget "Andesite" */;
-			buildPhases = (
-				D8F33C9C30A189B8001E4D06 /* Sources */,
-				D8F33C9D30A189B8001E4D06 /* Frameworks */,
-				D8F33C9E30A189B8001E4D06 /* Resources */,
-			);
-			buildRules = (
-			);
-			fileSystemSynchronizedGroups = (
-				D8F33CA230A189B8001E4D06 /* Andesite */,
-			);
-			name = Andesite;
-			packageProductDependencies = (
-				A1D500000000000000000004 /* AndesiteMarkdownUI */,
-				A1D500000000000000000014 /* AndesiteCore */,
-			);
-			productName = Andesite;
-			productReference = D8F33CA030A189B8001E4D06 /* Andesite.app */;
-			productType = "com.apple.product-type.application";
-		};
-/* End PBXNativeTarget section */
-
-/* Begin PBXProject section */
-		D8F33C9830A189B7001E4D06 /* Project object */ = {
-			isa = PBXProject;
-			attributes = {
-				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2700;
-				LastUpgradeCheck = 2700;
-				TargetAttributes = {
-					D8F33C9F30A189B8001E4D06 = {
-						CreatedOnToolsVersion = 27.0;
-					};
-					B1D500000000000000000008 = {
-						CreatedOnToolsVersion = 27.0;
-						TestTargetID = D8F33C9F30A189B8001E4D06;
-					};
-				};
-			};
-			buildConfigurationList = D8F33C9B30A189B7001E4D06 /* Build configuration list for PBXProject "Andesite" */;
-			developmentRegion = en;
-			hasScannedForEncodings = 0;
-			knownRegions = (
-				en,
-				Base,
-			);
-			mainGroup = D8F33C9730A189B7001E4D06;
-			minimizedProjectReferenceProxies = 1;
-			packageReferences = (
-				A1D500000000000000000007 /* XCLocalSwiftPackageReference "AndesiteMarkdownUI" */,
-				A1D500000000000000000017 /* XCLocalSwiftPackageReference "Andesite" */,
-			);
-			preferredProjectObjectVersion = 77;
-			productRefGroup = D8F33CA130A189B8001E4D06 /* Products */;
-			projectDirPath = "";
-			projectRoot = "";
-			targets = (
-				D8F33C9F30A189B8001E4D06 /* Andesite */,
-				B1D500000000000000000008 /* AndesiteTests */,
-			);
-		};
-/* End PBXProject section */
-
-/* Begin PBXResourcesBuildPhase section */
-		D8F33C9E30A189B8001E4D06 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			files = (
-			);
-		};
-/* End PBXResourcesBuildPhase section */
-
-/* Begin PBXSourcesBuildPhase section */
-		D8F33C9C30A189B8001E4D06 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			files = (
-			);
-		};
-/* End PBXSourcesBuildPhase section */
-
-/* Begin XCBuildConfiguration section */
-		D8F33CA930A189B9001E4D06 /* Debug configuration for PBXProject "Andesite" */ = {
+		D8F33CA930A189B9001E4D06 /* Debug configuration for PBXProject "AndesiteApp" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -302,7 +308,7 @@
 			};
 			name = Debug;
 		};
-		D8F33CAA30A189B9001E4D06 /* Release configuration for PBXProject "Andesite" */ = {
+		D8F33CAA30A189B9001E4D06 /* Release configuration for PBXProject "AndesiteApp" */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -419,11 +425,19 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		D8F33C9B30A189B7001E4D06 /* Build configuration list for PBXProject "Andesite" */ = {
+		B1D500000000000000000009 /* Build configuration list for PBXNativeTarget "AndesiteTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				D8F33CA930A189B9001E4D06 /* Debug configuration for PBXProject "Andesite" */,
-				D8F33CAA30A189B9001E4D06 /* Release configuration for PBXProject "Andesite" */,
+				B1D50000000000000000000A /* Debug configuration for PBXNativeTarget "AndesiteTests" */,
+				B1D50000000000000000000B /* Release configuration for PBXNativeTarget "AndesiteTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		D8F33C9B30A189B7001E4D06 /* Build configuration list for PBXProject "AndesiteApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D8F33CA930A189B9001E4D06 /* Debug configuration for PBXProject "AndesiteApp" */,
+				D8F33CAA30A189B9001E4D06 /* Release configuration for PBXProject "AndesiteApp" */,
 			);
 			defaultConfigurationName = Release;
 		};
@@ -438,11 +452,11 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		A1D500000000000000000007 /* XCLocalSwiftPackageReference "AndesiteMarkdownUI" */ = {
+		A1D500000000000000000007 /* XCLocalSwiftPackageReference "Packages/AndesiteMarkdownUI" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/AndesiteMarkdownUI;
 		};
-		A1D500000000000000000017 /* XCLocalSwiftPackageReference "Andesite" */ = {
+		A1D500000000000000000017 /* XCLocalSwiftPackageReference "../Andesite" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../Andesite;
 		};
@@ -451,16 +465,20 @@
 /* Begin XCSwiftPackageProductDependency section */
 		A1D500000000000000000004 /* AndesiteMarkdownUI */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A1D500000000000000000007 /* XCLocalSwiftPackageReference "AndesiteMarkdownUI" */;
+			package = A1D500000000000000000007 /* XCLocalSwiftPackageReference "Packages/AndesiteMarkdownUI" */;
 			productName = AndesiteMarkdownUI;
 		};
 		A1D500000000000000000014 /* AndesiteCore */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = A1D500000000000000000017 /* XCLocalSwiftPackageReference "Andesite" */;
+			package = A1D500000000000000000017 /* XCLocalSwiftPackageReference "../Andesite" */;
+			productName = AndesiteCore;
+		};
+		B1D500000000000000000012 /* AndesiteCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A1D500000000000000000017 /* XCLocalSwiftPackageReference "../Andesite" */;
 			productName = AndesiteCore;
 		};
 /* End XCSwiftPackageProductDependency section */
-
 	};
 	rootObject = D8F33C9830A189B7001E4D06 /* Project object */;
 	validationLevel = 1;
