@@ -14,6 +14,7 @@ struct SidebarActions: View {
                 model.beginNewItem(.folder)
             }
             Spacer(minLength: 0)
+            TreeOptionsMenu()
         }
         .disabled(model.vaultURL == nil)
         .padding(.horizontal, 10)

@@ -7,6 +7,10 @@ struct DocumentTreeView: View {
     let present: (SidebarSheet) -> Void
     @State private var expandedFolders: Set<String> = []
     @State private var isRootTargeted = false
+    @AppStorage("treeSort") private var sort = TreeOptions.Sort.name
+    @AppStorage("treeReversed") private var reversed = false
+    @AppStorage("treeFoldersFirst") private var foldersFirst = true
+    @AppStorage("treeShowsOtherFiles") private var showsOtherFiles = false
 
     var body: some View {
         ScrollView {
@@ -47,8 +51,10 @@ struct DocumentTreeView: View {
     }
 
     private var rows: [DocumentTreeRowInfo] {
-        DocumentTree.visibleRows(DocumentTree.build(model.documents, emptyFolders: model.emptyFolders),
-                                 expanded: expandedFolders)
+        let options = TreeOptions(sort: sort, reversed: reversed, foldersFirst: foldersFirst, showsOtherFiles: showsOtherFiles)
+        return DocumentTree.visibleRows(DocumentTree.build(model.documents, files: model.files,
+                                                           emptyFolders: model.emptyFolders, options: options),
+                                        expanded: expandedFolders)
     }
 
     private func toggle(_ folder: String) {

@@ -25,7 +25,8 @@ struct DocumentTreeRow: View {
                     .padding(.trailing, 2)
                 Text(row.node.name)
                     .font(.system(size: 13))
-                    .foregroundStyle(.primary)
+                    // Files that aren't notes are shown, dimmed, with their extension.
+                    .foregroundStyle(row.node.isOtherFile ? .secondary : .primary)
                     .lineLimit(1)
                     .truncationMode(.middle)
                 Spacer()

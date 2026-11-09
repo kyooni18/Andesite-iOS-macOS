@@ -1,4 +1,5 @@
 import Foundation
+import AppKit
 import Observation
 import AndesiteCore
 
@@ -21,6 +22,8 @@ final class VaultModel {
 
     private(set) var vaultURL: URL?
     private(set) var documents: [IndexedDocument] = []
+    /// Every file, notes and others, with dates (for sorting the tree).
+    private(set) var files: [VaultFile] = []
     /// Folders created in this session that hold no documents yet (the
     /// backend lists documents, not folders).
     private(set) var emptyFolders: Set<String> = []
@@ -352,6 +355,7 @@ final class VaultModel {
         sync.detach()
         session = nil
         documents = []
+        files = []
         emptyFolders = []
         selectedFolder = nil
         newItemDraft = nil
@@ -385,6 +389,7 @@ final class VaultModel {
                 let all = try await Self.allDocuments(in: vault)
                 guard self.session == session else { return }
                 documents = all
+                files = (try? await vault.files()) ?? files
                 emptyFolders = emptyFolders.filter { folder in !all.contains { $0.path.hasPrefix(folder + "/") } }
                 indexState = .ready
                 for document in tabs.compactMap(\.document) { await reconcile(document.id) }
@@ -528,18 +533,21 @@ final class VaultModel {
 
     /// Creates an empty note in `folder` (a vault-relative path, "" for the
     /// root) and opens it in the active tab.
-    func createDocument(named name: String, in folder: String = "") async {
-        guard let vault, let relative = Self.relativePath(name, in: folder) else { return }
+    @discardableResult
+    func createDocument(named name: String, in folder: String = "") async -> Data? {
+        guard let vault, let relative = Self.relativePath(name, in: folder) else { return nil }
         let path = relative.lowercased().hasSuffix(".md") ? relative : relative + ".md"
         do {
             let created = try await vault.create(path, "")
             await reloadDocuments()
             open(created.id)
+            return created.id
         } catch VaultError.alreadyExists {
             errorMessage = "A document named “\(path)” already exists."
         } catch {
             errorMessage = "“\(path)” could not be created. \(Self.describe(error))"
         }
+        return nil
     }
 
     func createFolder(named name: String, in folder: String = "") async {
@@ -588,10 +596,53 @@ final class VaultModel {
         }
     }
 
-    /// Starts naming a new document or folder inline in `folder`.
+    /// A new document is created at once as "Untitled" (numbered when taken)
+    /// and opened with its title ready to type over; a new folder is named
+    /// inline in the tree first.
     func beginNewItem(_ kind: NewItemKind, in folder: String? = nil) {
         guard vaultURL != nil else { return }
-        newItemDraft = NewItemDraft(kind: kind, folder: folder ?? currentFolder)
+        switch kind {
+        case .document: Task { await createUntitledDocument(in: folder ?? currentFolder) }
+        case .folder: newItemDraft = NewItemDraft(kind: kind, folder: folder ?? currentFolder)
+        }
+    }
+
+    /// The document whose title field should take focus (a new one).
+    var titleFocusRequest: Data?
+
+    /// What a new note is called, as in Obsidian: "무제" in Korean.
+    nonisolated static var untitledName: String {
+        Locale.preferredLanguages.first?.hasPrefix("ko") == true ? "무제" : "Untitled"
+    }
+
+    func createUntitledDocument(in folder: String) async {
+        let taken = Set(documents.map { $0.path.lowercased() })
+        let prefix = folder.isEmpty ? "" : folder + "/"
+        var name = Self.untitledName, number = 1
+        while taken.contains((prefix + name + ".md").lowercased()) {
+            name = "\(Self.untitledName) \(number)"
+            number += 1
+        }
+        if let created = await createDocument(named: name, in: folder) { titleFocusRequest = created }
+    }
+
+    /// Opens a file that isn't a note in its default app.
+    func openInDefaultApp(_ path: String) {
+        guard let vaultURL else { return }
+        NSWorkspace.shared.open(vaultURL.appending(path: path))
+    }
+
+    /// Renames the document `id` to `title` in the same folder.
+    func rename(_ id: Data, to title: String) async {
+        guard let document = document(id) else { return }
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty, title != document.title else { return }
+        guard !title.contains("/"), !title.contains(":"), !title.hasPrefix(".") else {
+            errorMessage = "A title can’t contain “/” or “:”, or start with “.”."
+            return
+        }
+        let folder = document.path.split(separator: "/").dropLast().joined(separator: "/")
+        await move(document.path, to: (folder.isEmpty ? "" : folder + "/") + title + ".md")
     }
 
     /// Creates the drafted item with `name` (an empty name cancels).

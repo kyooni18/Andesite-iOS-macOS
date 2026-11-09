@@ -1,47 +1,59 @@
 import Foundation
 import AndesiteCore
 
-/// A folder or document in the sidebar tree, built from document paths.
+/// A folder, note or other file in the sidebar tree, built from paths.
 struct DocumentNode: Identifiable, Hashable {
     /// The vault-relative path; folders end with "/" so they never collide with documents.
     let id: String
     let name: String
+    /// Set for notes, which open in the editor.
     let documentID: Data?
-    /// nil for documents, so the tree shows no disclosure triangle for them.
+    /// nil for files, so the tree shows no disclosure triangle for them.
     var children: [DocumentNode]?
+    var created: Date = .distantPast
+    var modified: Date = .distantPast
 
-    var isFolder: Bool { documentID == nil }
+    var isFolder: Bool { children != nil }
+    /// A file that isn't a note; it opens in its own app.
+    var isOtherFile: Bool { !isFolder && documentID == nil }
 }
 
 enum DocumentTree {
-    /// Folders first, then documents, each sorted by name the way Finder does.
-    static func build(_ documents: [IndexedDocument], emptyFolders: Set<String> = []) -> [DocumentNode] {
+    /// Folders (on top unless `options` says otherwise) and files, ordered
+    /// by `options`. Names sort the way Finder does; a folder's dates are
+    /// its newest and oldest contents'.
+    static func build(_ documents: [IndexedDocument], files: [VaultFile] = [], emptyFolders: Set<String> = [],
+                      options: TreeOptions = TreeOptions()) -> [DocumentNode] {
         let folder = Folder()
-        for path in emptyFolders {
-            var current = folder
-            var prefix = ""
-            for part in path.split(separator: "/").map(String.init) {
+        func folderFor(_ path: String) -> Folder {
+            var current = folder, prefix = ""
+            for part in path.split(separator: "/").dropLast().map(String.init) {
                 prefix += part + "/"
                 current = current.subfolder(part, path: prefix)
             }
+            return current
         }
+        for path in emptyFolders { _ = folderFor(path + "/x") }
+        let dates = Dictionary(files.map { ($0.path, $0) }, uniquingKeysWith: { a, _ in a })
         for document in documents {
-            let parts = document.path.split(separator: "/").map(String.init)
-            var current = folder
-            var prefix = ""
-            for part in parts.dropLast() {
-                prefix += part + "/"
-                current = current.subfolder(part, path: prefix)
-            }
-            current.documents.append(DocumentNode(id: document.path, name: document.displayTitle,
-                                                  documentID: document.id, children: nil))
+            let file = dates[document.path]
+            folderFor(document.path).files.append(DocumentNode(
+                id: document.path, name: document.displayTitle, documentID: document.id, children: nil,
+                created: file?.created ?? .distantPast, modified: file?.modified ?? .distantPast))
         }
-        return folder.nodes()
+        if options.showsOtherFiles {
+            for file in files where file.kind != "markdown" {
+                let name = file.path.split(separator: "/").last.map(String.init) ?? file.path
+                folderFor(file.path).files.append(DocumentNode(id: file.path, name: name, documentID: nil, children: nil,
+                                                               created: file.created, modified: file.modified))
+            }
+        }
+        return folder.nodes(options)
     }
 
     private final class Folder {
         var subfolders: [String: (path: String, folder: Folder)] = [:]
-        var documents: [DocumentNode] = []
+        var files: [DocumentNode] = []
 
         func subfolder(_ name: String, path: String) -> Folder {
             if let existing = subfolders[name] { return existing.folder }
@@ -50,12 +62,30 @@ enum DocumentTree {
             return created
         }
 
-        func nodes() -> [DocumentNode] {
-            let folders = subfolders
-                .sorted { $0.key.localizedStandardCompare($1.key) == .orderedAscending }
-                .map { DocumentNode(id: $0.value.path, name: $0.key, documentID: nil, children: $0.value.folder.nodes()) }
-            let files = documents.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-            return folders + files
+        func nodes(_ options: TreeOptions) -> [DocumentNode] {
+            let folders = subfolders.map { name, entry in
+                let children = entry.folder.nodes(options)
+                return DocumentNode(id: entry.path, name: name, documentID: nil, children: children,
+                                    created: children.map(\.created).min() ?? .distantPast,
+                                    modified: children.map(\.modified).max() ?? .distantPast)
+            }
+            let sortedFolders = folders.sorted { DocumentTree.precedes($0, $1, options) }
+            let sortedFiles = files.sorted { DocumentTree.precedes($0, $1, options) }
+            return options.foldersFirst ? sortedFolders + sortedFiles
+                                        : (sortedFolders + sortedFiles).sorted { DocumentTree.precedes($0, $1, options) }
+        }
+    }
+
+    static func precedes(_ a: DocumentNode, _ b: DocumentNode, _ options: TreeOptions) -> Bool {
+        let byName = a.name.localizedStandardCompare(b.name)
+        switch options.sort {
+        case .name:
+            return options.reversed ? byName == .orderedDescending : byName == .orderedAscending
+        case .created, .modified:
+            let (x, y) = options.sort == .created ? (a.created, b.created) : (a.modified, b.modified)
+            // Newest first unless reversed; ties by name.
+            if x != y { return options.reversed ? x < y : x > y }
+            return byName == .orderedAscending
         }
     }
 }

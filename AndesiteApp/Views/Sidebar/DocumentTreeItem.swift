@@ -56,6 +56,8 @@ struct DocumentTreeItem: View {
     private func activate() {
         if let id = row.node.documentID {
             model.open(id, inNewTab: NSEvent.modifierFlags.contains(.command))
+        } else if row.node.isOtherFile {
+            model.openInDefaultApp(row.id)
         } else {
             model.selectedFolder = path
             toggle()

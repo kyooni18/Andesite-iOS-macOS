@@ -210,10 +210,17 @@ struct VaultModelTests {
         await model.commitNewItem(named: "Ideas")
         #expect(model.emptyFolders == ["Ideas"] && model.newItemDraft == nil)
         model.selectedFolder = "Ideas"  // as clicked in the sidebar
+        // A new note is created at once, untitled, with its title ready to edit.
+        let untitled = VaultModel.untitledName
         model.beginNewItem(.document)
-        await model.commitNewItem(named: "First")  // ".md" is added
-        try await until { model.openDocument?.path == "Ideas/First.md" }
+        try await until { model.openDocument?.path == "Ideas/\(untitled).md" }
+        #expect(model.titleFocusRequest == model.openDocument?.id)
         #expect(model.emptyFolders.isEmpty)
+        model.beginNewItem(.document)  // the name is taken: numbered
+        try await until { model.openDocument?.path == "Ideas/\(untitled) 1.md" }
+        // Editing the title renames the file.
+        await model.rename(try #require(model.openDocument?.id), to: "First")
+        #expect(model.openDocument?.path == "Ideas/First.md")
         #expect(try String(contentsOf: empty.appending(path: "Ideas/First.md"), encoding: .utf8) == "")
 
         model.requestOpenVault(root.appending(path: "does-not-exist"))

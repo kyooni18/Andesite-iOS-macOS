@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The active document: its path, a conflict or missing-file notice when
-/// needed, then the Markdown editor.
+/// needed, its title, then the Markdown editor.
 struct DocumentEditorView: View {
     @Environment(VaultModel.self) private var model
 
@@ -15,6 +15,8 @@ struct DocumentEditorView: View {
                 } else if document.isMissing {
                     MissingDocumentBanner()
                 }
+                TitleField(document: document)
+                    .id(document.id)
                 MarkdownEditor(text: text, openWikiLink: openWikiLink)
                     // A fresh editor per document: undo history never crosses documents.
                     .id(document.id)
