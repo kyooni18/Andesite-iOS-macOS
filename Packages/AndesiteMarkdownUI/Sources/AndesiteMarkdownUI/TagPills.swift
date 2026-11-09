@@ -8,6 +8,14 @@ import AppKit
 @MainActor
 final class TagPillController {
     var onOpenTag: ((String) -> Void)?
+    /// The pills' colour; the system accent unless the app sets one.
+    var color: NSColor = .controlAccentColor {
+        didSet {
+            guard color != oldValue else { return }
+            pillView.color = color
+            changed()
+        }
+    }
 
     private weak var textView: NSTextView?
     private let pillView = TagPillView()
@@ -73,7 +81,7 @@ final class TagPillController {
                 rects.append(frame.offsetBy(dx: origin.x, dy: origin.y))
                 return true
             }
-            layout.addRenderingAttribute(.foregroundColor, value: NSColor.controlAccentColor, for: range)
+            layout.addRenderingAttribute(.foregroundColor, value: color, for: range)
             tinted.append(range)
             tagged.append((rects, match.name))
         }
@@ -108,6 +116,7 @@ final class TagPillController {
 final class TagPillView: NSView {
     /// The tags' text bounds; each capsule pads its tag a little.
     var pills: [NSRect] = [] { didSet { shapes = Self.capsules(around: pills); needsDisplay = true } }
+    var color: NSColor = .controlAccentColor { didSet { needsDisplay = true } }
     private var shapes: [NSRect] = []
 
     static let padding: CGFloat = 4
@@ -118,7 +127,7 @@ final class TagPillView: NSView {
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
     override func draw(_ dirtyRect: NSRect) {
-        NSColor.controlAccentColor.withAlphaComponent(0.14).setFill()
+        color.withAlphaComponent(0.18).setFill()
         for pill in shapes where pill.intersects(dirtyRect) {
             NSBezierPath(roundedRect: pill, xRadius: pill.height / 2, yRadius: pill.height / 2).fill()
         }

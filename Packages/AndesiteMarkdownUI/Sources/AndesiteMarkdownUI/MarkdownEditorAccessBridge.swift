@@ -15,6 +15,7 @@ struct MarkdownEditorAccessBridge: NSViewRepresentable {
         access.onCodeBlocksChange = onCodeBlocksChange
         access.tagPills.onOpenTag = onOpenTag
         access.navigator = navigator
+        access.tagPills.color = context.environment.markdownAccentColor.map(NSColor.init) ?? .controlAccentColor
         return MarkdownEditorAccessBridgeView(access: access)
     }
 
@@ -22,6 +23,7 @@ struct MarkdownEditorAccessBridge: NSViewRepresentable {
         access.onCodeBlocksChange = onCodeBlocksChange
         access.tagPills.onOpenTag = onOpenTag
         access.navigator = navigator
+        access.tagPills.color = context.environment.markdownAccentColor.map(NSColor.init) ?? .controlAccentColor
         nsView.access = access
         nsView.scheduleResolve()
     }

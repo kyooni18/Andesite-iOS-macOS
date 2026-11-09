@@ -1,4 +1,5 @@
 import SwiftUI
+import AndesiteMarkdownUI
 
 /// The app's accent colour, chosen in Settings. Andesite's own warm grey
 /// (#CFC7BC, the asset catalog's AccentColor) by default.
@@ -67,7 +68,9 @@ private struct AppAccent: ViewModifier {
     @AppStorage(AccentChoice.customKey) private var custom = StoredColor(.gray)
 
     func body(content: Content) -> some View {
-        content.tint(choice.color(custom: custom.color))
+        let color = choice.color(custom: custom.color)
+        // The editor draws its own accents (tag pills) in AppKit.
+        content.tint(color).environment(\.markdownAccentColor, color)
     }
 }
 
