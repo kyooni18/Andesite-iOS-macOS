@@ -16,22 +16,19 @@ struct NewItemRow: View {
             TreeGuides(depth: depth, continues: continues, isLast: isLast)
                 .stroke(Color.secondary.opacity(0.35), lineWidth: 1)
                 .frame(width: TreeGuides.width(depth: depth))
+                .padding(.leading, 3)
             HStack(spacing: 0) {
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 9, weight: .semibold))
-                    .foregroundStyle(.secondary)
-                    .frame(width: 12)
-                    .opacity(model.newItemDraft?.kind == .folder ? 1 : 0)
                 TextField("", text: $name, prompt: Text(model.newItemDraft?.kind == .folder ? "New folder" : "New document"))
                     .textFieldStyle(.plain)
                     .font(.system(size: 13))
                     .focused($isFocused)
                     .onSubmit(commit)
                     .onExitCommand { model.newItemDraft = nil }
+                    .padding(.leading, 3)
             }
-            .padding(.horizontal, 4)
             .frame(maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 5).strokeBorder(.tint.opacity(0.5)))
+            .padding(.leading, 1)
+            .padding(.vertical, 0)
         }
         .frame(height: DocumentTreeRow.height)
         .onAppear { isFocused = true }
