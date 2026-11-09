@@ -71,14 +71,12 @@ struct NoteRowLabel: View {
     let folder: String?
 
     var body: some View {
-        Label {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title).foregroundStyle(.primary)
-                if let folder { Text(folder).font(.caption).foregroundStyle(.secondary) }
-            }
-        } icon: {
-            Image(systemName: "doc.text")
+        // A note is its name, as on the Mac: no file icon.
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title).foregroundStyle(.primary).lineLimit(1)
+            if let folder { Text(folder).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -103,7 +101,9 @@ struct NodeRow: View {
                 .buttonStyle(RowButtonStyle())
             } else if let id = node.documentID {
                 Button { state.openDocument(id) } label: {
-                    Label(node.name, systemImage: "doc.text")
+                    Text(node.name)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .buttonStyle(RowButtonStyle())
                 .listRowBackground(RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -111,9 +111,19 @@ struct NodeRow: View {
                     .padding(.horizontal, 6))
                 .draggable(node.id)
             } else {
+                // Other files (images, JSON…): dimmed, with their extension,
+                // and a small type icon on the right.
                 Button { model.openInDefaultApp(node.id) } label: {
-                    Label(node.name, systemImage: Self.icon(for: node.name))
-                        .foregroundStyle(.secondary)
+                    HStack(spacing: 8) {
+                        Text(node.name)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Spacer(minLength: 0)
+                        Image(systemName: Self.icon(for: node.name))
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                    }
+                    .foregroundStyle(.secondary)
                 }
                 .buttonStyle(RowButtonStyle())
                 .draggable(node.id)
@@ -141,6 +151,8 @@ struct NodeRow: View {
         switch (name as NSString).pathExtension.lowercased() {
         case "png", "jpg", "jpeg", "gif", "heic", "webp", "svg": "photo"
         case "pdf": "doc.richtext"
+        case "json", "yaml", "yml", "xml", "js", "css", "html", "swift", "py", "sh": "curlybraces"
+        case "txt", "csv", "log": "doc.plaintext"
         case "mp3", "m4a", "wav": "waveform"
         case "mp4", "mov": "film"
         default: "doc"
