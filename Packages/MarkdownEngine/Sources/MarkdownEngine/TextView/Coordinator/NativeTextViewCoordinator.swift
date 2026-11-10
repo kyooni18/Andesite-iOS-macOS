@@ -185,6 +185,7 @@ public final class NativeTextViewCoordinator: NSObject, NSTextViewDelegate {
     var resolvedCaretColor: NSColor?
 
     var cachedCodeBlockTokens: [(index: Int, token: MarkdownToken)] = []
+    var isUpdatingCodeBlockSelection = false
     /// Dedupe key of the last emitted code-block selections — identical
     /// (parse version, scroll, width, active-code set) means identical output,
     /// so the second per-keystroke invocation can skip the geometry work.

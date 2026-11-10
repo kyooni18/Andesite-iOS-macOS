@@ -28,6 +28,10 @@ extension NativeTextViewCoordinator {
         // at the end of this method.
         isRebuildingDocument = true
         defer { isRebuildingDocument = false }
+        // Scroll notifications run during storage replacement and when the
+        // wrapper resizes afterwards. Drop the outgoing document's ranges.
+        cachedCodeBlockTokens = []
+        lastCodeSelKey = nil
         // A rebuild means a different document (or a mode flip): drop the caret
         // ink resolved for the old one instead of carrying it into this text.
         resolvedCaretColor = nil
@@ -189,6 +193,10 @@ extension NativeTextViewCoordinator {
             previousCaretLocation = finalSelection.location
             previousSelectedRange = finalSelection
         }
+
+        // Seed without publishing UI state during the SwiftUI update pass.
+        // The wrapper's deferred refresh and scroll hooks use this cache.
+        cachedCodeBlockTokens = parsedForReplay?.codeBlockTokensWithIndices ?? []
 
         // Reconcile wide-table overlays after layout settles.
         if let nativeTextView = textView as? NativeTextView {

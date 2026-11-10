@@ -17,6 +17,15 @@ import UIKit
 #endif
 extension NativeTextViewCoordinator {
     func updateCodeBlockSelection(textView: NSTextView, parsed: ParsedDocument? = nil) {
+        // Layout can synchronously post bounds-change notifications. Do not
+        // recurse into geometry or publish half-rebuilt document state.
+        guard !isRebuildingDocument, !isUpdatingCodeBlockSelection else { return }
+        isUpdatingCodeBlockSelection = true
+        defer { isUpdatingCodeBlockSelection = false }
+        guard !configuration.rawSourceMode else {
+            onCodeBlockSelectionChange?([])
+            return
+        }
         guard let textContainer = textView.mdTextContainer else {
             onCodeBlockSelectionChange?([])
             return
@@ -82,6 +91,16 @@ extension NativeTextViewCoordinator {
 
         let selections: [CodeBlockSelection] = cachedCodeBlockTokens.compactMap { originalIndex, token in
             guard !activeTokenIndices.contains(originalIndex) else { return nil }
+            // Storage can change before its delegate supplies a fresh parse.
+            // Validate before TextKit geometry and NSString slicing; never
+            // clamp stale ranges into plausible but incorrect copied code.
+            func isValid(_ range: NSRange) -> Bool {
+                range.location >= 0 && range.length >= 0
+                    && range.location <= nsText.length
+                    && range.length <= nsText.length - range.location
+            }
+            guard isValid(token.range), isValid(token.contentRange),
+                  token.markerRanges.allSatisfy(isValid) else { return nil }
             if let visibleRange, NSIntersectionRange(token.range, visibleRange).length == 0 { return nil }
             guard var boundingRect = textView.viewRect(forCharacterRange: token.range, using: layoutBridge) else { return nil }
 
