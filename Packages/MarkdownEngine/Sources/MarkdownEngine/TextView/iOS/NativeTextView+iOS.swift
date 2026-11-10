@@ -65,7 +65,12 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
     }
 
     func refreshPlaceholderVisibility() {
-        placeholderLabel.isHidden = placeholder == nil || !(text ?? "").isEmpty
+        // The storage's length, not `text`, which copies the whole note.
+        let hidden = placeholder == nil || textStorage.length > 0
+        guard hidden != placeholderLabel.isHidden else { return }
+        placeholderLabel.isHidden = hidden
+        // Laid out only while shown.
+        if !hidden { setNeedsLayout() }
     }
 
     // MARK: Header
@@ -74,6 +79,11 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
 
     private var headerHost: UIHostingController<AnyView>?
     private var headerHeight: CGFloat = 0
+    /// The header is measured again only when its width changes or its
+    /// content reports a new height, not on every layout pass: a scroll
+    /// view lays out on every frame of scrolling.
+    private var headerNeedsMeasure = true
+    private var headerMeasuredWidth: CGFloat = -1
 
     func setHeader(_ header: AnyView?) {
         guard let header else {
@@ -82,21 +92,32 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
             if headerHeight != 0 { headerHeight = 0; applyInsets() }
             return
         }
+        // Its own height, reported when it changes (a title that wraps).
+        let reporting = AnyView(header
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { [weak self] _ in
+                self?.headerNeedsMeasure = true
+                self?.setNeedsLayout()
+            })
         if let headerHost {
-            headerHost.rootView = header
+            headerHost.rootView = reporting
         } else {
-            let host = UIHostingController(rootView: header)
+            let host = UIHostingController(rootView: reporting)
             host.view.backgroundColor = .clear
             host.sizingOptions = [.intrinsicContentSize]
             addSubview(host.view)
             headerHost = host
+            headerNeedsMeasure = true
+            setNeedsLayout()
         }
-        setNeedsLayout()
     }
 
     private func layoutHeader() {
         guard let view = headerHost?.view else { return }
         let width = bounds.width
+        guard headerNeedsMeasure || abs(width - headerMeasuredWidth) > 0.5 else { return }
+        headerNeedsMeasure = false
+        headerMeasuredWidth = width
         let fitting = view.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
         view.frame = CGRect(x: 0, y: 0, width: width, height: ceil(fitting.height))
         if abs(view.frame.height - headerHeight) > 0.5 {
@@ -129,6 +150,7 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
                 if full.length > 0 { coordinator.restyleParagraphs([full], in: self) }
             }
         }
+        guard !placeholderLabel.isHidden else { return }
         let inset = textContainerInset
         let padding = textContainer.lineFragmentPadding
         let width = bounds.width - inset.left - inset.right - 2 * padding

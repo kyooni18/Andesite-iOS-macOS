@@ -10,9 +10,11 @@ struct MarkdownEditorAccessBridge: NSViewRepresentable {
     let onOpenTag: ((String) -> Void)?
     let navigator: MarkdownEditorNavigator?
     let onCodeBlocksChange: ([CodeBlockPresentation]) -> Void
+    let onCodeBlockScroll: (CGPoint) -> Void
 
     func makeNSView(context: Context) -> MarkdownEditorAccessBridgeView {
         access.onCodeBlocksChange = onCodeBlocksChange
+        access.onCodeBlockScroll = onCodeBlockScroll
         access.tagPills.onOpenTag = onOpenTag
         access.navigator = navigator
         access.tagPills.color = context.environment.markdownAccentColor.map(NSColor.init) ?? .controlAccentColor
@@ -21,6 +23,7 @@ struct MarkdownEditorAccessBridge: NSViewRepresentable {
 
     func updateNSView(_ nsView: MarkdownEditorAccessBridgeView, context: Context) {
         access.onCodeBlocksChange = onCodeBlocksChange
+        access.onCodeBlockScroll = onCodeBlockScroll
         access.tagPills.onOpenTag = onOpenTag
         access.navigator = navigator
         access.tagPills.color = context.environment.markdownAccentColor.map(NSColor.init) ?? .controlAccentColor

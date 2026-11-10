@@ -8,18 +8,30 @@ import MarkdownEngineCodeBlocks
 import MarkdownEngineLatex
 import SwiftUI
 
+/// One code block's chrome. Rects are in the editor's coordinates as if
+/// it weren't scrolled, so they don't change while it scrolls; the overlay
+/// follows the scroll offset on its own.
 struct CodeBlockPresentation: Identifiable, Equatable {
     let id: Int
     let rect: CGRect
     let headerRect: CGRect
     let language: String?
-    let code: String
+    /// The code, read from the text when it is copied.
+    let contentRange: NSRange
     let isActive: Bool
 }
 
 @MainActor
 final class CodeBlockPresentationModel: ObservableObject {
     @Published var blocks: [CodeBlockPresentation] = []
+    /// Kept apart from `blocks`, so scrolling moves the chrome without
+    /// the blocks being laid out again.
+    let scroll = CodeBlockScrollModel()
+}
+
+@MainActor
+final class CodeBlockScrollModel: ObservableObject {
+    @Published var offset: CGPoint = .zero
 }
 
 @MainActor
@@ -42,6 +54,12 @@ final class MarkdownEditorAccess {
         }
     }
 
+    var onCodeBlockScroll: ((CGPoint) -> Void)? {
+        didSet {
+            codeBlockPresentation.onScroll = onCodeBlockScroll
+        }
+    }
+
     weak var textView: NSTextView? {
         didSet {
             guard oldValue !== textView else { return }
@@ -53,8 +71,32 @@ final class MarkdownEditorAccess {
     }
 }
 
+/// The code blocks' chrome, moved with the editor's scroll offset: while
+/// it scrolls, only the offset changes, not the blocks.
 struct CodeBlockAccessoryOverlay: View {
+    let model: CodeBlockPresentationModel
+    /// Reads the code when Copy is clicked.
+    let code: (NSRange) -> String?
+
+    var body: some View {
+        CodeBlockScrollFollower(scroll: model.scroll) {
+            CodeBlockLayer(model: model, code: code)
+        }
+    }
+}
+
+private struct CodeBlockScrollFollower<Content: View>: View {
+    @ObservedObject var scroll: CodeBlockScrollModel
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content.offset(x: -scroll.offset.x, y: -scroll.offset.y)
+    }
+}
+
+private struct CodeBlockLayer: View {
     @ObservedObject var model: CodeBlockPresentationModel
+    let code: (NSRange) -> String?
 
     @State private var copiedBlockID: Int?
     @State private var hoveredBlockID: Int?
@@ -122,7 +164,8 @@ struct CodeBlockAccessoryOverlay: View {
         return Button {
             let pasteboard = NSPasteboard.general
             pasteboard.clearContents()
-            pasteboard.setString(block.code, forType: .string)
+            guard let text = code(block.contentRange) else { return }
+            pasteboard.setString(text, forType: .string)
 
             withAnimation(.easeOut(duration: 0.12)) {
                 copiedBlockID = block.id
@@ -224,6 +267,7 @@ private struct CodeBlockCornerCutout: Shape {
 @MainActor
 private final class CodeBlockPresentationController: NSObject {
     var onCodeBlocksChange: (([CodeBlockPresentation]) -> Void)?
+    var onScroll: ((CGPoint) -> Void)?
 
     private weak var textView: NSTextView?
     private var parsedBlocks: [ParsedCodeBlock] = []
@@ -267,10 +311,11 @@ private final class CodeBlockPresentationController: NSObject {
             clipView.postsBoundsChangedNotifications = true
             NotificationCenter.default.addObserver(
                 self,
-                selector: #selector(geometryDidChange(_:)),
+                selector: #selector(scrolled(_:)),
                 name: NSView.boundsDidChangeNotification,
                 object: clipView
             )
+            onScroll?(clipView.bounds.origin)
         }
 
         scheduleRefresh(reparse: true)
@@ -279,6 +324,14 @@ private final class CodeBlockPresentationController: NSObject {
     @objc
     private func textDidChange(_ notification: Notification) {
         scheduleRefresh(reparse: true)
+    }
+
+    /// The chrome follows at once; blocks scrolled into view are added once
+    /// the scroll settles for a frame.
+    @objc
+    private func scrolled(_ notification: Notification) {
+        if let clip = notification.object as? NSClipView { onScroll?(clip.bounds.origin) }
+        scheduleRefresh(reparse: false)
     }
 
     @objc
@@ -349,7 +402,7 @@ private final class CodeBlockPresentationController: NSObject {
                 rect: rect,
                 headerRect: headerRect,
                 language: block.language,
-                code: nsText.substring(with: block.contentRange),
+                contentRange: block.contentRange,
                 isActive: Self.isSelection(selection, inside: block.range)
             )
         }
@@ -492,9 +545,9 @@ private final class CodeBlockPresentationController: NSObject {
         }
         guard !rect.isNull else { return nil }
 
-        let scrollOffset = textView.enclosingScrollView?.contentView.bounds.origin ?? .zero
-        rect.origin.x = textView.frame.origin.x + textView.textContainerOrigin.x - scrollOffset.x
-        rect.origin.y += textView.textContainerOrigin.y - scrollOffset.y
+        // Unscrolled coordinates: the overlay applies the scroll offset.
+        rect.origin.x = textView.frame.origin.x + textView.textContainerOrigin.x
+        rect.origin.y += textView.textContainerOrigin.y
         rect.size.width = textContainer.containerSize.width
 
         let scale = max(textView.window?.backingScaleFactor ?? 2, 1)

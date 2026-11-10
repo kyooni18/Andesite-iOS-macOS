@@ -13,14 +13,21 @@ final class TagPillController {
         didSet {
             guard color != oldValue else { return }
             pillView.color = color
+            tagsAreStale = true
             changed()
         }
     }
 
     private weak var textView: NSTextView?
     private let pillView = TagPillView()
+    /// Every tag in the text, in order; found again only when it changes.
+    private var tags: [InlineTags.Match] = []
+    private var tagsAreStale = true
+    /// The tags near the visible part, with their rects (text view coordinates).
     private var tagged: [(rects: [NSRect], name: String)] = []
     private var tinted: [NSTextRange] = []
+    /// The part of the text view the pills were laid out for.
+    private var covered: NSRect = .zero
     private var monitor: Any?
     private var pending = false
 
@@ -30,16 +37,18 @@ final class TagPillController {
         monitor = nil
         pillView.removeFromSuperview()
         self.textView = textView
+        tagsAreStale = true
         guard let textView else { return }
 
         textView.addSubview(pillView)
-        for name in [NSText.didChangeNotification, NSView.frameDidChangeNotification] {
-            NotificationCenter.default.addObserver(self, selector: #selector(changed), name: name, object: textView)
-        }
+        NotificationCenter.default.addObserver(self, selector: #selector(textChanged),
+                                               name: NSText.didChangeNotification, object: textView)
+        NotificationCenter.default.addObserver(self, selector: #selector(changed),
+                                               name: NSView.frameDidChangeNotification, object: textView)
         textView.postsFrameChangedNotifications = true
         if let clip = textView.enclosingScrollView?.contentView {
             clip.postsBoundsChangedNotifications = true
-            NotificationCenter.default.addObserver(self, selector: #selector(changed),
+            NotificationCenter.default.addObserver(self, selector: #selector(scrolled),
                                                    name: NSView.boundsDidChangeNotification, object: clip)
         }
         monitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .mouseMoved]) { [weak self] event in
@@ -53,6 +62,18 @@ final class TagPillController {
         if let monitor { NSEvent.removeMonitor(monitor) }
     }
 
+    @objc private func textChanged() {
+        tagsAreStale = true
+        changed()
+    }
+
+    /// Scrolling within the laid-out area needs nothing: the pills move
+    /// with the text. Past it, the newly shown tags get theirs.
+    @objc private func scrolled() {
+        guard let textView, !covered.contains(textView.visibleRect) else { return }
+        changed()
+    }
+
     /// Coalesces bursts of edits and scrolling into one update after the
     /// engine has restyled and laid out.
     @objc private func changed() {
@@ -64,15 +85,37 @@ final class TagPillController {
         }
     }
 
+    /// Lays out pills only for tags in the part of the note TextKit has laid
+    /// out around the visible part, so scrolling costs the same however long
+    /// the note is.
     private func update() {
         guard let textView, let layout = textView.textLayoutManager,
               let content = layout.textContentManager else { return }
-        for range in tinted { layout.removeRenderingAttribute(.foregroundColor, for: range) }
-        tinted = []
+        if tagsAreStale {
+            tags = InlineTags.matches(in: textView.string)
+            tagsAreStale = false
+            // Every tag is tinted when the text changes, before TextKit draws
+            // the ones off screen: a tint added to text already drawn isn't
+            // shown until it is drawn again.
+            for range in tinted { layout.removeRenderingAttribute(.foregroundColor, for: range) }
+            tinted = TagGeometry.textRanges(of: tags, in: layout)
+            for range in tinted { layout.addRenderingAttribute(.foregroundColor, value: color, for: range) }
+        }
         tagged = []
         let origin = textView.textContainerOrigin
+        var area = textView.visibleRect
+        let viewport = layout.textViewportLayoutController.viewportBounds
+        if !viewport.isEmpty { area = area.union(viewport.offsetBy(dx: origin.x, dy: origin.y)) }
+        area.origin.x = 0
+        area.size.width = textView.bounds.width
+        guard !tags.isEmpty, let visible = TagGeometry.characterRange(of: area, origin: origin, in: layout) else {
+            covered = tags.isEmpty ? area : .zero
+            pillView.pills = []
+            return
+        }
         let start = layout.documentRange.location
-        for match in InlineTags.matches(in: textView.string) {
+        var pills: [NSRect] = []
+        for match in TagGeometry.tags(tags, in: visible) {
             guard let from = content.location(start, offsetBy: match.range.location),
                   let to = content.location(from, offsetBy: match.range.length),
                   let range = NSTextRange(location: from, end: to) else { continue }
@@ -81,12 +124,12 @@ final class TagPillController {
                 rects.append(frame.offsetBy(dx: origin.x, dy: origin.y))
                 return true
             }
-            layout.addRenderingAttribute(.foregroundColor, value: color, for: range)
-            tinted.append(range)
             tagged.append((rects, match.name))
+            pills += rects.map { $0.offsetBy(dx: -area.minX, dy: -area.minY) }
         }
-        pillView.frame = textView.bounds
-        pillView.pills = tagged.flatMap(\.rects)
+        covered = area
+        pillView.frame = area
+        pillView.pills = pills
     }
 
     /// A click on a pill opens its tag; hovering shows a pointing hand.

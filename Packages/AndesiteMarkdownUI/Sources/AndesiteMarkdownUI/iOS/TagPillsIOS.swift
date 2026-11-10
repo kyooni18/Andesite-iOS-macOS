@@ -12,7 +12,12 @@ final class TagPillControllerIOS {
     private weak var textView: UITextView?
     private let pillView = TagPillViewIOS()
     private var tinted: [NSTextRange] = []
+    /// Every tag in the text, in order; found again only when it changes.
     private(set) var tags: [InlineTags.Match] = []
+    private var tagsAreStale = true
+    /// The part of the text view (content coordinates) the pills were laid out for.
+    private var covered: CGRect = .zero
+    private var laidOutSize: CGSize = .zero
     private var pending = false
 
     func attach(to textView: UITextView) {
@@ -30,8 +35,25 @@ final class TagPillControllerIOS {
         tags.first { NSLocationInRange(index, $0.range) }?.name
     }
 
-    /// Coalesces bursts of edits into one update after the engine restyles.
+    /// The text changed: find its tags again, after the engine restyles.
     @objc func changed() {
+        tagsAreStale = true
+        scheduleUpdate()
+    }
+
+    /// As the text view scrolls: nothing while the visible part stays in
+    /// the laid-out area (the pills move with the text); past it, or when
+    /// layout has moved the text (a new width, the note laid out further),
+    /// the pills there are drawn.
+    func scrolled() {
+        guard let textView else { return }
+        let size = CGSize(width: textView.bounds.width, height: textView.contentSize.height)
+        guard size != laidOutSize || !covered.contains(textView.bounds) else { return }
+        scheduleUpdate()
+    }
+
+    /// Coalesces bursts of edits and scrolling into one update.
+    private func scheduleUpdate() {
         guard !pending else { return }
         pending = true
         DispatchQueue.main.async { [weak self] in
@@ -40,41 +62,48 @@ final class TagPillControllerIOS {
         }
     }
 
+    /// Measures only the tags in the part of the note TextKit has laid out
+    /// around the visible part, so scrolling costs the same however long
+    /// the note is; the pill view covers just that part.
     private func update() {
         guard let textView, let layout = textView.textLayoutManager,
               let content = layout.textContentManager else { return }
-        for range in tinted { layout.removeRenderingAttribute(.foregroundColor, for: range) }
-        tinted = []
-        tags = InlineTags.matches(in: textView.text ?? "")
+        if tagsAreStale {
+            tags = InlineTags.matches(in: textView.text ?? "")
+            tagsAreStale = false
+            // Every tag is tinted when the text changes, before TextKit draws
+            // the ones off screen: a tint added to text already drawn isn't
+            // shown until it is drawn again.
+            for range in tinted { layout.removeRenderingAttribute(.foregroundColor, for: range) }
+            tinted = TagGeometry.textRanges(of: tags, in: layout)
+            for range in tinted { layout.addRenderingAttribute(.foregroundColor, value: color, for: range) }
+        }
+        laidOutSize = CGSize(width: textView.bounds.width, height: textView.contentSize.height)
         let origin = CGPoint(x: textView.textContainerInset.left, y: textView.textContainerInset.top)
+        var area = textView.bounds
+        let viewport = layout.textViewportLayoutController.viewportBounds
+        if !viewport.isEmpty { area = area.union(viewport.offsetBy(dx: origin.x, dy: origin.y)) }
+        area.origin.x = 0
+        area.size.width = textView.bounds.width
+        guard !tags.isEmpty, let visible = TagGeometry.characterRange(of: area, origin: origin, in: layout) else {
+            covered = tags.isEmpty ? area : .zero
+            pillView.pills = []
+            return
+        }
         let start = layout.documentRange.location
         var rects: [CGRect] = []
-        for match in tags {
+        for match in TagGeometry.tags(tags, in: visible) {
             guard let from = content.location(start, offsetBy: match.range.location),
                   let to = content.location(from, offsetBy: match.range.length),
                   let range = NSTextRange(location: from, end: to) else { continue }
             layout.enumerateTextSegments(in: range, type: .standard, options: []) { _, frame, _, _ in
-                rects.append(frame.offsetBy(dx: origin.x, dy: origin.y))
+                rects.append(frame.offsetBy(dx: origin.x - area.minX, dy: origin.y - area.minY))
                 return true
             }
-            layout.addRenderingAttribute(.foregroundColor, value: color, for: range)
-            tinted.append(range)
         }
-        pillView.frame = CGRect(origin: .zero, size: CGSize(width: textView.bounds.width,
-                                                            height: max(textView.contentSize.height, textView.bounds.height)))
+        covered = area
+        pillView.frame = area
         pillView.pills = rects
-    }
-
-    private var lastSize: CGSize = .zero
-
-    /// As the text view scrolls: when layout has moved the text (a new
-    /// width, the rest of the note laid out), redraw the pills.
-    func scrolled() {
-        guard let textView else { return }
-        let size = CGSize(width: textView.bounds.width, height: textView.contentSize.height)
-        guard size != lastSize else { return }
-        lastSize = size
-        changed()
     }
 }
 
