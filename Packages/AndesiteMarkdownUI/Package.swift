@@ -13,17 +13,17 @@ let package = Package(
         .library(name: "AndesiteMarkdownUI", targets: ["AndesiteMarkdownUI"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/nodes-app/swift-markdown-engine", exact: "0.12.0"),
+        .package(path: "../MarkdownEngine"),
     ],
     targets: [
         .target(
             name: "AndesiteMarkdownUI",
             dependencies: [
-                .product(name: "MarkdownEngine", package: "swift-markdown-engine",
+                .product(name: "MarkdownEngine", package: "MarkdownEngine",
                          condition: .when(platforms: [.macOS])),
-                .product(name: "MarkdownEngineCodeBlocks", package: "swift-markdown-engine",
+                .product(name: "MarkdownEngineCodeBlocks", package: "MarkdownEngine",
                          condition: .when(platforms: [.macOS])),
-                .product(name: "MarkdownEngineLatex", package: "swift-markdown-engine",
+                .product(name: "MarkdownEngineLatex", package: "MarkdownEngine",
                          condition: .when(platforms: [.macOS])),
             ],
             resources: [.process("Resources")]
