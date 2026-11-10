@@ -303,18 +303,23 @@ struct SearchResultsList: View {
                 }
                 Section {
                     ForEach(results, id: \.entryID) { result in
-                        ForEach(result.lines.prefix(3), id: \.number) { line in
-                            Button { state.openDocument(result.entryID, line: line.number) } label: {
-                                VStack(alignment: .leading, spacing: 5) {
-                                    Text(NoteName.of(result.path)).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                                    Text(Self.highlighted(line)).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                        // One row of the lazy stack per note: line numbers
+                        // repeat across notes, and rows sharing an identity
+                        // there come out blank.
+                        VStack(spacing: 0) {
+                            ForEach(result.lines.prefix(3), id: \.number) { line in
+                                Button { state.openDocument(result.entryID, line: line.number) } label: {
+                                    VStack(alignment: .leading, spacing: 5) {
+                                        Text(NoteName.of(result.path)).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                                        Text(Self.highlighted(line)).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 10)
+                                    .contentShape(Rectangle())
                                 }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 10)
-                                .contentShape(Rectangle())
+                                .buttonStyle(RowButtonStyle())
                             }
-                            .buttonStyle(RowButtonStyle())
                         }
                     }
                     if results.isEmpty && !isSearching { emptyMessage(Text("No notes contain “\(trimmed)”.")) }

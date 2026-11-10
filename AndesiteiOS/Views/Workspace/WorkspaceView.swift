@@ -12,6 +12,7 @@ struct WorkspaceView: View {
     @State private var dragProgress: CGFloat?
     @State private var gestureWidth: CGFloat = 300
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorScheme) private var colorScheme
 
     /// A short settle into either endpoint, without a long rubbery tail.
     static let panel = Animation.spring(response: 0.30, dampingFraction: 0.86)
@@ -47,7 +48,8 @@ struct WorkspaceView: View {
                     }
                     .overlay {
                         RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous)
-                            .strokeBorder(Color.primary.opacity(0.055 * Double(progress)), lineWidth: 0.5)
+                            // A shadow doesn't show on black: in dark mode the edge carries the depth.
+                            .strokeBorder(Color.primary.opacity((colorScheme == .dark ? 0.18 : 0.055) * Double(progress)), lineWidth: 0.5)
                     }
                     .overlay {
                         // Over a shifted note, a tap closes the drawer.

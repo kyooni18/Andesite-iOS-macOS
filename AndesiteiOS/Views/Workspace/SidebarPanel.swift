@@ -43,7 +43,11 @@ struct SidebarPanel: View {
                                 collapseAll: { sidebar.expandedFolders = [] }
                             )
                             if model.documents.isEmpty && model.files.isEmpty && model.indexState == .ready {
-                                Text("No notes yet.").foregroundStyle(.secondary)
+                                Text("No notes yet.")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 12)
                             }
                         } header: {
                             Text("Files")
@@ -176,6 +180,8 @@ struct SidebarPanel: View {
         .padding(.horizontal, 12)
         .padding(.top, 8)
         .padding(.bottom, 12)
+        // The list scrolls under this edge.
+        .overlay(alignment: .top) { Divider() }
     }
 }
 

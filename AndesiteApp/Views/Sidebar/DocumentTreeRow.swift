@@ -5,8 +5,13 @@ import SwiftUI
 struct DocumentTreeRow: View {
     #if os(iOS)
     static let height: CGFloat = 44
+    /// The highlight behind the name: how far it reaches past the text, and its corners.
+    private static let highlightOutset: CGFloat = 8
+    private static let highlightRadius: CGFloat = 9
     #else
     static let height: CGFloat = 24
+    private static let highlightOutset: CGFloat = 3
+    private static let highlightRadius: CGFloat = 5
     #endif
 
     @Environment(VaultModel.self) private var model
@@ -42,12 +47,11 @@ struct DocumentTreeRow: View {
                 #endif
                 Spacer()
             }
-            .background(RoundedRectangle(cornerRadius: 5).fill(highlight).padding(.vertical, -3).padding(.leading, 2))
-            .padding(.leading, 1)
-            .padding(.vertical, 0)
-            .frame(maxHeight: .infinity)
             // The highlight covers the name only, not the depth guides.
-            
+            .background(RoundedRectangle(cornerRadius: Self.highlightRadius, style: .continuous).fill(highlight)
+                .padding(.vertical, -Self.highlightOutset).padding(.leading, 2))
+            .padding(.leading, 1)
+            .frame(maxHeight: .infinity)
         }
         .frame(height: Self.height)
         .contentShape(Rectangle())
