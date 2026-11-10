@@ -7,6 +7,9 @@ struct MarkdownEditor: View {
     /// Above the text, scrolling with it.
     var header: AnyView?
     @Binding var text: String
+    var isEditable = true
+    /// Optional external control for note actions such as Find on iOS.
+    var navigator: MarkdownEditorNavigator?
     /// Called with a clicked `[[wiki link]]`'s target.
     var openWikiLink: ((String) -> Void)?
     /// Called with a clicked `#tag`'s name.
@@ -21,16 +24,19 @@ struct MarkdownEditor: View {
     @AppStorage(EditorSettings.fontSizeKey) private var fontSize = EditorSettings.defaultFontSize
     @AppStorage(EditorSettings.fontNameKey) private var fontName = ""
     @AppStorage(EditorSettings.codeFontNameKey) private var codeFontName = ""
-    @State private var navigator = MarkdownEditorNavigator()
+    @State private var fallbackNavigator = MarkdownEditorNavigator()
+
+    private var activeNavigator: MarkdownEditorNavigator { navigator ?? fallbackNavigator }
 
     var body: some View {
-        SegnoMarkdownEditor("", text: $text, fontName: resolvedFontName, fontSize: fontSize, codeFontName: resolvedCodeFontName,
-                            onOpenWikiLink: openWikiLink, onOpenTag: openTag, navigator: navigator, header: header,
+        SegnoMarkdownEditor("", text: $text, isEditable: isEditable,
+                            fontName: resolvedFontName, fontSize: fontSize, codeFontName: resolvedCodeFontName,
+                            onOpenWikiLink: openWikiLink, onOpenTag: openTag, navigator: activeNavigator, header: header,
                             imageURLForEmbed: embeds?.resolve, imageFingerprint: embeds?.fingerprint ?? 0)
-            .onAppear { navigator.onTopLineChange = onTopLineChange }
+            .onAppear { activeNavigator.onTopLineChange = onTopLineChange }
             .onChange(of: reveal, initial: true) { _, request in
                 guard let request else { return }
-                navigator.reveal(line: request.line)
+                activeNavigator.reveal(line: request.line)
                 didReveal?()
             }
     }

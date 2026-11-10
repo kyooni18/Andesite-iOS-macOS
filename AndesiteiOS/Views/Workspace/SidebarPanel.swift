@@ -8,7 +8,6 @@ import AndesiteCore
 struct SidebarPanel: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
-    let isPersistent: Bool
     /// The screen's insets (status bar, home indicator, notch): the panel
     /// itself reaches the edges.
     let safeArea: EdgeInsets
@@ -63,11 +62,7 @@ struct SidebarPanel: View {
         // the keyboard (the screen's does while it is up).
         .padding(.bottom, Self.windowBottomInset ?? safeArea.bottom)
         .padding(.leading, safeArea.leading)
-        .background(Color(uiColor: .secondarySystemBackground))
-        .clipShape(panelShape)
-        .overlay {
-            panelShape.strokeBorder(Color.primary.opacity(0.045), lineWidth: 0.5)
-        }
+        .background(.background)
         .fileImporter(isPresented: $importsFiles, allowedContentTypes: [.item, .folder], allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result else { return }
             Task { await model.importItems(urls, into: model.currentFolder) }
@@ -79,10 +74,6 @@ struct SidebarPanel: View {
             model.sidebar.expandedFolders.insert(id)
         }
         model.selectedFolder = String(id.dropLast())
-    }
-
-    private var panelShape: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(bottomTrailingRadius: isPersistent ? 20 : 28, topTrailingRadius: isPersistent ? 20 : 28, style: .continuous)
     }
 
     private static var windowBottomInset: CGFloat? {
@@ -149,11 +140,6 @@ struct SidebarPanel: View {
             BarButton(systemImage: "gearshape", label: "Settings") { state.showsSettings = true }
         }
         .padding(8)
-        .background(Color(uiColor: .tertiarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.045), lineWidth: 0.5)
-        }
         .padding(.horizontal, 12)
         .padding(.top, 8)
         .padding(.bottom, 12)
@@ -170,7 +156,6 @@ private struct VaultSwitcher: View {
     var body: some View {
         Menu {
             Section {
-                Button { state.showGraph() } label: { Label("Graph", systemImage: "point.3.connected.trianglepath.dotted") }
                 Button { importsFiles = true } label: { Label("Import Files…", systemImage: "square.and.arrow.down") }
                 if model.sync.isConfigured {
                     Button { model.sync.syncNow() } label: { Label("Sync Now", systemImage: "arrow.triangle.2.circlepath") }

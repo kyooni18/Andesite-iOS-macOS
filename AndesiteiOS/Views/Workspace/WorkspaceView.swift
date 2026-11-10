@@ -11,6 +11,7 @@ struct WorkspaceView: View {
     @Environment(VaultModel.self) private var model
     @State private var dragProgress: CGFloat?
     @State private var gestureWidth: CGFloat = 300
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The same spring as Yeet's panels.
     static let panel = Animation.spring(response: 0.42, dampingFraction: 0.90, blendDuration: 0.12)
@@ -38,7 +39,7 @@ struct WorkspaceView: View {
                     .background {
                         RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous)
                             .fill(Color(uiColor: .systemBackground))
-                            .shadow(color: .black.opacity(0.08 * Double(drawer)), radius: 12, x: -3)
+                            .shadow(color: .black.opacity(0.16 * Double(drawer)), radius: 48, x: -16)
                     }
                     .overlay {
                         RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous)
@@ -47,7 +48,7 @@ struct WorkspaceView: View {
                     .overlay {
                         // Over a shifted note, a tap closes the drawer.
                         if !persistent && state.showsSidebar {
-                            Color.black.opacity(0.035 * Double(drawer))
+                            Color.black.opacity(0.001)
                                 .clipShape(RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous))
                                 .contentShape(Rectangle())
                                 .onTapGesture { withAnimation(Self.panel) { state.showsSidebar = false } }
@@ -58,7 +59,7 @@ struct WorkspaceView: View {
                     .offset(x: mainOffset)
                     .zIndex(1)
 
-                SidebarPanel(isPersistent: persistent, safeArea: insets)
+                SidebarPanel(safeArea: insets)
                     .frame(width: sidebarWidth)
                     .frame(maxHeight: .infinity, alignment: .top)
                     // The keyboard (for search) covers the panel's foot
@@ -69,7 +70,7 @@ struct WorkspaceView: View {
                     .offset(x: -(sidebarWidth + 7) * (1 - progress))
                     .allowsHitTesting(progress > 0.99 || (persistent && state.showsSidebar))
                     .accessibilityHidden(!state.showsSidebar)
-                    .zIndex(2)
+                    .zIndex(0)
             }
             .onAppear {
                 gestureWidth = sidebarWidth
@@ -82,7 +83,11 @@ struct WorkspaceView: View {
             // columns inside keep clear of the bars and the notch.
             .ignoresSafeArea(.container)
         }
-        .animation(Self.panel, value: state.showsSidebar)
+        // Keep the outer surface at the window's full size. Only the inner
+        // navigation container makes room for the keyboard exactly once.
+        .ignoresSafeArea(.keyboard)
+        .background(.background)
+        .animation(reduceMotion ? .easeOut(duration: 0.15) : Self.panel, value: state.showsSidebar)
         .background {
             if !state.isSidebarPersistent && !state.showsTabOverview {
                 SidebarGestureBridge(
@@ -132,6 +137,9 @@ struct MainColumn: View {
         NavigationStack {
             VStack(spacing: 0) {
                 TabStrip(isSidebarPersistent: isSidebarPersistent)
+                if !state.showsTabOverview, let document = model.openDocument {
+                    NotePathBar(path: document.path)
+                }
                 ZStack {
                     TabContent()
                         .opacity(state.showsTabOverview ? 0 : 1)

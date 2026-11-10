@@ -1,5 +1,6 @@
 import SwiftUI
 import AndesiteCore
+import AndesiteMarkdownUI
 
 /// The active tab's note: a conflict or missing-file notice when needed,
 /// then the Mac's Markdown editor with the title scrolling above the text
@@ -9,7 +10,8 @@ struct EditorScreen: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
     @Environment(InspectorModel.self) private var inspector
-    @Environment(\.horizontalSizeClass) private var sizeClass
+    @AppStorage("ios.readingMode") private var isReading = false
+    @State private var navigator = MarkdownEditorNavigator()
 
     var body: some View {
         Group {
@@ -22,31 +24,20 @@ struct EditorScreen: View {
                     }
                     // The title is part of the scrolling page, above the
                     // text, as on the Mac.
-                    MarkdownEditor(header: AnyView(TitleField(document: document).environment(model)),
-                                   text: text, openWikiLink: openWikiLink, openTag: { state.tagSheet = $0 },
+                    MarkdownEditor(header: title(document),
+                                   text: text, isEditable: !isReading, navigator: navigator,
+                                   openWikiLink: openWikiLink, openTag: { state.tagSheet = $0 },
                                    reveal: model.revealRequest?.documentID == document.id ? model.revealRequest : nil,
                                    didReveal: { model.revealRequest = nil },
                                    onTopLineChange: { inspector.visibleLine = $0 },
                                    embeds: model.embedResolver(from: document.path))
                         // A fresh editor per note: undo history never crosses notes.
                         .id(document.id)
+                    noteToolbar
                 }
                 .background(Color(uiColor: .systemBackground))
             } else {
                 StartPage()
-            }
-        }
-        .toolbar {
-            // On iPhone, history and a new note sit under the thumb.
-            if sizeClass == .compact && !state.showsTabOverview {
-                ToolbarItemGroup(placement: .bottomBar) {
-                    Button { model.goBack() } label: { Label("Back", systemImage: "chevron.backward") }
-                        .disabled(!model.canGoBack)
-                    Button { model.goForward() } label: { Label("Forward", systemImage: "chevron.forward") }
-                        .disabled(!model.canGoForward)
-                    Spacer()
-                    Button { newNote() } label: { Label("New Note", systemImage: "square.and.pencil") }
-                }
             }
         }
         .background(InspectorUpdater())
@@ -60,12 +51,58 @@ struct EditorScreen: View {
         Task { await model.openWikiLink(target) }
     }
 
-    private func newNote() {
-        Task {
-            await model.createUntitledDocument(in: model.currentFolder)
-            state.showEditor()
+    private func title(_ document: OpenDocument) -> AnyView {
+        if isReading {
+            return AnyView(Text(document.title)
+                .font(.system(size: 26, weight: .bold))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16)
+                .padding(.top, 20)
+                .accessibilityAddTraits(.isHeader))
         }
+        return AnyView(TitleField(document: document).environment(model))
     }
+
+    private var noteToolbar: some View {
+        HStack(spacing: 0) {
+            BarButton(systemImage: "chevron.backward", label: "Back") { model.goBack() }
+                .disabled(!model.canGoBack)
+            BarButton(systemImage: "chevron.forward", label: "Forward") { model.goForward() }
+                .disabled(!model.canGoForward)
+            Spacer(minLength: 0)
+            Menu {
+                Button { navigator.presentFind() } label: {
+                    Label("Find in Note", systemImage: "magnifyingglass")
+                }
+                .keyboardShortcut("f")
+                Button { navigator.presentFind(showingReplace: true) } label: {
+                    Label("Find and Replace", systemImage: "arrow.triangle.2.circlepath")
+                }
+                .keyboardShortcut("f", modifiers: [.command, .option])
+                .disabled(isReading)
+            } label: {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 17))
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Find in Note")
+            BarButton(systemImage: isReading ? "square.and.pencil" : "book",
+                      label: isReading ? "Switch to Write Mode" : "Switch to Read Mode") {
+                navigator.dismissFind()
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                isReading.toggle()
+            }
+            .accessibilityValue(isReading ? Text("Read Mode") : Text("Write Mode"))
+            NoteMenu()
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(.background)
+        .overlay(alignment: .top) { Divider() }
+    }
+
 }
 
 /// An empty tab: recent notes to pick up, or a new one.
@@ -95,6 +132,12 @@ private struct StartPage: View {
                 } label: { Label("Browse", systemImage: "sidebar.leading") }
                 .buttonStyle(.bordered)
             }
+            .disabled(model.vaultURL == nil)
+            Button { state.showGraph() } label: {
+                Label("Open Graph", systemImage: "point.3.connected.trianglepath.dotted")
+                    .frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
             .disabled(model.vaultURL == nil)
             if !recent.isEmpty {
                 VStack(alignment: .leading, spacing: 2) {

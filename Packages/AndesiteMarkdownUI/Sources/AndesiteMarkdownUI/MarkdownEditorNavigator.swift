@@ -136,6 +136,17 @@ public final class MarkdownEditorNavigator {
     private var lastTopLine: Int?
     private var updateScheduled = false
 
+    /// Uses the editor's native find UI, including replacement and match navigation.
+    public func presentFind(showingReplace: Bool = false) {
+        guard let textView else { return }
+        textView.isFindInteractionEnabled = true
+        textView.findInteraction?.presentFindNavigator(showingReplace: showingReplace && textView.isEditable)
+    }
+
+    public func dismissFind() {
+        textView?.findInteraction?.dismissFindNavigator()
+    }
+
     /// Scrolls `line` to the top of the editor and puts the caret at its
     /// start. Before the editor is on screen, it happens once it is.
     public func reveal(line: Int) {
@@ -172,6 +183,7 @@ public final class MarkdownEditorNavigator {
     func attach(to textView: UITextView) {
         guard textView !== self.textView else { return }
         self.textView = textView
+        textView.isFindInteractionEnabled = true
         lastTopLine = nil
         DispatchQueue.main.async { [weak self] in
             guard let self, let line = self.pendingLine else { return }

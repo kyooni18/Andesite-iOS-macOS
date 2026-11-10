@@ -118,6 +118,7 @@ struct SidebarGestureBridge: UIViewRepresentable {
             switch recognizer.state {
             case .began:
                 gestureStartProgress = isOpen ? 1 : 0
+                hostWindow?.endEditing(true)
                 publishProgress(for: recognizer)
 
             case .changed:
@@ -160,26 +161,10 @@ struct SidebarGestureBridge: UIViewRepresentable {
             shouldReceive touch: UITouch
         ) -> Bool {
             guard isEnabled else { return false }
-            guard gestureRecognizer === panRecognizer, let hostWindow else {
-                return true
-            }
-
-            if touchBeginsInsideHorizontalScrollView(touch) {
-                return false
-            }
-
-            let x = touch.location(in: hostWindow).x
-            if isOpen {
-                // The drawer owns its own touch region. Closing drag begins only
-                // on the shifted main viewport, leaving sidebar controls untouched.
-                return x > width + 7
-            }
-
-            // Opening: a rightward swipe anywhere on the note (Andesite).
-            // `gestureRecognizerShouldBegin` only lets clearly horizontal,
-            // rightward drags through, so taps, text selection and vertical
-            // scrolling are untouched.
-            return true
+            // Both directions cover the sidebar and the shifted editor. Native
+            // controls retain taps and vertical scrolling; only a deliberate
+            // horizontal pan starts this recognizer.
+            return !touchBeginsInsideHorizontalScrollView(touch)
         }
 
         private func touchBeginsInsideHorizontalScrollView(_ touch: UITouch) -> Bool {

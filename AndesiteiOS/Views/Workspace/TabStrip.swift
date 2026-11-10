@@ -44,7 +44,6 @@ struct TabStrip: View {
                     state.showsInspector.toggle()
                 }
                 .disabled(sizeClass == .compact && model.openDocument == nil)
-                NoteMenu()
             }
         }
         .padding(.horizontal, 4)
@@ -176,7 +175,7 @@ struct TabCountButton: View {
 }
 
 /// The open note's actions.
-private struct NoteMenu: View {
+struct NoteMenu: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
 
@@ -195,10 +194,6 @@ private struct NoteMenu: View {
                     Button(role: .destructive) { model.deletionRequest = document.path } label: { Label("Delete", systemImage: "trash") }
                 }
             }
-            Section {
-                Button { state.showGraph() } label: { Label("Graph", systemImage: "point.3.connected.trianglepath.dotted") }
-                Button { state.showsSettings = true } label: { Label("Settings", systemImage: "gearshape") }
-            }
         } label: {
             Image(systemName: "ellipsis.circle")
                 .font(.system(size: 18))
@@ -208,7 +203,7 @@ private struct NoteMenu: View {
         .menuStyle(.button)
         .buttonStyle(.plain)
         .hoverEffect(.highlight)
-        .accessibilityLabel("More")
+        .accessibilityLabel("Note Actions")
     }
 }
 
