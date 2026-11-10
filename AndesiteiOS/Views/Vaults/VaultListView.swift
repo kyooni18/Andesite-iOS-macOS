@@ -134,7 +134,7 @@ struct VaultListView: View {
                     .foregroundStyle(.secondary)
             }
         } header: {
-            Text(cloud.isConnected ? cloud.displayName : "Andesite Server")
+            if cloud.isConnected { Text(verbatim: cloud.displayName) } else { Text("Andesite Server") }
         } footer: {
             if cloud.isConnected {
                 Text("Server vaults are kept on this device and work offline; changes sync when the server can be reached.")
@@ -198,11 +198,14 @@ private struct VaultRow: View {
             .foregroundStyle(.primary)
             Spacer()
             if isOpen {
-                Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityLabel("Open")
+                Image(systemName: "checkmark").foregroundStyle(.tint).accessibilityHidden(true)
             }
             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
         }
         .contentShape(Rectangle())
+        // The check marks the open vault: a state, not a second action.
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isOpen ? .isSelected : [])
     }
 }
 

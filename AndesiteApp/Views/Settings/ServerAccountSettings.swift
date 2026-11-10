@@ -15,17 +15,22 @@ struct ServerAccountSettings: View {
     var body: some View {
         Section {
             VStack(alignment: .leading, spacing: 4) {
-                TextField("Server", text: $server, prompt: Text(verbatim: "https://notes.example.com"))
-                    .multilineTextAlignment(.trailing)
-                    .onSubmit(connect)
+                Labeled("Server") {
+                    TextField("Server", text: $server, prompt: Text(verbatim: "https://notes.example.com"))
+                        .multilineTextAlignment(.trailing)
+                        .keyboardTypeURL()
+                        .onSubmit(connect)
+                }
                 FieldNote(error: serverError,
                           help: "An https:// address, or http:// for a server on this Mac (localhost).")
             }
             VStack(alignment: .leading, spacing: 4) {
-                SecureField("Access token", text: $token,
-                            prompt: Text(cloud.hasToken ? "Saved in Keychain" : "64 hexadecimal digits"))
-                    .multilineTextAlignment(.trailing)
-                    .onSubmit(connect)
+                Labeled("Access token") {
+                    SecureField("Access token", text: $token,
+                                prompt: Text(cloud.hasToken ? "Saved in Keychain" : "64 hexadecimal digits"))
+                        .multilineTextAlignment(.trailing)
+                        .onSubmit(connect)
+                }
                 FieldNote(error: tokenError,
                           help: cloud.hasToken ? "Leave empty to keep the saved token."
                                                : "The ANDESITE_API_TOKEN the server was started with. Kept in your Keychain.")
@@ -40,6 +45,11 @@ struct ServerAccountSettings: View {
                 Button(cloud.isConnected ? "Save" : "Connect", action: connect)
                     .disabled(!hasChanges || isConnecting)
             }
+            #if os(iOS)
+            // In an iOS form a row's tap goes to every button in it: keep
+            // Disconnect and Save to their own taps.
+            .buttonStyle(.borderless)
+            #endif
         } header: {
             Text("Andesite Server")
         } footer: {
@@ -52,6 +62,11 @@ struct ServerAccountSettings: View {
                 } else {
                     Text("Connect to see every vault on the server in the vault menu.")
                 }
+                #if os(iOS)
+                if cloud.isConnected {
+                    Text("Disconnecting stops listing the server’s vaults. Vaults already on this device are kept.")
+                }
+                #endif
             }
             .font(.caption)
             .foregroundStyle(.secondary)
@@ -88,6 +103,37 @@ struct ServerAccountSettings: View {
         token = ""
         serverError = nil
         tokenError = nil
+    }
+}
+
+/// A field's name beside it. A Mac form shows a text field's label by
+/// itself; an iOS one shows only the placeholder, which disappears as
+/// soon as something is typed.
+private struct Labeled<Field: View>: View {
+    let title: LocalizedStringKey
+    @ViewBuilder let field: Field
+
+    init(_ title: LocalizedStringKey, @ViewBuilder field: () -> Field) {
+        self.title = title
+        self.field = field()
+    }
+
+    var body: some View {
+        #if os(iOS)
+        LabeledContent(title) { field }
+        #else
+        field
+        #endif
+    }
+}
+
+private extension View {
+    func keyboardTypeURL() -> some View {
+        #if os(iOS)
+        keyboardType(.URL)
+        #else
+        self
+        #endif
     }
 }
 

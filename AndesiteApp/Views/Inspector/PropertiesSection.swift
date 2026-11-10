@@ -55,6 +55,12 @@ private struct PropertyRow: View {
 
     private var kind: PropertyKind? { PropertyKind(property) }
 
+    #if os(macOS)
+    private static let hasPointer = true
+    #else
+    private static let hasPointer = false
+    #endif
+
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             typeMenu
@@ -71,11 +77,15 @@ private struct PropertyRow: View {
             Button {
                 set(nil)
             } label: {
-                Image(systemName: "minus.circle").font(.system(size: 11))
+                Image(systemName: "minus.circle").font(.system(size: Self.hasPointer ? 11 : 15))
+                    .frame(minWidth: Self.hasPointer ? 0 : 36, minHeight: Self.hasPointer ? 0 : 36)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .foregroundStyle(.secondary)
-            .opacity(isHovering ? 1 : 0)
+            // With a pointer it appears on hover; on touch there is no
+            // hover, so it is always there (never an invisible target).
+            .opacity(isHovering || !Self.hasPointer ? 1 : 0)
             .help("Remove “\(property.name)”")
             .accessibilityLabel("Remove \(property.name)")
         }

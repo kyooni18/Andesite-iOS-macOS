@@ -34,7 +34,7 @@ struct GraphScreen: View {
         return HStack(spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Find a note or #tag", text: $session.searchText)
+                TextField("Search notes or #tags", text: $session.searchText)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .submitLabel(.search)
@@ -49,7 +49,7 @@ struct GraphScreen: View {
             .background(.regularMaterial, in: Capsule())
             Spacer(minLength: 0)
             Button { session.zoomToFit() } label: {
-                Image(systemName: "arrow.up.left.and.arrow.down.right").frame(width: 40, height: 40)
+                Image(systemName: "arrow.up.left.and.down.right.magnifyingglass").frame(width: 40, height: 40)
             }
             .background(.regularMaterial, in: Circle())
             .accessibilityLabel("Zoom to Fit")

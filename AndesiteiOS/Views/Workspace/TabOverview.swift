@@ -130,8 +130,25 @@ private struct TabCard: View {
         if body.hasPrefix("---\n"), let end = body.dropFirst(4).range(of: "\n---") {
             body = body[end.upperBound...].drop(while: { $0 == "\n" || $0 == "-" })
         }
-        let trimmed = body.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = readable(String(body)).trimmingCharacters(in: .whitespacesAndNewlines)
         return trimmed.isEmpty ? String(localized: "Empty note") : trimmed
+    }
+
+    /// The text as the editor shows it, without Markdown's markers: a
+    /// preview is for recognising the note, not for reading its syntax.
+    static func readable(_ markdown: String) -> String {
+        let rules: [(String, String)] = [
+            (#"(?m)^[ \t]*(#{1,6}[ \t]+|>[ \t]?|[-*+][ \t]+\[[ xX]\][ \t]+|[-*+][ \t]+|\d+[.)][ \t]+)"#, ""),
+            (#"(?m)^[ \t]*(```|~~~).*$"#, ""),
+            (#"!?\[\[([^\]|]*\|)?([^\]]*)\]\]"#, "$2"),
+            (#"!?\[([^\]]*)\]\([^)]*\)"#, "$1"),
+            (#"(\*\*|__|==|~~|\*|`)"#, ""),
+        ]
+        var text = markdown
+        for (pattern, template) in rules {
+            text = text.replacingOccurrences(of: pattern, with: template, options: .regularExpression)
+        }
+        return text.replacingOccurrences(of: #"\n{3,}"#, with: "\n\n", options: .regularExpression)
     }
 }
 

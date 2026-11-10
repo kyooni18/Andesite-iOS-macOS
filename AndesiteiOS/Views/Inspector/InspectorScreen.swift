@@ -70,7 +70,7 @@ struct InspectorScreen: View {
                     .id(document.id)
                     .overlay(alignment: .topTrailing) {
                         HStack(spacing: 4) {
-                            Button { session.zoomToFit() } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }
+                            Button { session.zoomToFit() } label: { Image(systemName: "arrow.up.left.and.down.right.magnifyingglass") }
                                 .accessibilityLabel("Zoom to Fit")
                             Button {
                                 stepAside()

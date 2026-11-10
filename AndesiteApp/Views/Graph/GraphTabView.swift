@@ -81,7 +81,7 @@ struct GraphControls: View {
     var body: some View {
         VStack(alignment: .trailing, spacing: 6) {
             HStack(spacing: 2) {
-                PlainIconButton(systemImage: "arrow.up.left.and.arrow.down.right", help: "Zoom to Fit") { session.zoomToFit() }
+                PlainIconButton(systemImage: "arrow.up.left.and.down.right.magnifyingglass", help: "Zoom to Fit") { session.zoomToFit() }
                 PlainIconButton(systemImage: "scope", help: "Reset View") { session.resetView() }
                 PlainIconButton(systemImage: "arrow.triangle.2.circlepath", help: "Lay Out Again") { session.relayout() }
                 PlainIconButton(systemImage: isOpen ? "slider.horizontal.below.square.filled.and.square" : "slider.horizontal.3",
@@ -213,7 +213,7 @@ struct LocalGraphPane: View {
             .modifier(GraphPreferences(session: session))
             .overlay(alignment: .topTrailing) {
                 HStack(spacing: 0) {
-                    PlainIconButton(systemImage: "arrow.up.left.and.arrow.down.right", help: "Zoom to Fit") { session.zoomToFit() }
+                    PlainIconButton(systemImage: "arrow.up.left.and.down.right.magnifyingglass", help: "Zoom to Fit") { session.zoomToFit() }
                     PlainIconButton(systemImage: "macwindow", help: "Open in a Tab (⇧⌥⌘G)") { model.openGraph(local: true) }
                 }
                 .padding(6)

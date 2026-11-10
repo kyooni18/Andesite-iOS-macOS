@@ -1,3466 +1,3484 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "%@ — click to change the type": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ — 클릭하여 유형 변경"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {},
+    "%@" : {},
+    "%@ — click to change the type" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — 클릭하여 유형 변경"
           }
         }
       }
     },
-    "%lld Tabs": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "탭 %lld개"
+    "%lld" : {},
+    "%lld Tabs" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭 %lld개"
           }
         }
       }
     },
-    "%lld documents could not be saved.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "문서 %lld개를 저장할 수 없습니다."
+    "%lld documents could not be saved." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문서 %lld개를 저장할 수 없습니다."
           }
         }
       }
     },
-    "%lld notes": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노트 %lld개"
+    "%lld notes" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트 %lld개"
           }
         }
       }
     },
-    "%lld results": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "결과 %lld개"
+    "%lld results" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결과 %lld개"
           }
         }
       }
     },
-    "1 Tab": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "탭 1개"
+    "/" : {},
+    "1 Tab" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭 1개"
           }
         }
       }
     },
-    "1 note": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노트 1개"
+    "1 note" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트 1개"
           }
         }
       }
     },
-    "1 result": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "결과 1개"
+    "1 result" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결과 1개"
           }
         }
       }
     },
-    "64 hexadecimal digits": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "16진수 64자리"
+    "64 hexadecimal digits" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "16진수 64자리"
           }
         }
       }
     },
-    "A nested value; edit it in the text": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "중첩된 값입니다. 본문에서 편집하십시오"
+    "A nested value; edit it in the text" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중첩된 값입니다. 본문에서 편집하십시오"
           }
         }
       }
     },
-    "A to Z": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A부터 Z 순으로"
+    "A to Z" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A부터 Z 순으로"
           }
         }
       }
     },
-    "Accent colour": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "강조 색상"
+    "Aa" : {},
+    "Accent colour" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "강조 색상"
           }
         }
       }
     },
-    "Access token": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "액세스 토큰"
+    "Access token" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "액세스 토큰"
           }
         }
       }
     },
-    "Add Vault": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함 추가"
+    "Add Vault" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함 추가"
           }
         }
       }
     },
-    "Add a property": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "속성 추가"
+    "Add a property" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "속성 추가"
           }
         }
       }
     },
-    "Add a tag to the note’s properties": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노트 속성에 태그 추가"
+    "Add a tag to the note’s properties" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트 속성에 태그 추가"
           }
         }
       }
     },
-    "All": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모두"
+    "All" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두"
           }
         }
       }
     },
-    "All Tabs": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모든 탭"
+    "All Tabs" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 탭"
           }
         }
       }
     },
-    "Also in the Files app, under %@ › Andesite.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파일 앱의 %@ › Andesite에서도 볼 수 있습니다."
+    "Also in the Files app, under %@ › Andesite." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 앱의 %@ › Andesite에서도 볼 수 있습니다."
           }
         }
       }
     },
-    "An https:// address, or http:// for a server on this Mac (localhost).": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "https:// 주소, 또는 이 Mac의 서버라면 http:// (localhost)."
+    "An https:// address, or http:// for a server on this Mac (localhost)." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https:// 주소, 또는 이 Mac의 서버라면 http:// (localhost)."
           }
         }
       }
     },
-    "Andesite": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Andesite"
+    "Andesite" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andesite"
           }
         }
       }
     },
-    "Andesite Server": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Andesite 서버"
+    "Andesite Server" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andesite 서버"
           }
         }
       }
     },
-    "Appearance": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "화면 모드"
+    "Appearance" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 모드"
           }
         }
       }
     },
-    "As changes happen": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "변경될 때마다"
+    "As changes happen" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경될 때마다"
           }
         }
       }
     },
-    "Attachments": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "첨부 파일"
+    "Attachments" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "첨부 파일"
           }
         }
       }
     },
-    "Back": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "뒤로"
+    "Back" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뒤로"
           }
         }
       }
     },
-    "Back (⌘[)": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "뒤로(⌘[)"
+    "Back (⌘[)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "뒤로(⌘[)"
           }
         }
       }
     },
-    "Backlinks": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "백링크"
+    "Backlinks" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백링크"
           }
         }
       }
     },
-    "Browse": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "둘러보기"
+    "Browse" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "둘러보기"
           }
         }
       }
     },
-    "Building the graph…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "그래프 만드는 중…"
+    "Building the graph…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래프 만드는 중…"
           }
         }
       }
     },
-    "Cancel": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "취소"
+    "Cancel" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소"
           }
         }
       }
     },
-    "Capture Window Snapshot": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "윈도우 스냅샷 캡처"
+    "Capture Window Snapshot" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "윈도우 스냅샷 캡처"
           }
         }
       }
     },
-    "Centre Force": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "중심력"
+    "Centre Force" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중심력"
           }
         }
       }
     },
-    "Centre force": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "중심력"
+    "Centre force" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중심력"
           }
         }
       }
     },
-    "Checkbox": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "체크박스"
+    "Checkbox" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체크박스"
           }
         }
       }
     },
-    "Choose a folder of Markdown notes.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Markdown 노트가 있는 폴더를 선택하십시오."
+    "Choose a folder of Markdown notes." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markdown 노트가 있는 폴더를 선택하십시오."
           }
         }
       }
     },
-    "Clear": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "지우기"
+    "Clear" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지우기"
           }
         }
       }
     },
-    "Clear Search": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "검색 지우기"
+    "Clear Search" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검색 지우기"
           }
         }
       }
     },
-    "Clear Tag": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "태그 지우기"
+    "Clear Tag" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 지우기"
           }
         }
       }
     },
-    "Close": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "닫기"
+    "Close" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "닫기"
           }
         }
       }
     },
-    "Close %@": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 닫기"
+    "Close %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 닫기"
           }
         }
       }
     },
-    "Close Other Tabs": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다른 탭 닫기"
+    "Close Other Tabs" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 탭 닫기"
           }
         }
       }
     },
-    "Close Sidebar": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사이드바 닫기"
+    "Close Sidebar" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사이드바 닫기"
           }
         }
       }
     },
-    "Close Tab": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "탭 닫기"
+    "Close Tab" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭 닫기"
           }
         }
       }
     },
-    "Close Tab (⌘W)": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "탭 닫기(⌘W)"
+    "Close Tab (⌘W)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭 닫기(⌘W)"
           }
         }
       }
     },
-    "Close Vault": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함 닫기"
+    "Close Vault" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함 닫기"
           }
         }
       }
     },
-    "Code Font": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "코드 서체"
+    "Code Font" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "코드 서체"
           }
         }
       }
     },
-    "Collapse All": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모두 접기"
+    "Collapse All" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모두 접기"
           }
         }
       }
     },
-    "Collapse All Results": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모든 결과 접기"
+    "Collapse All Results" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 결과 접기"
           }
         }
       }
     },
-    "Connect": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "연결"
+    "Connect" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결"
           }
         }
       }
     },
-    "Connect to an Andesite Server…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Andesite 서버에 연결…"
+    "Connect to an Andesite Server…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andesite 서버에 연결…"
           }
         }
       }
     },
-    "Connect to see every vault on the server in the vault menu.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "연결하면 서버의 모든 보관함이 보관함 메뉴에 표시됩니다."
+    "Connect to see every vault on the server in the vault menu." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결하면 서버의 모든 보관함이 보관함 메뉴에 표시됩니다."
           }
         }
       }
     },
-    "Connect to the server above to sync this vault.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 보관함을 동기화하려면 위의 서버에 연결하십시오."
+    "Connect to the server above to sync this vault." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 보관함을 동기화하려면 위의 서버에 연결하십시오."
           }
         }
       }
     },
-    "Connected. Its %lld vaults are in the vault menu.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "연결되었습니다. 보관함 %lld개가 보관함 메뉴에 있습니다."
+    "Connected. Its %lld vaults are in the vault menu." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결되었습니다. 보관함 %lld개가 보관함 메뉴에 있습니다."
           }
         }
       }
     },
-    "Connected. The server has no vaults yet.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "연결되었습니다. 서버에 아직 보관함이 없습니다."
+    "Connected. The server has no vaults yet." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결되었습니다. 서버에 아직 보관함이 없습니다."
           }
         }
       }
     },
-    "Contents": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "내용"
+    "Contents" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내용"
           }
         }
       }
     },
-    "Couldn’t create “%@” on the server. %@": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버에 “%1$@”을(를) 생성할 수 없습니다. %2$@"
+    "Couldn’t create “%@” on the server. %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버에 “%1$@”을(를) 생성할 수 없습니다. %2$@"
           }
         }
       }
     },
-    "Couldn’t list the server’s vaults. Check the address and token.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버의 보관함 목록을 가져올 수 없습니다. 주소와 토큰을 확인하십시오."
+    "Couldn’t list the server’s vaults. Check the address and token." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버의 보관함 목록을 가져올 수 없습니다. 주소와 토큰을 확인하십시오."
           }
         }
       }
     },
-    "Couldn’t reach %@. Check that the server is running and this Mac is online.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@에 연결할 수 없습니다. 서버가 실행 중이고 이 기기가 온라인 상태인지 확인하십시오."
+    "Couldn’t reach %@. Check that the server is running and this Mac is online." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 연결할 수 없습니다. 서버가 실행 중이고 이 기기가 온라인 상태인지 확인하십시오."
           }
         }
       }
     },
-    "Couldn’t sync at %@.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@에 동기화할 수 없었습니다."
+    "Couldn’t sync at %@." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 동기화할 수 없었습니다."
           }
         }
       }
     },
-    "Couldn’t sync. %@": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "동기화할 수 없습니다. %@"
+    "Couldn’t sync. %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화할 수 없습니다. %@"
           }
         }
       }
     },
-    "Create": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "생성"
+    "Create" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생성"
           }
         }
       }
     },
-    "Custom": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사용자 설정"
+    "Custom" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자 설정"
           }
         }
       }
     },
-    "Custom colour": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사용자 설정 색상"
+    "Custom colour" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자 설정 색상"
           }
         }
       }
     },
-    "Dark": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다크"
+    "Dark" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다크"
           }
         }
       }
     },
-    "Date": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "날짜"
+    "Date" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜"
           }
         }
       }
     },
-    "Date & Time": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "날짜 및 시간"
+    "Date & Time" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날짜 및 시간"
           }
         }
       }
     },
-    "Date Created": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "생성일"
+    "Date Created" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "생성일"
           }
         }
       }
     },
-    "Date Edited": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "편집일"
+    "Date Edited" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "편집일"
           }
         }
       }
     },
-    "Delete": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "삭제"
+    "Delete" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제"
           }
         }
       }
     },
-    "Delete Vault and Its Notes": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함 및 노트 삭제"
+    "Delete Vault and Its Notes" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함 및 노트 삭제"
           }
         }
       }
     },
-    "Delete “%@”?": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@”을(를) 삭제하겠습니까?"
+    "Delete “%@”?" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”을(를) 삭제하겠습니까?"
           }
         }
       }
     },
-    "Deleted notes stay in the vault’s history.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "삭제된 노트는 보관함의 기록에 남습니다."
+    "Deleted notes stay in the vault’s history." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제된 노트는 보관함의 기록에 남습니다."
           }
         }
       }
     },
-    "Delete…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "삭제…"
+    "Delete…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삭제…"
           }
         }
       }
     },
-    "Depth: %lld": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "깊이: %lld"
+    "Depth: %lld" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "깊이: %lld"
           }
         }
       }
     },
-    "Discard Changes": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "변경 사항 폐기"
+    "Discard Changes" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경 사항 폐기"
           }
         }
       }
     },
-    "Disconnect": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "연결 해제"
+    "Disconnect" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결 해제"
           }
         }
       }
     },
-    "Display": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "표시"
+    "Disconnecting stops listing the server’s vaults. Vaults already on this device are kept." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "연결을 끊으면 서버의 보관함이 더 이상 표시되지 않습니다. 이 기기에 있는 보관함은 유지됩니다."
           }
         }
       }
     },
-    "Done": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "완료"
+    "Display" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표시"
           }
         }
       }
     },
-    "Editor": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "편집기"
+    "Done" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "완료"
           }
         }
       }
     },
-    "Empty note": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "빈 노트"
+    "Editor" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "편집기"
           }
         }
       }
     },
-    "Empty tab": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "빈 탭"
+    "Empty note" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빈 노트"
           }
         }
       }
     },
-    "Enter the access token the server was started with.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버를 시작할 때 사용한 액세스 토큰을 입력하십시오."
+    "Empty tab" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "빈 탭"
           }
         }
       }
     },
-    "Enter the server’s address.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버 주소를 입력하십시오."
+    "Enter the access token the server was started with." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버를 시작할 때 사용한 액세스 토큰을 입력하십시오."
           }
         }
       }
     },
-    "Every 15 minutes": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "15분마다"
+    "Enter the server’s address." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 주소를 입력하십시오."
           }
         }
       }
     },
-    "Every 5 minutes": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "5분마다"
+    "Every 15 minutes" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15분마다"
           }
         }
       }
     },
-    "Every minute": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1분마다"
+    "Every 5 minutes" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5분마다"
           }
         }
       }
     },
-    "Everything in the folder is deleted. Notes can be restored from their history.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "폴더 안의 모든 항목이 삭제됩니다. 노트는 기록에서 복원할 수 있습니다."
+    "Every minute" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1분마다"
           }
         }
       }
     },
-    "Everything was already up to date.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모든 항목이 이미 최신 상태였습니다."
+    "Everything in the folder is deleted. Notes can be restored from their history." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더 안의 모든 항목이 삭제됩니다. 노트는 기록에서 복원할 수 있습니다."
           }
         }
       }
     },
-    "Expand All Results": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모든 결과 펼치기"
+    "Everything was already up to date." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 항목이 이미 최신 상태였습니다."
           }
         }
       }
     },
-    "File name (A to Z)": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파일 이름(A부터 Z 순으로)"
+    "Expand All Results" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 결과 펼치기"
           }
         }
       }
     },
-    "File name (Z to A)": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파일 이름(Z부터 A 순으로)"
+    "File name (A to Z)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 이름(A부터 Z 순으로)"
           }
         }
       }
     },
-    "Files": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파일"
+    "File name (Z to A)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 이름(Z부터 A 순으로)"
           }
         }
       }
     },
-    "Filters": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "필터"
+    "Files" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일"
           }
         }
       }
     },
-    "Filters and Forces…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "필터 및 힘…"
+    "Filters" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필터"
           }
         }
       }
     },
-    "Find a note or #tag": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노트 또는 #태그 찾기"
+    "Filters and Forces…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필터 및 힘…"
           }
         }
       }
     },
-    "Folder": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "폴더"
+    "Find a note or #tag" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트 또는 #태그 찾기"
           }
         }
       }
     },
-    "Folders on Top": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "폴더를 위에 표시"
+    "Folder" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더"
           }
         }
       }
     },
-    "Font": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서체"
+    "Folders on Top" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더를 위에 표시"
           }
         }
       }
     },
-    "Font size: %lld pt": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서체 크기: %lldpt"
+    "Font" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서체"
           }
         }
       }
     },
-    "Forces": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "힘"
+    "Font size: %lld pt" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서체 크기: %lldpt"
           }
         }
       }
     },
-    "Forward": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "앞으로"
+    "Forces" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "힘"
           }
         }
       }
     },
-    "Forward (⌘])": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "앞으로(⌘])"
+    "Forward" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로"
           }
         }
       }
     },
-    "General": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "일반"
+    "Forward (⌘])" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앞으로(⌘])"
           }
         }
       }
     },
-    "Go": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이동"
+    "General" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일반"
           }
         }
       }
     },
-    "Graph": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "그래프"
+    "Go" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이동"
           }
         }
       }
     },
-    "Graph Defaults": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "그래프 기본값"
+    "Graph" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래프"
           }
         }
       }
     },
-    "Graph Options": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "그래프 옵션"
+    "Graph Defaults" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래프 기본값"
           }
         }
       }
     },
-    "Graph of %lld notes and %lld links": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노트 %1$lld개와 링크 %2$lld개의 그래프"
+    "Graph Options" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래프 옵션"
           }
         }
       }
     },
-    "Graph: %@": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "그래프: %@"
+    "Graph of %lld notes and %lld links" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트 %1$lld개와 링크 %2$lld개의 그래프"
           }
         }
       }
     },
-    "Hide Inspector": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "인스펙터 숨기기"
+    "Graph: %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래프: %@"
           }
         }
       }
     },
-    "Hide Inspector (⌥⌘I)": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "인스펙터 숨기기(⌥⌘I)"
+    "Hide Inspector" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인스펙터 숨기기"
           }
         }
       }
     },
-    "Hide Settings": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "설정 숨기기"
+    "Hide Inspector (⌥⌘I)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인스펙터 숨기기(⌥⌘I)"
           }
         }
       }
     },
-    "Hide Sidebar": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사이드바 숨기기"
+    "Hide Settings" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 숨기기"
           }
         }
       }
     },
-    "Import Files…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파일 가져오기…"
+    "Hide Sidebar" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사이드바 숨기기"
           }
         }
       }
     },
-    "Import Folder…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "폴더 가져오기…"
+    "Import Files…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일 가져오기…"
           }
         }
       }
     },
-    "In the note’s tags property": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노트의 tags 속성에 있음"
+    "Import Folder…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더 가져오기…"
           }
         }
       }
     },
-    "Indexing…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "색인 중…"
+    "In the note’s tags property" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트의 tags 속성에 있음"
           }
         }
       }
     },
-    "Inspector": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "인스펙터"
+    "Indexing…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "색인 중…"
           }
         }
       }
     },
-    "It can be restored from its history.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "기록에서 복원할 수 있습니다."
+    "Inspector" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인스펙터"
           }
         }
       }
     },
-    "It is already open in another window or app.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다른 윈도우나 앱에서 이미 열려 있습니다."
+    "It can be restored from its history." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기록에서 복원할 수 있습니다."
           }
         }
       }
     },
-    "Keep My Edits": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "내 편집 내용 유지"
+    "It is already open in another window or app." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 윈도우나 앱에서 이미 열려 있습니다."
           }
         }
       }
     },
-    "Kept by the app, synced": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "앱에 보관, 동기화됨"
+    "Keep My Edits" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내 편집 내용 유지"
           }
         }
       }
     },
-    "Last synced at %@.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "마지막 동기화: %@."
+    "Kept by the app, synced" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱에 보관, 동기화됨"
           }
         }
       }
     },
-    "Lay Out Again": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다시 배치"
+    "Last synced at %@." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 동기화: %@."
           }
         }
       }
     },
-    "Leave empty to keep the saved token.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "저장된 토큰을 유지하려면 비워 두십시오."
+    "Lay Out Again" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 배치"
           }
         }
       }
     },
-    "Light": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "라이트"
+    "Leave empty to keep the saved token." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장된 토큰을 유지하려면 비워 두십시오."
           }
         }
       }
     },
-    "Line %lld": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld번째 줄"
+    "Light" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "라이트"
           }
         }
       }
     },
-    "Link Distance": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "링크 거리"
+    "Line %lld" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld번째 줄"
           }
         }
       }
     },
-    "Link distance": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "링크 거리"
+    "Link Distance" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크 거리"
           }
         }
       }
     },
-    "Links to it are updated.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 노트로의 링크가 업데이트됩니다."
+    "Link distance" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크 거리"
           }
         }
       }
     },
-    "List": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "목록"
+    "Links to it are updated." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 노트로의 링크가 업데이트됩니다."
           }
         }
       }
     },
-    "Listing vaults…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함 불러오는 중…"
+    "List" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록"
           }
         }
       }
     },
-    "Loading…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "불러오는 중…"
+    "Listing vaults…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함 불러오는 중…"
           }
         }
       }
     },
-    "Local Graph": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "로컬 그래프"
+    "Loading…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "불러오는 중…"
           }
         }
       }
     },
-    "Local Graph Depth: %lld": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "로컬 그래프 깊이: %lld"
+    "Local Graph" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬 그래프"
           }
         }
       }
     },
-    "Local vaults": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "로컬 보관함"
+    "Local Graph Depth: %lld" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬 그래프 깊이: %lld"
           }
         }
       }
     },
-    "Local vaults are folders you can open in the Files app. Copies of server vaults stay inside the app so there is only ever one copy to sync; nothing uses iCloud.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "로컬 보관함은 파일 앱에서 열 수 있는 폴더입니다. 서버 보관함의 사본은 앱 안에 보관되므로 동기화할 사본은 항상 하나뿐이며, iCloud는 사용하지 않습니다."
+    "Local vaults" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬 보관함"
           }
         }
       }
     },
-    "Manage Vaults…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함 관리…"
+    "Local vaults are folders you can open in the Files app. Copies of server vaults stay inside the app so there is only ever one copy to sync; nothing uses iCloud." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬 보관함은 파일 앱에서 열 수 있는 폴더입니다. 서버 보관함의 사본은 앱 안에 보관되므로 동기화할 사본은 항상 하나뿐이며, iCloud는 사용하지 않습니다."
           }
         }
       }
     },
-    "Match Case: Off": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "대소문자 구분: 끔"
+    "Manage Vaults…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함 관리…"
           }
         }
       }
     },
-    "Match Case: On": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "대소문자 구분: 켬"
+    "Match Case: Off" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대소문자 구분: 끔"
           }
         }
       }
     },
-    "More": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "더 보기"
+    "Match Case: On" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대소문자 구분: 켬"
           }
         }
       }
     },
-    "Most matches": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "일치 항목 많은 순"
+    "More" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 보기"
           }
         }
       }
     },
-    "Move": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이동"
+    "Most matches" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일치 항목 많은 순"
           }
         }
       }
     },
-    "Move Folder…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "폴더 이동…"
+    "Move" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이동"
           }
         }
       }
     },
-    "Move “%@”": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@” 이동"
+    "Move Folder…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더 이동…"
           }
         }
       }
     },
-    "Move…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이동…"
+    "Move “%@”" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” 이동"
           }
         }
       }
     },
-    "Name": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이름"
+    "Move…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이동…"
           }
         }
       }
     },
-    "Names": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이름"
+    "Name" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름"
           }
         }
       }
     },
-    "Neutral": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "중립"
+    "Names" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름"
           }
         }
       }
     },
-    "New Document": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새로운 문서"
+    "Neutral" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "중립"
           }
         }
       }
     },
-    "New Document (⌘N)": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새로운 문서(⌘N)"
+    "New Document" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 문서"
           }
         }
       }
     },
-    "New Document Here": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "여기에 새로운 문서"
+    "New Document (⌘N)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 문서(⌘N)"
           }
         }
       }
     },
-    "New Document…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새로운 문서…"
+    "New Document Here" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에 새로운 문서"
           }
         }
       }
     },
-    "New Folder": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새로운 폴더"
+    "New Document…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 문서…"
           }
         }
       }
     },
-    "New Folder Here": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "여기에 새로운 폴더"
+    "New Folder" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 폴더"
           }
         }
       }
     },
-    "New Note": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새로운 노트"
+    "New Folder Here" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에 새로운 폴더"
           }
         }
       }
     },
-    "New Note Here": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "여기에 새로운 노트"
+    "New Note" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 노트"
           }
         }
       }
     },
-    "New Server Vault": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새로운 서버 보관함"
+    "New Note Here" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에 새로운 노트"
           }
         }
       }
     },
-    "New Tab": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새로운 탭"
+    "New Server Vault" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 서버 보관함"
           }
         }
       }
     },
-    "New Tab (⌘T)": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새로운 탭(⌘T)"
+    "New Tab" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 탭"
           }
         }
       }
     },
-    "New Vault": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새로운 보관함"
+    "New Tab (⌘T)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 탭(⌘T)"
           }
         }
       }
     },
-    "New Vault “%@”": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새로운 보관함 “%@”"
+    "New Vault" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 보관함"
           }
         }
       }
     },
-    "New document": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새로운 문서"
+    "New Vault “%@”" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 보관함 “%@”"
           }
         }
       }
     },
-    "New folder": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새로운 폴더"
+    "New document" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 문서"
           }
         }
       }
     },
-    "Newest First": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "최신 항목 먼저"
+    "New folder" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 폴더"
           }
         }
       }
     },
-    "Next Tab": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다음 탭"
+    "Newest First" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최신 항목 먼저"
           }
         }
       }
     },
-    "No Graph": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "그래프 없음"
+    "Next Tab" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 탭"
           }
         }
       }
     },
-    "No Note": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노트 없음"
+    "No Graph" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래프 없음"
           }
         }
       }
     },
-    "No Note Open": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "열린 노트 없음"
+    "No Note" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트 없음"
           }
         }
       }
     },
-    "No Notes": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노트 없음"
+    "No Note Open" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열린 노트 없음"
           }
         }
       }
     },
-    "No backlinks": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "백링크 없음"
+    "No Notes" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트 없음"
           }
         }
       }
     },
-    "No documents": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "문서 없음"
+    "No backlinks" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "백링크 없음"
           }
         }
       }
     },
-    "No headings": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "제목 없음"
+    "No documents" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문서 없음"
           }
         }
       }
     },
-    "No notes contain “%@”.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@”을(를) 포함하는 노트가 없습니다."
+    "No headings" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제목 없음"
           }
         }
       }
     },
-    "No notes have this tag.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 태그가 붙은 노트가 없습니다."
+    "No notes contain “%@”." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”을(를) 포함하는 노트가 없습니다."
           }
         }
       }
     },
-    "No notes match the filters.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "필터와 일치하는 노트가 없습니다."
+    "No notes have this tag." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 태그가 붙은 노트가 없습니다."
           }
         }
       }
     },
-    "No notes yet.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "아직 노트가 없습니다."
+    "No notes match the filters." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "필터와 일치하는 노트가 없습니다."
           }
         }
       }
     },
-    "No outgoing links": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "나가는 링크 없음"
+    "No notes yet." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 노트가 없습니다."
           }
         }
       }
     },
-    "No properties": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "속성 없음"
+    "No outgoing links" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나가는 링크 없음"
           }
         }
       }
     },
-    "No results": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "결과 없음"
+    "No properties" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "속성 없음"
           }
         }
       }
     },
-    "No tags": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "태그 없음"
+    "No results" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "결과 없음"
           }
         }
       }
     },
-    "No vault open": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "열린 보관함 없음"
+    "No tags" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그 없음"
           }
         }
       }
     },
-    "No vaults on the server": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버에 보관함 없음"
+    "No vault open" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열린 보관함 없음"
           }
         }
       }
     },
-    "Node Size": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노드 크기"
+    "No vaults on the server" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버에 보관함 없음"
           }
         }
       }
     },
-    "Node size": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노드 크기"
+    "Node Size" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노드 크기"
           }
         }
       }
     },
-    "Not downloaded yet": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "아직 다운로드되지 않음"
+    "Node size" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노드 크기"
           }
         }
       }
     },
-    "Not in the Graph": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "그래프에 없음"
+    "Not downloaded yet" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 다운로드되지 않음"
           }
         }
       }
     },
-    "Not synced yet.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "아직 동기화되지 않았습니다."
+    "Not in the Graph" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래프에 없음"
           }
         }
       }
     },
-    "Note": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노트"
+    "Not synced yet." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 동기화되지 않았습니다."
           }
         }
       }
     },
-    "Notes Without Links": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "링크 없는 노트"
+    "Note" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트"
           }
         }
       }
     },
-    "Notes without links": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "링크 없는 노트"
+    "Notes Without Links" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크 없는 노트"
           }
         }
       }
     },
-    "Number": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "숫자"
+    "Notes without links" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크 없는 노트"
           }
         }
       }
     },
-    "OK": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "확인"
+    "Number" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숫자"
           }
         }
       }
     },
-    "Oldest First": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "오래된 항목 먼저"
+    "OK" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인"
           }
         }
       }
     },
-    "On My iPad": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "나의 iPad"
+    "Oldest First" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "오래된 항목 먼저"
           }
         }
       }
     },
-    "On My iPad › Andesite": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "나의 iPad › Andesite"
+    "On My iPad" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나의 iPad"
           }
         }
       }
     },
-    "On My iPhone": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "나의 iPhone"
+    "On My iPad › Andesite" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나의 iPad › Andesite"
           }
         }
       }
     },
-    "On My iPhone › Andesite": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "나의 iPhone › Andesite"
+    "On My iPhone" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나의 iPhone"
           }
         }
       }
     },
-    "On This iPad": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 iPad에"
+    "On My iPhone › Andesite" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나의 iPhone › Andesite"
           }
         }
       }
     },
-    "On This iPhone": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 iPhone에"
+    "On This iPad" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 iPad에"
           }
         }
       }
     },
-    "Only when I choose Sync Now": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "‘지금 동기화’를 선택할 때만"
+    "On This iPhone" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 iPhone에"
           }
         }
       }
     },
-    "Open": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "열기"
+    "Only when I choose Sync Now" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘지금 동기화’를 선택할 때만"
           }
         }
       }
     },
-    "Open Another Vault…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다른 보관함 열기…"
+    "Open" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열기"
           }
         }
       }
     },
-    "Open Full Screen": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "전체 화면으로 열기"
+    "Open Another Vault…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다른 보관함 열기…"
           }
         }
       }
     },
-    "Open Graph (⌥⌘G)": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "그래프 열기(⌥⌘G)"
+    "Open Full Screen" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체 화면으로 열기"
           }
         }
       }
     },
-    "Open Vault": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함 열기"
+    "Open Graph (⌥⌘G)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "그래프 열기(⌥⌘G)"
           }
         }
       }
     },
-    "Open Vault…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함 열기…"
+    "Open Vault" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함 열기"
           }
         }
       }
     },
-    "Open a note to see its outline, links and properties.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노트를 열면 개요, 링크 및 속성을 볼 수 있습니다."
+    "Open Vault…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함 열기…"
           }
         }
       }
     },
-    "Open a vault": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함 열기"
+    "Open a note to see its outline, links and properties." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트를 열면 개요, 링크 및 속성을 볼 수 있습니다."
           }
         }
       }
     },
-    "Open a vault to see its graph.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함을 열면 그래프를 볼 수 있습니다."
+    "Open a vault" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함 열기"
           }
         }
       }
     },
-    "Open in New Tab": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새로운 탭에서 열기"
+    "Open a vault to see its graph." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함을 열면 그래프를 볼 수 있습니다."
           }
         }
       }
     },
-    "Open in a Tab (⇧⌥⌘G)": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "탭에서 열기(⇧⌥⌘G)"
+    "Open in New Tab" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새로운 탭에서 열기"
           }
         }
       }
     },
-    "Opening…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "여는 중…"
+    "Open in a Tab (⇧⌥⌘G)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭에서 열기(⇧⌥⌘G)"
           }
         }
       }
     },
-    "Opens the Sync settings": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "동기화 설정을 엽니다"
+    "Opening…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여는 중…"
           }
         }
       }
     },
-    "Order": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "순서"
+    "Opens the Sync settings" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화 설정을 엽니다"
           }
         }
       }
     },
-    "Outgoing Links": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "나가는 링크"
+    "Order" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "순서"
           }
         }
       }
     },
-    "Outline": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "개요"
+    "Outgoing Links" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "나가는 링크"
           }
         }
       }
     },
-    "Path": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "경로"
+    "Outline" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "개요"
           }
         }
       }
     },
-    "Previous Tab": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이전 탭"
+    "Path" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "경로"
           }
         }
       }
     },
-    "Properties": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "속성"
+    "Previous Tab" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 탭"
           }
         }
       }
     },
-    "Property name": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "속성 이름"
+    "Properties" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "속성"
           }
         }
       }
     },
-    "Reading the vault…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함 읽는 중…"
+    "Property name" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "속성 이름"
           }
         }
       }
     },
-    "Received %lld, sent %lld changes.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "변경 사항 %1$lld개를 받고 %2$lld개를 보냈습니다."
+    "Reading the vault…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함 읽는 중…"
           }
         }
       }
     },
-    "Recent": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "최근 항목"
+    "Received %lld, sent %lld changes." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변경 사항 %1$lld개를 받고 %2$lld개를 보냈습니다."
           }
         }
       }
     },
-    "Recent Vaults": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "최근 보관함"
+    "Recent" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 항목"
           }
         }
       }
     },
-    "Remove %@": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 제거"
+    "Recent Vaults" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 보관함"
           }
         }
       }
     },
-    "Remove Downloaded Copy": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다운로드한 사본 제거"
+    "Remove %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 제거"
           }
         }
       }
     },
-    "Remove from Properties": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "속성에서 제거"
+    "Remove Downloaded Copy" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다운로드한 사본 제거"
           }
         }
       }
     },
-    "Remove “%@”": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@” 제거"
+    "Remove from Properties" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "속성에서 제거"
           }
         }
       }
     },
-    "Remove “%@” from the note’s properties": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노트 속성에서 “%@” 제거"
+    "Remove “%@”" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” 제거"
           }
         }
       }
     },
-    "Remove “%@” from this device?": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 기기에서 “%@”을(를) 제거하겠습니까?"
+    "Remove “%@” from the note’s properties" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트 속성에서 “%@” 제거"
           }
         }
       }
     },
-    "Rename": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이름 변경"
+    "Remove “%@” from this device?" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기기에서 “%@”을(를) 제거하겠습니까?"
           }
         }
       }
     },
-    "Rename Vault": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함 이름 변경"
+    "Rename" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름 변경"
           }
         }
       }
     },
-    "Repulsion": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "반발력"
+    "Rename Vault" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함 이름 변경"
           }
         }
       }
     },
-    "Reset View": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보기 재설정"
+    "Repulsion" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "반발력"
           }
         }
       }
     },
-    "Restore Defaults": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "기본값으로 복원"
+    "Reset View" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보기 재설정"
           }
         }
       }
     },
-    "Revert": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "되돌리기"
+    "Restore Defaults" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본값으로 복원"
           }
         }
       }
     },
-    "Save": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "저장"
+    "Revert" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "되돌리기"
           }
         }
       }
     },
-    "Saved in Keychain": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "키체인에 저장됨"
+    "Save" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장"
           }
         }
       }
     },
-    "Search": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "검색"
+    "Saved in Keychain" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키체인에 저장됨"
           }
         }
       }
     },
-    "Search Options": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "검색 옵션"
+    "Search" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검색"
           }
         }
       }
     },
-    "Search notes or #tags": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노트 또는 #태그 검색"
+    "Search Options" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "검색 옵션"
           }
         }
       }
     },
-    "Server": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버"
+    "Search notes or #tags" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트 또는 #태그 검색"
           }
         }
       }
     },
-    "Server vault": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버 보관함"
+    "Server" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버"
           }
         }
       }
     },
-    "Server vaults": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버 보관함"
+    "Server vault" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 보관함"
           }
         }
       }
     },
-    "Server vaults are kept on this device and work offline; changes sync when the server can be reached.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버 보관함은 이 기기에 보관되어 오프라인에서도 작동하며, 서버에 연결되면 변경 사항이 동기화됩니다."
+    "Server vaults" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 보관함"
           }
         }
       }
     },
-    "Settings": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "설정"
+    "Server vaults are kept on this device and work offline; changes sync when the server can be reached." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 보관함은 이 기기에 보관되어 오프라인에서도 작동하며, 서버에 연결되면 변경 사항이 동기화됩니다."
           }
         }
       }
     },
-    "Settings…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "설정…"
+    "Settings" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정"
           }
         }
       }
     },
-    "Share": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "공유"
+    "Settings…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정…"
           }
         }
       }
     },
-    "Show": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보기"
+    "Share" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "공유"
           }
         }
       }
     },
-    "Show All Tabs": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모든 탭 보기"
+    "Show" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보기"
           }
         }
       }
     },
-    "Show All Tabs, %lld": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모든 탭 보기, %lld개"
+    "Show All Tabs" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 탭 보기"
           }
         }
       }
     },
-    "Show Inspector": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "인스펙터 보기"
+    "Show All Tabs, %lld" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 탭 보기, %lld개"
           }
         }
       }
     },
-    "Show Inspector (⌥⌘I)": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "인스펙터 보기(⌥⌘I)"
+    "Show Inspector" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인스펙터 보기"
           }
         }
       }
     },
-    "Show Last Tab": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "마지막 탭 보기"
+    "Show Inspector (⌥⌘I)" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인스펙터 보기(⌥⌘I)"
           }
         }
       }
     },
-    "Show Notes Tagged “%@”": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@” 태그가 붙은 노트 보기"
+    "Show Last Tab" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "마지막 탭 보기"
           }
         }
       }
     },
-    "Show Other Files": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "기타 파일 보기"
+    "Show Notes Tagged “%@”" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” 태그가 붙은 노트 보기"
           }
         }
       }
     },
-    "Show Settings": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "설정 보기"
+    "Show Other Files" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기타 파일 보기"
           }
         }
       }
     },
-    "Show Sidebar": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사이드바 보기"
+    "Show Settings" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설정 보기"
           }
         }
       }
     },
-    "Show Tab %lld": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "탭 %lld 보기"
+    "Show Sidebar" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사이드바 보기"
           }
         }
       }
     },
-    "Show each tag as a node linked to its notes": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "각 태그를 해당 노트에 연결된 노드로 표시"
+    "Show Tab %lld" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭 %lld 보기"
           }
         }
       }
     },
-    "Show links to notes that don’t exist yet": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "아직 존재하지 않는 노트에 대한 링크 표시"
+    "Show each tag as a node linked to its notes" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각 태그를 해당 노트에 연결된 노드로 표시"
           }
         }
       }
     },
-    "Show notes tagged “%@”": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@” 태그가 붙은 노트 보기"
+    "Show links to notes that don’t exist yet" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 존재하지 않는 노트에 대한 링크 표시"
           }
         }
       }
     },
-    "Show/Hide Inspector": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "인스펙터 보기/숨기기"
+    "Show notes tagged “%@”" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” 태그가 붙은 노트 보기"
           }
         }
       }
     },
-    "Sidebar": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "사이드바"
+    "Show/Hide Inspector" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인스펙터 보기/숨기기"
           }
         }
       }
     },
-    "Size": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "크기"
+    "Sidebar" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사이드바"
           }
         }
       }
     },
-    "Sort": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "정렬"
+    "Size" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "크기"
           }
         }
       }
     },
-    "Sort By": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "정렬 기준"
+    "Sort" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정렬"
           }
         }
       }
     },
-    "Sort and Filter": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "정렬 및 필터"
+    "Sort By" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정렬 기준"
           }
         }
       }
     },
-    "Status": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "상태"
+    "Sort and Filter" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "정렬 및 필터"
           }
         }
       }
     },
-    "Stop listing this server’s vaults. Vaults already on this Mac are kept.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 서버의 보관함을 더 이상 표시하지 않습니다. 이 Mac에 있는 보관함은 유지됩니다."
+    "Status" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "상태"
           }
         }
       }
     },
-    "Stop syncing this vault and forget its server and token. Notes on this Mac and on the server are kept.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 보관함의 동기화를 중단하고 서버와 토큰 정보를 지웁니다. 이 Mac과 서버의 노트는 유지됩니다."
+    "Stop listing this server’s vaults. Vaults already on this Mac are kept." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 서버의 보관함을 더 이상 표시하지 않습니다. 이 Mac에 있는 보관함은 유지됩니다."
           }
         }
       }
     },
-    "Storage": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "저장 공간"
+    "Stop syncing this vault and forget its server and token. Notes on this Mac and on the server are kept." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 보관함의 동기화를 중단하고 서버와 토큰 정보를 지웁니다. 이 Mac과 서버의 노트는 유지됩니다."
           }
         }
       }
     },
-    "Sync": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "동기화"
+    "Storage" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장 공간"
           }
         }
       }
     },
-    "Sync Now": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "지금 동기화"
+    "Sync" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화"
           }
         }
       }
     },
-    "Sync automatically": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "자동으로 동기화"
+    "Sync Now" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 동기화"
           }
         }
       }
     },
-    "Sync failed": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "동기화 실패"
+    "Sync automatically" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "자동으로 동기화"
           }
         }
       }
     },
-    "Sync “%@” with a server": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@”을(를) 서버와 동기화"
+    "Sync failed" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화 실패"
           }
         }
       }
     },
-    "Syncing for the first time…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "처음으로 동기화하는 중…"
+    "Sync “%@” with a server" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”을(를) 서버와 동기화"
           }
         }
       }
     },
-    "Syncing…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "동기화 중…"
+    "Syncing for the first time…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "처음으로 동기화하는 중…"
           }
         }
       }
     },
-    "System": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "시스템"
+    "Syncing…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화 중…"
           }
         }
       }
     },
-    "Tag": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "태그"
+    "System" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템"
           }
         }
       }
     },
-    "Tagged %@": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ 태그"
+    "Tag" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그"
           }
         }
       }
     },
-    "Tags": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "태그"
+    "Tagged %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 태그"
           }
         }
       }
     },
-    "Text": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "텍스트"
+    "Tags" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그"
           }
         }
       }
     },
-    "Text in notes also grows and shrinks with the system text size.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노트의 텍스트도 시스템 텍스트 크기에 따라 커지고 작아집니다."
+    "Text" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "텍스트"
           }
         }
       }
     },
-    "That didn’t work. %@": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "실행할 수 없습니다. %@"
+    "Text in notes also grows and shrinks with the system text size." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트의 텍스트도 시스템 텍스트 크기에 따라 커지고 작아집니다."
           }
         }
       }
     },
-    "The ANDESITE_API_TOKEN the server was started with. Kept in your Keychain.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버를 시작할 때 사용한 ANDESITE_API_TOKEN. 키체인에 보관됩니다."
+    "That didn’t work. %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행할 수 없습니다. %@"
           }
         }
       }
     },
-    "The document list could not be loaded. %@": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "문서 목록을 불러올 수 없습니다. %@"
+    "The ANDESITE_API_TOKEN the server was started with. Kept in your Keychain." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버를 시작할 때 사용한 ANDESITE_API_TOKEN. 키체인에 보관됩니다."
           }
         }
       }
     },
-    "The file changed outside Andesite or could not be written. Your changes are lost if you discard them.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "파일이 Andesite 외부에서 변경되었거나 기록할 수 없습니다. 폐기하면 변경 사항이 사라집니다."
+    "The document list could not be loaded. %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "문서 목록을 불러올 수 없습니다. %@"
           }
         }
       }
     },
-    "The folder and every note and attachment in it are removed from this device. This can’t be undone.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "폴더와 그 안의 모든 노트 및 첨부 파일이 이 기기에서 제거됩니다. 이 동작은 실행 취소할 수 없습니다."
+    "The file changed outside Andesite or could not be written. Your changes are lost if you discard them." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일이 Andesite 외부에서 변경되었거나 기록할 수 없습니다. 폐기하면 변경 사항이 사라집니다."
           }
         }
       }
     },
-    "The folder couldn’t be imported. %@": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "폴더를 가져올 수 없습니다. %@"
+    "The folder and every note and attachment in it are removed from this device. This can’t be undone." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더와 그 안의 모든 노트 및 첨부 파일이 이 기기에서 제거됩니다. 이 동작은 실행 취소할 수 없습니다."
           }
         }
       }
     },
-    "The folder or one of its parent folders can't be used.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "폴더 또는 상위 폴더 중 하나를 사용할 수 없습니다."
+    "The folder couldn’t be imported. %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더를 가져올 수 없습니다. %@"
           }
         }
       }
     },
-    "The folder was moved or copied from another vault.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "폴더가 다른 보관함에서 이동되었거나 복사되었습니다."
+    "The folder or one of its parent folders can't be used." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더 또는 상위 폴더 중 하나를 사용할 수 없습니다."
           }
         }
       }
     },
-    "The note already has “%@”": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노트에 이미 “%@”이(가) 있습니다"
+    "The folder was moved or copied from another vault." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "폴더가 다른 보관함에서 이동되었거나 복사되었습니다."
           }
         }
       }
     },
-    "The note’s properties aren’t valid YAML": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "노트 속성이 올바른 YAML이 아닙니다"
+    "The note already has “%@”" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트에 이미 “%@”이(가) 있습니다"
           }
         }
       }
     },
-    "The open notes couldn’t be saved, so the vault was left open.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "열려 있는 노트를 저장할 수 없어 보관함을 열어 두었습니다."
+    "The note’s properties aren’t valid YAML" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트 속성이 올바른 YAML이 아닙니다"
           }
         }
       }
     },
-    "The properties aren’t valid YAML, so they can only be edited in the text.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "속성이 올바른 YAML이 아니므로 본문에서만 편집할 수 있습니다."
+    "The open notes couldn’t be saved, so the vault was left open." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열려 있는 노트를 저장할 수 없어 보관함을 열어 두었습니다."
           }
         }
       }
     },
-    "The properties of “%@” couldn’t be changed. %@": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%1$@”의 속성을 변경할 수 없습니다. %2$@"
+    "The properties aren’t valid YAML, so they can only be edited in the text." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "속성이 올바른 YAML이 아니므로 본문에서만 편집할 수 있습니다."
           }
         }
       }
     },
-    "The properties of “%@” couldn’t be changed: %@.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%1$@”의 속성을 변경할 수 없습니다: %2$@."
+    "The properties of “%@” couldn’t be changed. %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”의 속성을 변경할 수 없습니다. %2$@"
           }
         }
       }
     },
-    "The secure connection to %@ failed. Check its HTTPS certificate.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@에 대한 보안 연결에 실패했습니다. HTTPS 인증서를 확인하십시오."
+    "The properties of “%@” couldn’t be changed: %@." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@”의 속성을 변경할 수 없습니다: %2$@."
           }
         }
       }
     },
-    "The server answered %lld%@.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버 응답: %1$lld%2$@."
+    "The quick brown fox jumps over the lazy dog. 다람쥐 헌 쳇바퀴에 타고파." : {},
+    "The secure connection to %@ failed. Check its HTTPS certificate." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에 대한 보안 연결에 실패했습니다. HTTPS 인증서를 확인하십시오."
           }
         }
       }
     },
-    "The server has no vaults yet.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버에 아직 보관함이 없습니다."
+    "The server answered %lld%@." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버 응답: %1$lld%2$@."
           }
         }
       }
     },
-    "The server refused the access token. Check that it matches the server’s ANDESITE_API_TOKEN.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버가 액세스 토큰을 거부했습니다. 서버의 ANDESITE_API_TOKEN과 일치하는지 확인하십시오."
+    "The server has no vaults yet." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버에 아직 보관함이 없습니다."
           }
         }
       }
     },
-    "The server refused this token.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버가 이 토큰을 거부했습니다."
+    "The server refused the access token. Check that it matches the server’s ANDESITE_API_TOKEN." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 액세스 토큰을 거부했습니다. 서버의 ANDESITE_API_TOKEN과 일치하는지 확인하십시오."
           }
         }
       }
     },
-    "The sync setting couldn’t be saved.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "동기화 설정을 저장할 수 없습니다."
+    "The server refused this token." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버가 이 토큰을 거부했습니다."
           }
         }
       }
     },
-    "The token could not be saved in the Keychain. %@": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "토큰을 키체인에 저장할 수 없습니다. %@"
+    "The sync setting couldn’t be saved." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화 설정을 저장할 수 없습니다."
           }
         }
       }
     },
-    "The token must be 64 hexadecimal digits (0–9, a–f), the server’s ANDESITE_API_TOKEN.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "토큰은 서버의 ANDESITE_API_TOKEN인 16진수 64자리(0–9, a–f)여야 합니다."
+    "The token could not be saved in the Keychain. %@" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "토큰을 키체인에 저장할 수 없습니다. %@"
           }
         }
       }
     },
-    "The vault stays on the server. Changes not yet synced are lost.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함은 서버에 남아 있습니다. 아직 동기화되지 않은 변경 사항은 사라집니다."
+    "The token must be 64 hexadecimal digits (0–9, a–f), the server’s ANDESITE_API_TOKEN." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "토큰은 서버의 ANDESITE_API_TOKEN인 16진수 64자리(0–9, a–f)여야 합니다."
           }
         }
       }
     },
-    "There is already a vault named “%@”.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@”(이)라는 이름의 보관함이 이미 있습니다."
+    "The vault stays on the server. Changes not yet synced are lost." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함은 서버에 남아 있습니다. 아직 동기화되지 않은 변경 사항은 사라집니다."
           }
         }
       }
     },
-    "This document changed outside Andesite. Your edits are kept here until you choose.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 문서가 Andesite 외부에서 변경되었습니다. 선택할 때까지 편집 내용은 여기에 유지됩니다."
+    "There is already a vault named “%@”." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”(이)라는 이름의 보관함이 이미 있습니다."
           }
         }
       }
     },
-    "This document was removed from the vault. Save to recreate it.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 문서가 보관함에서 제거되었습니다. 저장하면 다시 만들어집니다."
+    "This document changed outside Andesite. Your edits are kept here until you choose." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 문서가 Andesite 외부에서 변경되었습니다. 선택할 때까지 편집 내용은 여기에 유지됩니다."
           }
         }
       }
     },
-    "This note isn’t indexed yet.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 노트는 아직 색인되지 않았습니다."
+    "This document was removed from the vault. Save to recreate it." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 문서가 보관함에서 제거되었습니다. 저장하면 다시 만들어집니다."
           }
         }
       }
     },
-    "This note may have been deleted, or not indexed yet.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 노트가 삭제되었거나 아직 색인되지 않았을 수 있습니다."
+    "This note isn’t indexed yet." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 노트는 아직 색인되지 않았습니다."
           }
         }
       }
     },
-    "This server keeps several vaults. Choose the one this vault matches.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 서버에는 여러 보관함이 있습니다. 이 보관함에 해당하는 보관함을 선택하십시오."
+    "This note may have been deleted, or not indexed yet." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 노트가 삭제되었거나 아직 색인되지 않았을 수 있습니다."
           }
         }
       }
     },
-    "This vault is kept on this device only.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 보관함은 이 기기에만 보관됩니다."
+    "This server keeps several vaults. Choose the one this vault matches." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 서버에는 여러 보관함이 있습니다. 이 보관함에 해당하는 보관함을 선택하십시오."
           }
         }
       }
     },
-    "This vault lives on %@ and syncs as notes change.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 보관함은 %@에 있으며 노트가 변경될 때 동기화됩니다."
+    "This vault is kept on this device only." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 보관함은 이 기기에만 보관됩니다."
           }
         }
       }
     },
-    "Title": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "제목"
+    "This vault lives on %@ and syncs as notes change." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 보관함은 %@에 있으며 노트가 변경될 때 동기화됩니다."
           }
         }
       }
     },
-    "Try Again": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다시 시도"
+    "Title" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "제목"
           }
         }
       }
     },
-    "Turn Off Sync": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "동기화 끄기"
+    "Try Again" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도"
           }
         }
       }
     },
-    "Turning off sync keeps every note, here and on the server.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "동기화를 꺼도 여기와 서버의 모든 노트가 유지됩니다."
+    "Turn Off Sync" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화 끄기"
           }
         }
       }
     },
-    "Unresolved Links": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "확인되지 않은 링크"
+    "Turning off sync keeps every note, here and on the server." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동기화를 꺼도 여기와 서버의 모든 노트가 유지됩니다."
           }
         }
       }
     },
-    "Unresolved links": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "확인되지 않은 링크"
+    "Unresolved Links" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인되지 않은 링크"
           }
         }
       }
     },
-    "Untitled heading": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이름 없는 제목"
+    "Unresolved links" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "확인되지 않은 링크"
           }
         }
       }
     },
-    "Updating": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "업데이트 중"
+    "Untitled heading" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이름 없는 제목"
           }
         }
       }
     },
-    "Use Version on Disk": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "디스크의 버전 사용"
+    "Updating" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트 중"
           }
         }
       }
     },
-    "Use an https:// address, or http:// for this Mac only (localhost or 127.0.0.1), with no path after the port.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "https:// 주소를 사용하십시오. http://는 이 Mac(localhost 또는 127.0.0.1)에서만 사용할 수 있으며, 포트 뒤에 경로가 없어야 합니다."
+    "Use Version on Disk" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "디스크의 버전 사용"
           }
         }
       }
     },
-    "Vault": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함"
+    "Use an https:// address, or http:// for this Mac only (localhost or 127.0.0.1), with no path after the port." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https:// 주소를 사용하십시오. http://는 이 Mac(localhost 또는 127.0.0.1)에서만 사용할 수 있으며, 포트 뒤에 경로가 없어야 합니다."
           }
         }
       }
     },
-    "Vault on server": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "서버의 보관함"
+    "Vault" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함"
           }
         }
       }
     },
-    "Vault: %@. Switch Vault": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함: %@. 보관함 전환"
+    "Vault on server" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서버의 보관함"
           }
         }
       }
     },
-    "Vaults": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함"
+    "Vault: %@. Switch Vault" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함: %@. 보관함 전환"
           }
         }
       }
     },
-    "Waiting for the vault to be indexed…": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "보관함 색인을 기다리는 중…"
+    "Vaults" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함"
           }
         }
       }
     },
-    "While Andesite is open, a server vault syncs as you write. In the background, iOS decides when there is time; it always catches up when you come back.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Andesite가 열려 있는 동안 서버 보관함은 작성하는 대로 동기화됩니다. 백그라운드에서는 iOS가 시점을 결정하며, 다시 돌아오면 항상 최신 상태로 맞춥니다."
+    "Waiting for the vault to be indexed…" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보관함 색인을 기다리는 중…"
           }
         }
       }
     },
-    "Written in the text": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "본문에 작성됨"
+    "While Andesite is open, a server vault syncs as you write. In the background, iOS decides when there is time; it always catches up when you come back." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andesite가 열려 있는 동안 서버 보관함은 작성하는 대로 동기화됩니다. 백그라운드에서는 iOS가 시점을 결정하며, 다시 돌아오면 항상 최신 상태로 맞춥니다."
           }
         }
       }
     },
-    "Z to A": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Z부터 A 순으로"
+    "Written in the text" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "본문에 작성됨"
           }
         }
       }
     },
-    "Zoom to Fit": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "화면에 맞게 확대/축소"
+    "Z to A" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Z부터 A 순으로"
           }
         }
       }
     },
-    "add": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "추가"
+    "Zoom to Fit" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면에 맞게 확대/축소"
           }
         }
       }
     },
-    "both": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "양방향"
+    "add" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가"
           }
         }
       }
     },
-    "linked from": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "링크됨"
+    "both" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "양방향"
           }
         }
       }
     },
-    "links to": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "링크함"
+    "linked from" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크됨"
           }
         }
       }
     },
-    "none": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "없음"
+    "links to" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크함"
           }
         }
       }
     },
-    "tag": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "태그"
+    "none" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "없음"
           }
         }
       }
     },
-    "this vault": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "이 보관함"
+    "tag" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그"
           }
         }
       }
     },
-    "“%@” could not be saved.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@”을(를) 저장할 수 없습니다."
+    "this vault" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 보관함"
           }
         }
       }
     },
-    "“%@” isn’t in the graph. It may have been deleted, or not indexed yet.": {
-      "localizations": {
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "“%@”이(가) 그래프에 없습니다. 삭제되었거나 아직 색인되지 않았을 수 있습니다."
+    "“%@”" : {},
+    "“%@” could not be saved." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”을(를) 저장할 수 없습니다."
+          }
+        }
+      }
+    },
+    "“%@” isn’t in the graph. It may have been deleted, or not indexed yet." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”이(가) 그래프에 없습니다. 삭제되었거나 아직 색인되지 않았을 수 있습니다."
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
