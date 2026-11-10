@@ -174,7 +174,7 @@ public struct SegnoMarkdownEditor: View {
             ),
             header: header,
             onTextView: { [tagPills, navigator] textView in
-                textView.inputAccessoryView = MarkdownKeyboardBar(textView: textView)
+                textView.inputAccessoryView = isEditable ? MarkdownKeyboardBar(textView: textView) : nil
                 textView.smartQuotesType = .no
                 textView.accessibilityLabel = String(localized: "Note text", bundle: .module)
                 tagPills.attach(to: textView)

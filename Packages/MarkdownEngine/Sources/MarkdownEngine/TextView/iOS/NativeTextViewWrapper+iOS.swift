@@ -215,7 +215,14 @@ public struct NativeTextViewWrapper: UIViewRepresentable {
             let fullRange = NSRange(location: 0, length: (textView.string as NSString).length)
             if fullRange.length > 0 { coordinator.restyleParagraphs([fullRange], in: textView) }
         }
-        if textView.isEditable != isEditable { textView.isEditable = isEditable }
+        if textView.isEditable != isEditable {
+            textView.resignFirstResponder()
+            textView.isEditable = isEditable
+            // Let the embedder update editing-only accessories without
+            // replacing the editor, its selection, or its undo history.
+            onTextView?(textView)
+            textView.reloadInputViews()
+        }
         textView.tintColor = coordinator.resolvedCaretColor ?? coordinator.configuration.theme.bodyText
 
         let fontChanged = coordinator.fontName != fontName || coordinator.fontSize != fontSize
