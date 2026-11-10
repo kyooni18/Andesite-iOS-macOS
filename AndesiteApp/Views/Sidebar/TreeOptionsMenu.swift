@@ -32,6 +32,7 @@ struct TreeOptionsMenu: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
+        .modifier(IconHoverFill())
         .help("Sort and Filter")
     }
 }

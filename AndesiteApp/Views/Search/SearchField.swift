@@ -66,6 +66,7 @@ struct SearchField: View {
             .buttonStyle(.plain)
             .menuIndicator(.hidden)
             .fixedSize()
+            .modifier(IconHoverFill())
             .help("Search Options")
         }
         .padding(.horizontal, 10)

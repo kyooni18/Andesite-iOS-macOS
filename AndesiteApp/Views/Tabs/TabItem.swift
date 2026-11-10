@@ -31,6 +31,12 @@ struct TabItem: View {
                     .overlay(TabShape(closed: false).stroke(Color(nsColor: .separatorColor), lineWidth: 1))
             } else if isHovering {
                 TabShape().fill(Color.primary.opacity(0.05))
+            } else {
+                // A hairline between inactive tabs, so each reads as one.
+                Rectangle().fill(Color(nsColor: .separatorColor))
+                    .frame(width: 1, height: 14)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.trailing, TabShape.flare)
             }
         }
         // Neighbouring tabs overlap by their flares.

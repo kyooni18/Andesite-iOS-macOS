@@ -21,3 +21,15 @@ struct PlainIconButton: View {
         .help(help)
     }
 }
+
+/// The same faint hover fill for icon-sized menus and links, which can't
+/// be a `PlainIconButton`.
+struct IconHoverFill: ViewModifier {
+    @State private var isHovering = false
+
+    func body(content: Content) -> some View {
+        content
+            .background(RoundedRectangle(cornerRadius: 5).fill(Color.primary.opacity(isHovering ? 0.08 : 0)))
+            .onHover { isHovering = $0 }
+    }
+}

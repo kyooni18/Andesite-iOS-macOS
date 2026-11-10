@@ -24,7 +24,7 @@ struct TitleField: View {
             .submitLabel(.done)
             #endif
             #if os(macOS)
-            .padding(.horizontal, 21)
+            .padding(.horizontal, 16)
             #else
             .padding(.horizontal, 16)
             #endif

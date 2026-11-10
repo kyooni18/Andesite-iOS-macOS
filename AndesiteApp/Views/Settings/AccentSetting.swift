@@ -68,11 +68,29 @@ private struct AppAccent: ViewModifier {
     @AppStorage(AccentChoice.customKey) private var custom = StoredColor(.gray)
 
     func body(content: Content) -> some View {
+        #if os(macOS)
+        let color = choice == .andesite ? AndesiteTone.color : choice.color(custom: custom.color)
+        #else
         let color = choice.color(custom: custom.color)
+        #endif
         // The editor draws its own accents (tag pills) in AppKit.
         content.tint(color).environment(\.markdownAccentColor, color)
     }
 }
+
+#if os(macOS)
+/// Andesite's warm grey where it is text or a control (the current outline
+/// heading, tag pills, the selection): #CFC7BC on dark backgrounds, a deeper
+/// shade of it on light ones, where the light grey can't be read. The iOS
+/// app has the same pair.
+enum AndesiteTone {
+    static let color = Color(nsColor: NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            ? NSColor(srgbRed: 0xCF / 255, green: 0xC7 / 255, blue: 0xBC / 255, alpha: 1)
+            : NSColor(srgbRed: 0x7A / 255, green: 0x6E / 255, blue: 0x60 / 255, alpha: 1)
+    })
+}
+#endif
 
 /// The Settings controls for the accent colour.
 struct AccentSettingRow: View {

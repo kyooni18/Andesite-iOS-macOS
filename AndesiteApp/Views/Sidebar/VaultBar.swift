@@ -15,6 +15,7 @@ struct VaultBar: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .modifier(IconHoverFill())
             .help("Settings")
         }
         .padding(.leading, 14)

@@ -4,6 +4,7 @@ import SwiftUI
 /// window controls: the tabs sitting on the strip's bottom edge, a button
 /// for an empty tab, and at the right end a menu of all tabs.
 struct TabBar: View {
+    private static let newTabID = "new-tab"
 
     @Environment(VaultModel.self) private var model
     /// Set only while the sidebar is hidden, so it can be shown again.
@@ -18,18 +19,25 @@ struct TabBar: View {
                     .frame(height: TabItem.height)
                     .padding(.leading, TitleRow.controlsWidth)
             }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .bottom, spacing: 0) {
-                    ForEach(Array(model.tabs.enumerated()), id: \.element.id) { index, tab in
-                        TabItem(tab: tab, number: index + 1, isActive: tab.id == model.activeTabID)
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .bottom, spacing: 0) {
+                        ForEach(Array(model.tabs.enumerated()), id: \.element.id) { index, tab in
+                            TabItem(tab: tab, number: index + 1, isActive: tab.id == model.activeTabID)
+                                .id(tab.id)
+                        }
+                        PlainIconButton(systemImage: "plus", help: "New Tab (⌘T)", action: model.newTab)
+                            .frame(height: TabItem.height)
+                            .padding(.leading, 2)
+                            .id(Self.newTabID)
                     }
-                    PlainIconButton(systemImage: "plus", help: "New Tab (⌘T)", action: model.newTab)
-                        .frame(height: TabItem.height)
-                        .padding(.leading, 2)
+                    .padding(.leading, 4)
                 }
-                .padding(.leading, 4)
+                .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+                // With more tabs than fit, the active one is never left cut off.
+                .onChange(of: model.activeTabID, initial: true) { reveal(with: proxy) }
+                .onChange(of: model.tabs.count) { reveal(with: proxy) }
             }
-            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             PlainIconButton(systemImage: "point.3.connected.trianglepath.dotted", help: "Open Graph (⌥⌘G)") {
                 model.openGraph()
             }
@@ -51,6 +59,18 @@ struct TabBar: View {
         }
         // A tone of its own, so the active tab (the editor's colour) stands out.
         .background(Color.primary.opacity(0.045))
+    }
+}
+
+extension TabBar {
+    /// Scrolls the strip just far enough to show the active tab (and "+",
+    /// after the last one), once the strip has laid out a tab just added.
+    private func reveal(with proxy: ScrollViewProxy) {
+        DispatchQueue.main.async {
+            guard let id = model.activeTabID else { return }
+            let target = id == model.tabs.last?.id ? AnyHashable(Self.newTabID) : AnyHashable(id)
+            withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(target) }
+        }
     }
 }
 
@@ -82,6 +102,7 @@ private struct TabListMenu: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .fixedSize()
+        .modifier(IconHoverFill())
         .help("All Tabs")
     }
 }

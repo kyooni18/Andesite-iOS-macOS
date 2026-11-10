@@ -28,20 +28,32 @@ struct SidebarModePicker: View {
     var body: some View {
         HStack(spacing: 2) {
             ForEach(SidebarMode.allCases, id: \.self) { option in
-                Button {
-                    mode = option
-                } label: {
-                    Image(systemName: option.systemImage)
-                        .font(.system(size: 13))
-                        .foregroundStyle(mode == option ? .primary : .secondary)
-                        .frame(width: 28, height: 24)
-                        .background(RoundedRectangle(cornerRadius: 5)
-                            .fill(Color.primary.opacity(mode == option ? 0.1 : 0)))
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .help(option.help)
+                ModeButton(option: option, isSelected: mode == option) { mode = option }
             }
+        }
+    }
+
+    private struct ModeButton: View {
+        let option: SidebarMode
+        let isSelected: Bool
+        let action: () -> Void
+        @State private var isHovering = false
+
+        var body: some View {
+            Button(action: action) {
+                Image(systemName: option.systemImage)
+                    .font(.system(size: 13))
+                    .foregroundStyle(isSelected ? .primary : .secondary)
+                    .frame(width: 28, height: 24)
+                    .background(RoundedRectangle(cornerRadius: 5)
+                        .fill(Color.primary.opacity(isSelected ? 0.1 : isHovering ? 0.06 : 0)))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .onHover { isHovering = $0 }
+            .help(option.help)
+            .accessibilityLabel(option.help)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
     }
 }

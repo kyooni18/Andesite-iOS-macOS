@@ -50,7 +50,7 @@ struct VaultMenu: View {
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.system(size: 10, weight: .medium))
                     .foregroundStyle(.secondary)
-                Text(model.vaultName ?? "Open Vault…")
+                Text(model.vaultName ?? String(localized: "Open Vault…"))
                     .font(.system(size: 13))
                     .lineLimit(1)
             }

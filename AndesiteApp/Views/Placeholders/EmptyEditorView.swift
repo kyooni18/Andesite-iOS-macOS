@@ -6,7 +6,7 @@ struct EmptyEditorView: View {
     let createDocument: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 0) {
             if model.vaultURL != nil {
                 ActionRow(title: "New Document", shortcut: "⌘N", action: createDocument)
                 ActionRow(title: "Open Another Vault…", shortcut: "⌘O") { VaultPicker.openVault(in: model) }
@@ -25,6 +25,7 @@ private struct ActionRow: View {
     let title: LocalizedStringKey
     let shortcut: String?
     let action: () -> Void
+    @State private var isHovering = false
 
     var body: some View {
         Button(action: action) {
@@ -37,9 +38,13 @@ private struct ActionRow: View {
             }
             .font(.system(size: 13))
             .frame(width: 220)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(RoundedRectangle(cornerRadius: 5).fill(Color.primary.opacity(isHovering ? 0.06 : 0)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(isHovering ? .primary : .secondary)
+        .onHover { isHovering = $0 }
     }
 }
