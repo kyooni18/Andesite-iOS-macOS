@@ -43,6 +43,8 @@ final class VaultModel {
     let sidebar = SidebarMemory()
     /// The open vault's preferences, kept in its `.andesite` folder.
     let settings = VaultSettings()
+    /// The open vault's bookmarks (Obsidian's `bookmarks.json`).
+    let bookmarks = BookmarksModel()
     /// The folder selected in the sidebar (vault-relative, no trailing
     /// slash). Selecting one opens nothing; new items go into it.
     var selectedFolder: String?
@@ -404,6 +406,8 @@ final class VaultModel {
             settings.attach(to: URL(fileURLWithPath: path))
             sync.onApplied = { [weak self] in Task { await self?.reloadDocuments() } }
             sync.attach(vault, key: path)
+            bookmarks.attach(vault)
+            bookmarks.onError = { [weak self] in self?.errorMessage = $0 }
             if remembersVault {
                 VaultBookmark.remember(url)
                 recentVaults = VaultBookmark.recent()
@@ -435,6 +439,7 @@ final class VaultModel {
         let vault = self.vault
         self.vault = nil
         sync.detach()
+        bookmarks.attach(nil)
         session = nil
         documents = []
         files = []
@@ -480,6 +485,8 @@ final class VaultModel {
                 emptyFolders = emptyFolders.filter { folder in !all.contains { $0.path.hasPrefix(folder + "/") } }
                 indexState = .ready
                 for document in tabs.compactMap(\.document) { await reconcile(document.id) }
+                // Moves (here, by sync or outside) also move bookmarks.
+                await bookmarks.reload()
                 indexGeneration += 1
             } catch VaultRuntimeError.indexNotReady {
                 // The watcher reports `.indexReady` when the first scan ends.

@@ -26,6 +26,12 @@ struct DocumentTreeContextMenu: View {
         Button("New Document Here") { model.beginNewItem(.document, in: folder) }
         Button("New Folder Here") { model.beginNewItem(.folder, in: folder) }
         Divider()
+        if node.isFolder ? model.bookmarks.bookmark(forFolder: path) != nil : model.bookmarks.bookmark(forFile: path) != nil {
+            Button("Remove Bookmark") { toggleBookmark() }
+        } else {
+            Button("Bookmark") { toggleBookmark() }
+        }
+        Divider()
         Button("Rename") { model.renamingPath = path }
         Button(node.isFolder ? "Move Folder…" : "Move…") { present(.move(path: path)) }
         Divider()
@@ -34,6 +40,10 @@ struct DocumentTreeContextMenu: View {
             Divider()
             Button("Collapse All", action: collapseAll)
         }
+    }
+
+    private func toggleBookmark() {
+        if node.isFolder { model.bookmarks.toggleFolder(path) } else { model.bookmarks.toggleFile(path) }
     }
 
     /// The vault-relative path, without a folder's trailing slash.

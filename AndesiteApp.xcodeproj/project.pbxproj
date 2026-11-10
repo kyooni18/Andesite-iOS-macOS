@@ -50,6 +50,7 @@
 				Platform/VaultPicker.swift,
 				Platform/WindowChrome.swift,
 				Platform/WindowSnapshot.swift,
+				Views/Bookmarks/BookmarksSidebar.swift,
 				Views/ContentView.swift,
 				Views/DetailView.swift,
 				Views/Editor/DocumentEditorView.swift,

@@ -2,12 +2,13 @@ import SwiftUI
 
 /// What the sidebar shows.
 enum SidebarMode: String, CaseIterable {
-    case files, search
+    case files, search, bookmarks
 
     var systemImage: String {
         switch self {
         case .files: "folder"
         case .search: "magnifyingglass"
+        case .bookmarks: "bookmark"
         }
     }
 
@@ -15,11 +16,12 @@ enum SidebarMode: String, CaseIterable {
         switch self {
         case .files: String(localized: "Files")
         case .search: String(localized: "Search")
+        case .bookmarks: String(localized: "Bookmarks")
         }
     }
 }
 
-/// The Files / Search switch beside the window controls.
+/// The Files / Search / Bookmarks switch beside the window controls.
 struct SidebarModePicker: View {
     @Binding var mode: SidebarMode
 

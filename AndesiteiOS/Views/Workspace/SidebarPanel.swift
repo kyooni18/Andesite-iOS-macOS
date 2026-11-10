@@ -3,7 +3,7 @@ import UniformTypeIdentifiers
 import AndesiteCore
 
 /// The left sidebar: new note, new folder and the sort order on top, then
-/// search, recent notes and the vault's files as a tree; the vault (a menu
+/// search, recent notes, bookmarks and the vault's files as a tree; the vault (a menu
 /// to switch, with the vault's actions) and Settings at the bottom.
 struct SidebarPanel: View {
     @Environment(AppState.self) private var state
@@ -26,6 +26,7 @@ struct SidebarPanel: View {
                         SearchResultsList(query: sidebar.searchQuery)
                     } else {
                         RecentNotesSection()
+                        BookmarksSection()
                         Section {
                             DocumentTreeRows(
                                 rows: DocumentTree.visibleRows(model.tree(tree.options), expanded: sidebar.expandedFolders),
@@ -50,7 +51,10 @@ struct SidebarPanel: View {
                 .padding(.bottom, 8)
             }
             .overlay { if model.indexState == .indexing && model.documents.isEmpty { IndexingView() } }
-            .refreshable { await model.refreshFromDisk() }
+            .refreshable {
+                await model.refreshFromDisk()
+                await model.bookmarks.reload()
+            }
             .dropDestination(for: URL.self) { urls, _ in
                 Task { await model.importItems(urls, into: "") }
                 return !urls.isEmpty
@@ -63,6 +67,12 @@ struct SidebarPanel: View {
         .padding(.bottom, Self.windowBottomInset ?? safeArea.bottom)
         .padding(.leading, safeArea.leading)
         .background(.background)
+        .bookmarkPrompts()
+        // An opened search bookmark shows its results here.
+        .onChange(of: model.bookmarks.sidebarRequest) { _, request in
+            if case .files = request { sidebar.searchQuery = "" }
+            model.bookmarks.sidebarRequest = nil
+        }
         .fileImporter(isPresented: $importsFiles, allowedContentTypes: [.item, .folder], allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result else { return }
             Task { await model.importItems(urls, into: model.currentFolder) }
@@ -111,6 +121,7 @@ struct SidebarPanel: View {
                 .autocorrectionDisabled()
                 .submitLabel(.search)
             if !text.wrappedValue.isEmpty {
+                searchBookmarkButton(text.wrappedValue)
                 Button { text.wrappedValue = "" } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
                 }
@@ -129,6 +140,19 @@ struct SidebarPanel: View {
         .animation(.easeInOut(duration: 0.18), value: searchFocused)
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
+    }
+
+    /// Bookmarks the search (or removes its bookmark), as in Obsidian.
+    private func searchBookmarkButton(_ query: String) -> some View {
+        let query = query.trimmingCharacters(in: .whitespaces)
+        let existing = model.bookmarks.list.all.first { $0.kind == .search && $0.query == query }
+        return Button {
+            if let existing { model.bookmarks.remove(existing) } else { model.bookmarks.add(.search(query)) }
+        } label: {
+            Image(systemName: existing == nil ? "bookmark" : "bookmark.fill").foregroundStyle(.secondary)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(existing == nil ? "Bookmark This Search" : "Remove Bookmark")
     }
 
     // MARK: Footer

@@ -27,9 +27,25 @@ struct OutlineSection: View {
                                 .padding(.leading, CGFloat(heading.depth) * 12)
                         }
                         .help("Line \(heading.line)")
+                        .contextMenu { headingMenu(heading) }
                     }
                 }
             }
+        }
+    }
+
+    /// Bookmarks the heading, as Obsidian's "Bookmark this heading".
+    @ViewBuilder private func headingMenu(_ heading: NoteAnalysis.Heading) -> some View {
+        let subpath = "#" + heading.title
+        if model.bookmarks.bookmark(forFile: document.path, subpath: subpath) != nil {
+            Button { model.bookmarks.toggleFile(document.path, subpath: subpath) } label: {
+                Label("Remove Bookmark", systemImage: "bookmark.slash")
+            }
+        } else {
+            Button { model.bookmarks.toggleFile(document.path, subpath: subpath) } label: {
+                Label("Bookmark Heading", systemImage: "bookmark")
+            }
+            .disabled(heading.title.isEmpty)
         }
     }
 }

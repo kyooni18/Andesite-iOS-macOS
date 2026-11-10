@@ -112,6 +112,13 @@ struct NodeActions: View {
             } label: { Label("New Note Here", systemImage: "square.and.pencil") }
             Button { model.beginNewItem(.folder, in: path) } label: { Label("New Folder Here", systemImage: "folder.badge.plus") }
         }
+        let isBookmarked = node.isFolder ? model.bookmarks.bookmark(forFolder: path) != nil
+                                         : model.bookmarks.bookmark(forFile: path) != nil
+        Button {
+            if node.isFolder { model.bookmarks.toggleFolder(path) } else { model.bookmarks.toggleFile(path) }
+        } label: {
+            Label(isBookmarked ? "Remove Bookmark" : "Bookmark", systemImage: isBookmarked ? "bookmark.slash" : "bookmark")
+        }
         Button { model.renamingPath = path } label: { Label("Rename", systemImage: "pencil") }
         Button { state.movingPath = path } label: { Label("Move…", systemImage: "folder") }
         if !node.isFolder, let url = model.fileURL(path) {
@@ -119,6 +126,56 @@ struct NodeActions: View {
         }
         Divider()
         Button(role: .destructive) { model.deletionRequest = path } label: { Label("Delete", systemImage: "trash") }
+    }
+}
+
+// MARK: Bookmarks
+
+/// The vault's bookmarks, between the recent notes and the files (shown
+/// once there are any; notes, folders and headings are bookmarked from
+/// their menus).
+struct BookmarksSection: View {
+    @Environment(AppState.self) private var state
+    @Environment(VaultModel.self) private var model
+
+    var body: some View {
+        if !model.bookmarks.isEmpty {
+            Section {
+                BookmarkRows { bookmark, inNewTab in
+                    Task {
+                        await model.openBookmark(bookmark, inNewTab: inNewTab)
+                        if bookmark.kind == .file || bookmark.kind == .graph { state.showEditor() }
+                    }
+                }
+                .padding(.horizontal, -6)
+            } header: {
+                HStack {
+                    Text("Bookmarks")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    Menu {
+                        Button { model.bookmarks.isCreatingGroup = true } label: {
+                            Label("New Group", systemImage: "folder.badge.plus")
+                        }
+                        Button { model.bookmarks.expandedGroups = [] } label: {
+                            Label("Collapse All", systemImage: "arrow.down.right.and.arrow.up.left")
+                        }
+                        .disabled(model.bookmarks.expandedGroups.isEmpty)
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                            .frame(width: 44, height: 28)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Bookmark Actions")
+                }
+                .padding(.leading, 8)
+                .padding(.top, 16)
+                .padding(.bottom, 4)
+            }
+        }
     }
 }
 

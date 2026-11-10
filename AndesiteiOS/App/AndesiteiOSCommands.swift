@@ -20,6 +20,9 @@ struct AndesiteiOSCommands: Commands {
             Button("Save") { Task { await state.model.save() } }
                 .keyboardShortcut("s")
                 .disabled(state.model.openDocument == nil)
+            Button(state.model.isBookmarked() ? "Remove Bookmark" : "Bookmark") { state.model.toggleBookmark() }
+                .keyboardShortcut("d")
+                .disabled(!state.model.canBookmark())
         }
         CommandMenu("Go") {
             Button("Back") { state.model.goBack() }

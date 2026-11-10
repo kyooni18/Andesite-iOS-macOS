@@ -25,7 +25,7 @@ struct SearchSidebar: View {
                         allCollapsed: !results.isEmpty && collapsed.count == results.count,
                         setAllCollapsed: { collapsed = $0 ? Set(results.map(\.entryID)) : [] })
             if !trimmedQuery.isEmpty {
-                SearchSummary(count: results.count, sort: $sort)
+                SearchSummary(count: results.count, query: trimmedQuery, sort: $sort)
             }
             ActivityLine(isActive: isSearching)
             Divider()

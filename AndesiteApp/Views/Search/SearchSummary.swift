@@ -39,7 +39,10 @@ extension TextSearchResult {
 
 /// The result count and the sort order, under the search field.
 struct SearchSummary: View {
+    @Environment(VaultModel.self) private var model
     let count: Int
+    /// The search, which can be bookmarked.
+    let query: String
     @Binding var sort: SearchSort
 
     var body: some View {
@@ -51,6 +54,7 @@ struct SearchSummary: View {
                 .frame(height: 22)
                 .background(RoundedRectangle(cornerRadius: 5).fill(Color.primary.opacity(0.07)))
             Spacer(minLength: 0)
+            bookmarkButton
             Menu {
                 Picker("Sort", selection: $sort) {
                     ForEach(SearchSort.allCases) { Text($0.title).tag($0) }
@@ -75,5 +79,21 @@ struct SearchSummary: View {
         }
         .padding(.horizontal, 10)
         .padding(.bottom, 6)
+    }
+
+    /// Bookmarks the search (or removes its bookmark), as in Obsidian.
+    private var bookmarkButton: some View {
+        let existing = model.bookmarks.list.all.first { $0.kind == .search && $0.query == query }
+        return Button {
+            if let existing { model.bookmarks.remove(existing) } else { model.bookmarks.add(.search(query)) }
+        } label: {
+            Image(systemName: existing == nil ? "bookmark" : "bookmark.fill")
+                .font(.system(size: 11.5))
+                .foregroundStyle(.secondary)
+                .frame(width: 22, height: 22)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(existing == nil ? "Bookmark This Search" : "Remove Bookmark")
     }
 }

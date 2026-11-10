@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// File menu: New Document (⌘N), Open Vault (⌘O), New Tab (⌘T), Close Tab (⌘W), Save (⌘S).
+/// File menu: New Document (⌘N), Open Vault (⌘O), New Tab (⌘T), Close Tab (⌘W),
+/// Bookmark (⌘D), Save (⌘S).
 /// View menu: Show/Hide Inspector (⌥⌘I), Graph (⌥⌘G), Local Graph (⇧⌥⌘G).
 /// Window menu: Back (⌘[), Forward (⌘]), and switch tabs with ⌘1–⌘9.
 struct AndesiteCommands: Commands {
@@ -25,6 +26,10 @@ struct AndesiteCommands: Commands {
             Button("Close Tab") { model.requestCloseTab() }
                 .keyboardShortcut("w")
                 .disabled(model.tabs.isEmpty)
+            Divider()
+            Button(model.isBookmarked() ? "Remove Bookmark" : "Bookmark") { model.toggleBookmark() }
+                .keyboardShortcut("d")
+                .disabled(!model.canBookmark())
             Divider()
             Button("Save") { Task { await model.save() } }
                 .keyboardShortcut("s")

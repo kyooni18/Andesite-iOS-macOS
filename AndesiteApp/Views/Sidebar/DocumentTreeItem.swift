@@ -33,6 +33,7 @@ struct DocumentTreeItem: View {
                     .padding(.vertical, 4)
             }
             .dropDestination(for: String.self) { paths, _ in
+                let paths = paths.filter { !BookmarkDrag.isBookmark($0) }
                 guard row.node.isFolder else { return false }
                 Task { for dragged in paths { await model.move(dragged, intoFolder: path) } }
                 return !paths.isEmpty

@@ -39,6 +39,17 @@ struct TabItem: View {
         .zIndex(isActive ? 1 : 0)
         .onTapGesture { model.activateTab(tab.id) }
         .onHover { isHovering = $0 }
+        .contextMenu {
+            if model.canBookmark(tab) {
+                Button(model.isBookmarked(tab) ? "Remove Bookmark" : "Bookmark") { model.toggleBookmark(for: tab) }
+                Divider()
+            }
+            Button("Close Tab") { model.requestCloseTab(tab.id) }
+            Button("Close Other Tabs") {
+                for other in model.tabs where other.id != tab.id { model.requestCloseTab(other.id) }
+            }
+            .disabled(model.tabs.count < 2)
+        }
         .help(number <= 9 ? "\(tab.document?.path ?? tab.title)  ⌘\(number)" : tab.document?.path ?? tab.title)
     }
 

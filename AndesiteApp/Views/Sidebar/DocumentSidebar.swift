@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The sidebar: its header row beside the window controls, the Files or
-/// Search view, and the vault bar at the bottom.
+/// The sidebar: its header row beside the window controls, the Files,
+/// Search or Bookmarks view, and the vault bar at the bottom.
 struct DocumentSidebar: View {
     @Environment(VaultModel.self) private var model
     let present: (SidebarSheet) -> Void
@@ -23,6 +23,8 @@ struct DocumentSidebar: View {
                     }
                 case .search:
                     SearchSidebar()
+                case .bookmarks:
+                    BookmarksSidebar()
                 }
             }
             .transition(.opacity)
@@ -33,5 +35,15 @@ struct DocumentSidebar: View {
         }
         // A clicked tag shows its notes in the search view.
         .onChange(of: model.tagFilter) { _, tag in if tag != nil { mode = .search } }
+        // An opened folder or search bookmark shows it in the tree or the search.
+        .onChange(of: model.bookmarks.sidebarRequest) { _, request in
+            switch request {
+            case .files: mode = .files
+            case .search: mode = .search
+            case nil: break
+            }
+            model.bookmarks.sidebarRequest = nil
+        }
+        .bookmarkPrompts()
     }
 }

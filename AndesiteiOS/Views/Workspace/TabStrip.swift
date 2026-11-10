@@ -132,6 +132,12 @@ private struct TabChip: View {
             state.showEditor()
         }
         .contextMenu {
+            if model.canBookmark(tab) {
+                let isBookmarked = model.isBookmarked(tab)
+                Button { model.toggleBookmark(for: tab) } label: {
+                    Label(isBookmarked ? "Remove Bookmark" : "Bookmark", systemImage: isBookmarked ? "bookmark.slash" : "bookmark")
+                }
+            }
             Button { model.requestCloseTab(tab.id) } label: { Label("Close Tab", systemImage: "xmark") }
             Button {
                 for other in model.tabs where other.id != tab.id { model.requestCloseTab(other.id) }
@@ -183,6 +189,10 @@ struct NoteMenu: View {
         Menu {
             if let document = model.openDocument {
                 Section(document.title) {
+                    let isBookmarked = model.bookmarks.bookmark(forFile: document.path) != nil
+                    Button { model.bookmarks.toggleFile(document.path) } label: {
+                        Label(isBookmarked ? "Remove Bookmark" : "Bookmark", systemImage: isBookmarked ? "bookmark.slash" : "bookmark")
+                    }
                     Button { model.renamingPath = document.path } label: { Label("Rename", systemImage: "pencil") }
                     Button { state.movingPath = document.path } label: { Label("Move…", systemImage: "folder") }
                     if let url = model.fileURL(document.path) {

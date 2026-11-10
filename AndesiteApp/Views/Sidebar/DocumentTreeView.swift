@@ -92,6 +92,7 @@ struct DocumentTreeView: View {
     }
 
     private func moveItems(_ paths: [String], into folder: String) -> Bool {
+        let paths = paths.filter { !BookmarkDrag.isBookmark($0) }
         Task { for path in paths { await model.move(path, intoFolder: folder) } }
         return !paths.isEmpty
     }
