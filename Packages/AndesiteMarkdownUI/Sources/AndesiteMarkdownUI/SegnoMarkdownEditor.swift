@@ -1,10 +1,9 @@
 import SwiftUI
-
-#if os(macOS)
-import AppKit
 import MarkdownEngine
 import MarkdownEngineCodeBlocks
 import MarkdownEngineLatex
+#if os(macOS)
+import AppKit
 #elseif os(iOS)
 import UIKit
 #endif
@@ -33,14 +32,17 @@ public struct SegnoMarkdownEditor: View {
 
     @Environment(\.isEnabled) private var isEnabled
 
-    #if os(macOS)
     // Stable per editor, rather than per text value; avoids resetting the selection,
     // the undo history and the scroll position on every keystroke.
     private let imageProvider: AndesiteEmbeddedImageProvider?
     @State private var documentID = UUID().uuidString
+    @StateObject private var styleCache = MarkdownStyleServiceCache()
+    #if os(macOS)
     @State private var editorAccess = MarkdownEditorAccess()
     @StateObject private var codeBlockModel = CodeBlockPresentationModel()
-    @StateObject private var styleCache = MarkdownStyleServiceCache()
+    #elseif os(iOS)
+    @State private var tagPills = TagPillControllerIOS()
+    @Environment(\.markdownAccentColor) private var accentColor
     #endif
 
     public init(
@@ -68,11 +70,9 @@ public struct SegnoMarkdownEditor: View {
         self.codeFontName = codeFontName
         self.rawSourceMode = rawSourceMode
         self.onOpenWikiLink = onOpenWikiLink
-        #if os(macOS)
         self.imageProvider = imageURLForEmbed.map {
             AndesiteEmbeddedImageProvider(resolveURL: $0)
         }
-        #endif
     }
 
     #if os(macOS)
@@ -152,14 +152,53 @@ public struct SegnoMarkdownEditor: View {
             .allowsHitTesting(false)
         }
         #elseif os(iOS)
-        AndesiteTextEditor(text: $text, fontName: fontName, fontSize: fontSize, codeFontName: codeFontName,
-                           isEditable: isEditable && isEnabled, navigator: navigator) { target in
-            switch target {
-            case .wikiLink(let name): onOpenWikiLink?(name)
-            case .tag(let name): onOpenTag?(name)
-            case .embed(let name): onOpenWikiLink?(name)
-            case .url(let url): UIApplication.shared.open(url)
+        // The same engine as on the Mac, hosted in a UITextView.
+        NativeTextViewWrapper(
+            text: Binding(
+                get: { rawSourceMode ? text : AndesiteMarkdownSyntax.forEngine(text) },
+                set: { text = rawSourceMode ? $0 : AndesiteMarkdownSyntax.fromEngine($0) }
+            ),
+            configuration: editorConfiguration,
+            fontName: fontName,
+            fontSize: fontSize,
+            documentId: documentID,
+            isEditable: isEditable && isEnabled,
+            onLinkClick: { target in onOpenWikiLink?(target) },
+            placeholder: prompt.isEmpty ? nil : NSAttributedString(
+                string: prompt,
+                attributes: [.foregroundColor: UIColor.placeholderText,
+                             .font: UIFont(name: fontName, size: fontSize) ?? .systemFont(ofSize: fontSize)]
+            ),
+            header: header,
+            onTextView: { [tagPills, navigator] textView in
+                textView.inputAccessoryView = MarkdownKeyboardBar(textView: textView)
+                textView.smartQuotesType = .no
+                textView.accessibilityLabel = String(localized: "Note text", bundle: .module)
+                tagPills.attach(to: textView)
+                navigator?.attach(to: textView)
+            },
+            onTap: { [tagPills] _, index in
+                guard !rawSourceMode, let onOpenTag, let name = tagPills.tag(at: index) else { return false }
+                onOpenTag(name)
+                return true
+            },
+            onScroll: { [tagPills, navigator] _ in
+                navigator?.scrolled()
+                tagPills.scrolled()
+            },
+            editMenu: { textView, range, suggested in
+                FormatEditMenu.menu(for: textView, suggested: suggested)
+            },
+            keyCommands: FormatEditMenu.keyCommands,
+            onKeyCommand: { textView, command in
+                guard let raw = command.propertyList as? String, let format = MarkdownFormat(rawValue: raw) else { return }
+                EditorFormatting.apply(format, to: textView)
             }
+        )
+        .background(Color(uiColor: .systemBackground))
+        .onChange(of: text) { tagPills.changed() }
+        .onChange(of: accentColor, initial: true) { _, color in
+            tagPills.color = color.map(UIColor.init) ?? .tintColor
         }
         #else
         TextEditor(text: $text)
@@ -168,7 +207,6 @@ public struct SegnoMarkdownEditor: View {
         #endif
     }
 
-    #if os(macOS)
     // Mirrors Segno's editor defaults without importing its document/window UI.
     private var editorConfiguration: MarkdownEditorConfiguration {
         var configuration = MarkdownEditorConfiguration.default
@@ -194,5 +232,5 @@ public struct SegnoMarkdownEditor: View {
         configuration.extensions = [HighlightExtension(), StrikethroughExtension()]
         return configuration
     }
-    #endif
+
 }

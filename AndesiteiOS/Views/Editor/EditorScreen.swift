@@ -2,8 +2,9 @@ import SwiftUI
 import AndesiteCore
 
 /// The active tab's note: a conflict or missing-file notice when needed,
-/// its title, then the Markdown editor (with its formatting bar above the
-/// keyboard). An empty tab shows a start page.
+/// then the Mac's Markdown editor with the title scrolling above the text
+/// (and a formatting bar above the keyboard). An empty tab shows a start
+/// page.
 struct EditorScreen: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
@@ -19,10 +20,10 @@ struct EditorScreen: View {
                     } else if document.isMissing {
                         MissingDocumentBanner()
                     }
-                    TitleField(document: document)
-                        .padding(.top, -8)
-                        .frame(maxWidth: 800)
-                    MarkdownEditor(text: text, openWikiLink: openWikiLink, openTag: { state.tagSheet = $0 },
+                    // The title is part of the scrolling page, above the
+                    // text, as on the Mac.
+                    MarkdownEditor(header: AnyView(TitleField(document: document).environment(model)),
+                                   text: text, openWikiLink: openWikiLink, openTag: { state.tagSheet = $0 },
                                    reveal: model.revealRequest?.documentID == document.id ? model.revealRequest : nil,
                                    didReveal: { model.revealRequest = nil },
                                    onTopLineChange: { inspector.visibleLine = $0 })

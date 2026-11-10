@@ -1,9 +1,11 @@
 #if os(iOS) || os(visionOS)
+import SwiftUI
 import UIKit
 
 /// The editor's text view on iOS: a TextKit 2 `UITextView` carrying the
-/// state the shared coordinator reads from the Mac's `NativeTextView`.
-final class NativeTextView: UITextView {
+/// state the shared coordinator reads from the Mac's `NativeTextView`, so
+/// the same parser, styler, layout fragments and editing logic drive it.
+final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
     var configuration: MarkdownEditorConfiguration = .default
     weak var layoutBridge: LayoutBridge?
     var baseFont: UIFont = .systemFont(ofSize: UIFont.systemFontSize)
@@ -12,36 +14,106 @@ final class NativeTextView: UITextView {
     var linkClickDidNavigate = false
     var tableHorizontalScrollOffsets: [Int: CGFloat] = [:]
     var onPasteImage: ((UIPasteboard) -> String?)?
+    /// A tap on something that isn't a link, a checkbox or text the engine
+    /// knows (a `#tag`, say): return true to take it.
+    var onTap: ((Int) -> Bool)?
+    /// The text insets the embedder asked for; the header adds to the top.
+    var baseInsets: UIEdgeInsets = .zero {
+        didSet { applyInsets() }
+    }
+
+    // MARK: Setup
+
+    init() {
+        // TextKit 2, as on the Mac.
+        super.init(frame: .zero, textContainer: nil)
+        placeholderLabel.numberOfLines = 0
+        placeholderLabel.isUserInteractionEnabled = false
+        addSubview(placeholderLabel)
+        MarkdownTextContainerRegistry.register(self)
+
+        // Links, checkboxes and tags respond to a tap before the caret moves,
+        // as a click does on the Mac.
+        let tap = UITapGestureRecognizer(target: self, action: #selector(tapped(_:)))
+        tap.delegate = self
+        addGestureRecognizer(tap)
+        tapRecognizer = tap
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    private weak var tapRecognizer: UITapGestureRecognizer?
+
+    // MARK: Undo
+    // One undo stack per document, vended by the coordinator (as AppKit's
+    // `undoManager(for:)` delegate method does on the Mac).
+
+    override var undoManager: UndoManager? {
+        (delegate as? NativeTextViewCoordinator)?.undoManager(for: self) ?? super.undoManager
+    }
 
     // MARK: Placeholder
 
     let placeholderLabel = UILabel()
     var placeholder: NSAttributedString? {
         didSet {
+            guard placeholder != oldValue else { return }
             placeholderLabel.attributedText = placeholder
             refreshPlaceholderVisibility()
         }
     }
 
-    init() {
-        super.init(frame: .zero, textContainer: nil)
-        // `UITextView(usingTextLayoutManager:)` is the designated way to get
-        // TextKit 2; `init(frame:textContainer: nil)` also does on iOS 16+.
-        placeholderLabel.numberOfLines = 0
-        placeholderLabel.isUserInteractionEnabled = false
-        addSubview(placeholderLabel)
-        MarkdownTextContainerRegistry.register(self)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
-
     func refreshPlaceholderVisibility() {
         placeholderLabel.isHidden = placeholder == nil || !(text ?? "").isEmpty
     }
 
+    // MARK: Header
+    // The embedder's header (a note's title) sits above the text and
+    // scrolls with it, as in the Mac's container view.
+
+    private var headerHost: UIHostingController<AnyView>?
+    private var headerHeight: CGFloat = 0
+
+    func setHeader(_ header: AnyView?) {
+        guard let header else {
+            headerHost?.view.removeFromSuperview()
+            headerHost = nil
+            if headerHeight != 0 { headerHeight = 0; applyInsets() }
+            return
+        }
+        if let headerHost {
+            headerHost.rootView = header
+        } else {
+            let host = UIHostingController(rootView: header)
+            host.view.backgroundColor = .clear
+            host.sizingOptions = [.intrinsicContentSize]
+            addSubview(host.view)
+            headerHost = host
+        }
+        setNeedsLayout()
+    }
+
+    private func layoutHeader() {
+        guard let view = headerHost?.view else { return }
+        let width = bounds.width
+        let fitting = view.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        view.frame = CGRect(x: 0, y: 0, width: width, height: ceil(fitting.height))
+        if abs(view.frame.height - headerHeight) > 0.5 {
+            headerHeight = view.frame.height
+            applyInsets()
+        }
+    }
+
+    private func applyInsets() {
+        var insets = baseInsets
+        insets.top += headerHeight
+        if textContainerInset != insets { textContainerInset = insets }
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
+        layoutHeader()
         let inset = textContainerInset
         let padding = textContainer.lineFragmentPadding
         let width = bounds.width - inset.left - inset.right - 2 * padding
@@ -49,13 +121,111 @@ final class NativeTextView: UITextView {
         placeholderLabel.frame = CGRect(x: inset.left + padding, y: inset.top, width: width, height: size.height)
     }
 
-    // MARK: Wide tables
+    // MARK: Layout
+
     // The Mac scrolls wide tables sideways in an overlay; here they wrap.
     func updateWideTableOverlays() {}
+    func removeAllWideTableOverlays() {}
 
     func ensureVisibleLayout() {
-        guard let tlm = textLayoutManager else { return }
-        tlm.textViewportLayoutController.layoutViewport()
+        textLayoutManager?.textViewportLayoutController.layoutViewport()
+    }
+
+    // MARK: Taps
+
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+
+    override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard gestureRecognizer === tapRecognizer else { return super.gestureRecognizerShouldBegin(gestureRecognizer) }
+        let point = gestureRecognizer.location(in: self)
+        return taskCheckboxHit(at: containerPoint(point)) != nil || characterIndex(at: point).map(isTappable) == true
+    }
+
+    @objc private func tapped(_ recognizer: UITapGestureRecognizer) {
+        let point = recognizer.location(in: self)
+        PlatformInput.last = .leftMouseDown
+        PlatformInput.location = recognizer.location(in: nil)
+        if isEditable, toggleTaskCheckboxIfHit(localPoint: point) == true { return }
+        guard let index = characterIndex(at: point) else { return }
+        let before = selectedRange
+        if let link = textStorage.attribute(.link, at: index, effectiveRange: nil),
+           let coordinator = delegate as? NativeTextViewCoordinator {
+            linkClickDidFire = false
+            linkClickDidNavigate = false
+            let handled = coordinator.textView(self, clickedOnLink: link, at: index)
+            if !handled, let url = (link as? URL) ?? (link as? String).flatMap(URL.init(string:)) {
+                UIApplication.shared.open(url)
+            }
+            // A link tap is navigation, not caret placement: put the caret back.
+            if linkClickDidNavigate {
+                DispatchQueue.main.async { self.selectedRange = before }
+            }
+            return
+        }
+        if onTap?(index) == true {
+            DispatchQueue.main.async { self.selectedRange = before }
+        }
+    }
+
+    private func isTappable(_ index: Int) -> Bool {
+        textStorage.attribute(.link, at: index, effectiveRange: nil) != nil || onTap != nil
+    }
+
+    private func containerPoint(_ point: CGPoint) -> CGPoint {
+        CGPoint(x: point.x - textContainerOrigin.x, y: point.y - textContainerOrigin.y)
+    }
+
+    /// The character under `point` (in the text view's coordinates).
+    func characterIndex(at point: CGPoint) -> Int? {
+        guard let tlm = textLayoutManager, let tcm = tlm.textContentManager else { return nil }
+        let local = containerPoint(point)
+        guard let fragment = tlm.textLayoutFragment(for: local) else { return nil }
+        let inFragment = CGPoint(x: local.x - fragment.layoutFragmentFrame.minX,
+                                 y: local.y - fragment.layoutFragmentFrame.minY)
+        for line in fragment.textLineFragments where line.typographicBounds.contains(inFragment)
+            || (inFragment.y >= line.typographicBounds.minY && inFragment.y <= line.typographicBounds.maxY) {
+            let lineX = inFragment.x - line.typographicBounds.minX
+            guard lineX >= 0, lineX <= line.typographicBounds.width else { return nil }
+            let lineIndex = line.characterIndex(for: CGPoint(x: lineX, y: line.typographicBounds.midY - line.typographicBounds.minY))
+            let fragmentStart = tcm.offset(from: tcm.documentRange.location, to: fragment.rangeInElement.location)
+            let index = fragmentStart + lineIndex
+            guard index >= 0, index < textStorage.length else { return nil }
+            return index
+        }
+        return nil
+    }
+
+    // MARK: Commands
+
+    /// The embedder's keyboard shortcuts; `onKeyCommand` runs them.
+    var embedderKeyCommands: [UIKeyCommand] = []
+    var onKeyCommand: ((UIKeyCommand) -> Void)?
+
+    override var keyCommands: [UIKeyCommand]? {
+        (super.keyCommands ?? []) + embedderKeyCommands
+    }
+
+    @objc func runEmbedderKeyCommand(_ command: UIKeyCommand) {
+        onKeyCommand?(command)
+    }
+
+    // ⌘B, ⌘I and the edit menu's Bold and Italic write Markdown, through
+    // the engine's own commands, as on the Mac.
+    override func toggleBoldface(_ sender: Any?) {
+        (delegate as? NativeTextViewCoordinator)?.didMarkdownBold(sender)
+    }
+    override func toggleItalics(_ sender: Any?) {
+        (delegate as? NativeTextViewCoordinator)?.didMarkdownItalic(sender)
+    }
+    override func toggleUnderline(_ sender: Any?) {}
+
+    override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
+        switch action {
+        case #selector(toggleBoldface(_:)), #selector(toggleItalics(_:)): return isEditable
+        case #selector(toggleUnderline(_:)): return false
+        default: return super.canPerformAction(action, withSender: sender)
+        }
     }
 
     // MARK: Typing vs. touches
@@ -96,6 +266,15 @@ final class NativeTextView: UITextView {
         coord.backtickCensusNeedsRescan = true
         let paragraph = (string as NSString).paragraphRange(for: marked)
         coord.restyleParagraphs([paragraph], in: self)
+    }
+
+    override func traitCollectionDidChange(_ previous: UITraitCollection?) {
+        super.traitCollectionDidChange(previous)
+        // As the Mac's appearance change: the highlighter re-themes.
+        if previous?.userInterfaceStyle != traitCollection.userInterfaceStyle,
+           let name = configuration.services.syntaxHighlighter.appearanceDidChangeNotification {
+            NotificationCenter.default.post(name: name, object: self)
+        }
     }
 }
 #endif

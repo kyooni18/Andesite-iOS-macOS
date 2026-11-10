@@ -5,7 +5,7 @@ import UIKit
 /// formatting buttons, then undo, redo and hide-keyboard. Buttons don't
 /// take focus, so the caret and any composition stay where they are.
 final class MarkdownKeyboardBar: UIInputView {
-    private weak var textView: MarkdownTextView?
+    private weak var textView: UITextView?
     private var undoButton: UIButton?
     private var redoButton: UIButton?
 
@@ -28,7 +28,7 @@ final class MarkdownKeyboardBar: UIInputView {
         (.indent, "increase.indent", "", "Indent"),
     ]
 
-    init(textView: MarkdownTextView) {
+    init(textView: UITextView) {
         self.textView = textView
         super.init(frame: CGRect(x: 0, y: 0, width: 320, height: 44), inputViewStyle: .keyboard)
         allowsSelfSizing = true
@@ -50,7 +50,8 @@ final class MarkdownKeyboardBar: UIInputView {
         row.translatesAutoresizingMaskIntoConstraints = false
         for (format, symbol, title, _) in Self.items {
             let button = makeButton(symbol: symbol, title: title, label: format.title) { [weak self] in
-                self?.textView?.apply(format)
+                guard let textView = self?.textView else { return }
+                EditorFormatting.apply(format, to: textView)
                 self?.updateHistory()
             }
             row.addArrangedSubview(button)

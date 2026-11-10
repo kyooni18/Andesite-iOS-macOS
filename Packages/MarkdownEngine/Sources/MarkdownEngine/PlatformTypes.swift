@@ -106,10 +106,6 @@ extension UIImage {
     }
 }
 
-extension UIFont {
-    /// AppKit's `NSFont.systemFontSize`.
-    public static var systemFontSize: CGFloat { UIFont.systemFontSize }
-}
 
 /// The AppKit text-view surface the shared editing code is written against.
 extension UITextView {
@@ -123,22 +119,51 @@ extension UITextView {
         get { [NSValue(range: selectedRange)] }
         set { if let first = newValue.first { selectedRange = first.rangeValue } }
     }
-    /// AppKit's `shouldChangeText(in:replacementString:)`: asks the delegate.
+    /// AppKit's `shouldChangeText(in:replacementString:)`: asks the delegate
+    /// and, as NSTextView does, records the change for undo (UIKit records
+    /// only its own typing). The storage edit and `didChangeText()` follow.
     @discardableResult
     public func shouldChangeText(in range: NSRange, replacementString string: String?) -> Bool {
-        delegate?.textView?(self, shouldChangeTextIn: range, replacementText: string ?? "") ?? true
+        let allowed = delegate?.textView?(self, shouldChangeTextIn: range, replacementText: string ?? "") ?? true
+        if allowed, let string { registerUndo(replacing: range, with: string) }
+        return allowed
+    }
+
+    private func registerUndo(replacing range: NSRange, with string: String) {
+        guard let undoManager, undoManager.isUndoRegistrationEnabled else { return }
+        let current = (text ?? "") as NSString
+        guard NSMaxRange(range) <= current.length else { return }
+        let old = current.substring(with: range)
+        let changed = NSRange(location: range.location, length: (string as NSString).length)
+        let selection = selectedRange
+        undoManager.registerUndo(withTarget: self) { textView in
+            textView.replayReplacement(changed, with: old, selection: selection)
+        }
+    }
+
+    /// Undo (and redo) of a recorded change: straight to the storage, so
+    /// the editor's typing handlers (list continuation…) don't act again.
+    private func replayReplacement(_ range: NSRange, with string: String, selection: NSRange) {
+        let length = textStorage.length
+        guard NSMaxRange(range) <= length else { return }
+        registerUndo(replacing: range, with: string)
+        textStorage.replaceCharacters(in: range, with: string)
+        didChangeText()
+        let end = textStorage.length
+        selectedRange = NSRange(location: min(selection.location, end), length: min(selection.length, end - min(selection.location, end)))
     }
     /// AppKit's `didChangeText()`: tells the delegate after a programmatic edit.
     public func didChangeText() {
         delegate?.textViewDidChange?(self)
     }
+    /// AppKit's programmatic insertion: asks, edits, notifies, caret after.
     public func insertText(_ string: Any, replacementRange: NSRange) {
         let text = (string as? NSAttributedString)?.string ?? (string as? String) ?? ""
         let range = replacementRange.location == NSNotFound ? selectedRange : replacementRange
-        guard let start = position(from: beginningOfDocument, offset: range.location),
-              let end = position(from: start, offset: range.length),
-              let textRange = textRange(from: start, to: end) else { return }
-        replace(textRange, withText: text)
+        guard shouldChangeText(in: range, replacementString: text) else { return }
+        textStorage.replaceCharacters(in: range, with: text)
+        didChangeText()
+        selectedRange = NSRange(location: range.location + (text as NSString).length, length: 0)
     }
     public func scrollRangeToVisible(_ range: NSRange, animated: Bool) { scrollRangeToVisible(range) }
     public var textContentStorage: NSTextContentStorage? {
@@ -220,9 +245,11 @@ extension UITextView {
         set { autocorrectionType = newValue ? .default : .no }
     }
     public var isGrammarCheckingEnabled: Bool { get { false } set {} }
+    /// The embedder owns smart quotes on iOS (Andesite keeps them off, as
+    /// Markdown wants straight quotes); the engine's toggling is ignored.
     public var isAutomaticQuoteSubstitutionEnabled: Bool {
         get { smartQuotesType != .no }
-        set { smartQuotesType = newValue ? .default : .no }
+        set {}
     }
 }
 

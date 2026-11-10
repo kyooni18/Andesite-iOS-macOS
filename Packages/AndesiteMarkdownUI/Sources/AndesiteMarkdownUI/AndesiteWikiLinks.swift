@@ -1,4 +1,3 @@
-#if os(macOS)
 import Foundation
 import MarkdownEngine
 
@@ -11,4 +10,3 @@ struct AndesiteWikiLinks: WikiLinkResolver {
         WikiLinkResolution(id: displayName, exists: true)
     }
 }
-#endif

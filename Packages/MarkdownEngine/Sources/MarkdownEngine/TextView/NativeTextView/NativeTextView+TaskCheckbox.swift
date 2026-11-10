@@ -1,4 +1,3 @@
-#if os(macOS) // AppKit only; see TextView/iOS for the UIKit side.
 //
 //  NativeTextView+TaskCheckbox.swift
 //  MarkdownEngine
@@ -25,9 +24,9 @@ extension NativeTextView {
     /// NSTextView.font (see the draw site). `searchRange` bounds the scan —
     /// the hovered line for cursor checks, nil (whole doc) for clicks.
     func taskCheckboxHit(at containerPoint: CGPoint, in searchRange: NSRange? = nil) -> (range: NSRange, isChecked: Bool)? {
-        guard let textContainer = textContainer,
+        guard let textContainer = mdTextContainer,
               let bridge = layoutBridge,
-              let storage = textStorage, storage.length > 0 else { return nil }
+              let storage = mdTextStorage, storage.length > 0 else { return nil }
         let boxSize = TaskCheckboxGeometry.size(for: baseFont)
         let scan = searchRange ?? NSRange(location: 0, length: storage.length)
         var hit: (range: NSRange, isChecked: Bool)?
@@ -48,10 +47,17 @@ extension NativeTextView {
         return hit
     }
 
+    #if os(macOS)
     func toggleTaskCheckboxIfHit(event: NSEvent) -> Bool? {
-        guard let bridge = layoutBridge,
-              let storage = textStorage else { return nil }
         let localPoint = convert(event.locationInWindow, from: nil)
+        return toggleTaskCheckboxIfHit(localPoint: localPoint)
+    }
+    #endif
+
+    /// `localPoint` is in the text view's own coordinates.
+    func toggleTaskCheckboxIfHit(localPoint: CGPoint) -> Bool? {
+        guard let bridge = layoutBridge,
+              let storage = mdTextStorage else { return nil }
         let containerPoint = CGPoint(
             x: localPoint.x - textContainerOrigin.x,
             y: localPoint.y - textContainerOrigin.y
@@ -78,4 +84,3 @@ extension NativeTextView {
         return true
     }
 }
-#endif

@@ -1,5 +1,5 @@
 {
-  "originHash" : "1aebc98642db9b90009921450b6a6a09bca4252be7d5660273247f4c5dab2ddf",
+  "originHash" : "0b1da0784448804f6c35da12e228c9b9c3edc7fa045cc7f691466a8b90b97675",
   "pins" : [
     {
       "identity" : "highlighterswift",
@@ -8,15 +8,6 @@
       "state" : {
         "revision" : "fe7aae9c9b31d3b296fd3d2dd575e1a207bb29e0",
         "version" : "3.1.0"
-      }
-    },
-    {
-      "identity" : "swift-markdown-engine",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/nodes-app/swift-markdown-engine",
-      "state" : {
-        "revision" : "e5f7607fc4021181056ef7a09dbb7573dc0237d9",
-        "version" : "0.12.0"
       }
     },
     {

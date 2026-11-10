@@ -7,7 +7,6 @@ let package = Package(
     platforms: [
         .macOS(.v14),
         .iOS(.v17),
-        .visionOS(.v1),
     ],
     products: [
         .library(name: "AndesiteMarkdownUI", targets: ["AndesiteMarkdownUI"]),
@@ -19,12 +18,9 @@ let package = Package(
         .target(
             name: "AndesiteMarkdownUI",
             dependencies: [
-                .product(name: "MarkdownEngine", package: "MarkdownEngine",
-                         condition: .when(platforms: [.macOS])),
-                .product(name: "MarkdownEngineCodeBlocks", package: "MarkdownEngine",
-                         condition: .when(platforms: [.macOS])),
-                .product(name: "MarkdownEngineLatex", package: "MarkdownEngine",
-                         condition: .when(platforms: [.macOS])),
+                .product(name: "MarkdownEngine", package: "MarkdownEngine"),
+                .product(name: "MarkdownEngineCodeBlocks", package: "MarkdownEngine"),
+                .product(name: "MarkdownEngineLatex", package: "MarkdownEngine"),
             ],
             resources: [.process("Resources")]
         ),

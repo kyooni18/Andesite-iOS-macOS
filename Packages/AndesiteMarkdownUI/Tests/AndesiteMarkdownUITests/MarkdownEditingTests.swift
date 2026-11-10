@@ -26,89 +26,69 @@ final class MarkdownFormattingTests: XCTestCase {
 }
 
 #if os(iOS)
+import SwiftUI
 import UIKit
+import MarkdownEngine
 
-/// The UIKit editor: source stays byte-for-byte, input methods are left
-/// alone while composing, and edits undo.
+/// The Mac's editor engine hosted on iOS.
 @MainActor
-final class MarkdownTextViewTests: XCTestCase {
-    private func makeEditor(_ text: String) -> (MarkdownTextView, UIWindow) {
-        let view = MarkdownTextView.make(text: text)
+final class EngineEditorIOSTests: XCTestCase {
+    private final class Box {
+        var text: String
+        var view: UITextView?
+        init(_ text: String) { self.text = text }
+    }
+
+    private func host(_ source: String) throws -> (Box, UITextView, UIWindow) {
+        let box = Box(source)
+        let editor = NativeTextViewWrapper(text: Binding(get: { box.text }, set: { box.text = $0 }),
+                                           onTextView: { box.view = $0 })
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
-        view.frame = window.bounds
-        window.addSubview(view)
+        window.rootViewController = UIHostingController(rootView: editor)
         window.makeKeyAndVisible()
-        view.undoManager?.removeAllActions()
-        return (view, window)
+        settle()
+        return (box, try XCTUnwrap(box.view), window)
     }
 
-    func testStylingNeverChangesTheSource() {
-        let source = """
-        ---
-        tags: [a, 한국어]
-        ---
-        # Title
-        Some **bold**, [[Link|alias]], ![[img.png]], #tag ^block-1
-        > quote
-        ```swift
-        let x = "[[not a link]]"
-        ```
-        - [x] done
-        """
-        let (view, _) = makeEditor(source)
+    private func settle() { RunLoop.main.run(until: Date().addingTimeInterval(0.15)) }
+
+    func testStylingNeverChangesTheSource() throws {
+        let source = "# Title\n\nSome **bold** and [[Link]] #tag\n\n- [ ] Task\n\n```swift\nlet x = 1\n```\n"
+        let (box, view, window) = try host(source)
+        _ = window
         XCTAssertEqual(view.text, source)
-        view.restyleAll()
-        XCTAssertEqual(view.textStorage.string, source)
+        XCTAssertEqual(box.text, source)
+        let title = view.textStorage.attribute(.font, at: 2, effectiveRange: nil) as? UIFont
+        let body = view.textStorage.attribute(.font, at: 10, effectiveRange: nil) as? UIFont
+        XCTAssertGreaterThan(title?.pointSize ?? 0, body?.pointSize ?? 0)
     }
 
-    func testKoreanCompositionReportsOnlyCommittedText() {
-        let (view, _) = makeEditor("")
-        var reported: [String] = []
-        view.onTextChange = { reported.append($0) }
-        view.becomeFirstResponder()
-        // A Korean keyboard composes 한 from ㅎ, 하, 한 as marked text.
-        for step in ["ㅎ", "하", "한"] {
-            view.setMarkedText(step, selectedRange: NSRange(location: (step as NSString).length, length: 0))
-            view.textDidChange()
-        }
-        XCTAssertTrue(reported.isEmpty, "Half-composed syllables must not reach the binding: \(reported)")
-        view.unmarkText()
-        XCTAssertEqual(view.text, "한")
-        XCTAssertEqual(reported.last, "한")
-    }
-
-    func testOutsideChangeDoesNotDisturbAComposition() {
-        let (view, _) = makeEditor("abc")
-        view.becomeFirstResponder()
+    func testKoreanCompositionCommitsOnlyWholeSyllables() throws {
+        let (box, view, window) = try host("메모 ")
+        _ = window
+        XCTAssertTrue(view.becomeFirstResponder())
         view.selectedRange = NSRange(location: 3, length: 0)
-        view.setMarkedText("ㄱ", selectedRange: NSRange(location: 1, length: 0))
-        XCTAssertNotNil(view.markedTextRange)
-        // The editor's representable defers outside text while composing; a
-        // diff applied afterwards changes only what differs.
+        for jamo in ["ㅎ", "하", "한"] {
+            view.setMarkedText(jamo, selectedRange: NSRange(location: 1, length: 0))
+            settle()
+            XCTAssertEqual(box.text, "메모 ", "half a syllable reached the note")
+        }
         view.unmarkText()
-        view.setMarkdown("Xabcㄱ")
-        XCTAssertEqual(view.text, "Xabcㄱ")
+        settle()
+        XCTAssertEqual(box.text, "메모 한")
     }
 
-    func testFormattingIsOneUndoStep() {
-        let (view, _) = makeEditor("hello")
-        view.becomeFirstResponder()
-        view.selectedRange = NSRange(location: 0, length: 5)
-        view.apply(.bold)
-        XCTAssertEqual(view.text, "**hello**")
-        XCTAssertEqual(view.selectedRange, NSRange(location: 2, length: 5))
+    func testFormattingIsOneUndoStep() throws {
+        let (box, view, window) = try host("plain word")
+        _ = window
+        XCTAssertTrue(view.becomeFirstResponder())
+        view.selectedRange = NSRange(location: 6, length: 4)
+        EditorFormatting.apply(.bold, to: view)
+        settle()
+        XCTAssertEqual(box.text, "plain **word**")
         view.undoManager?.undo()
-        XCTAssertEqual(view.text, "hello")
-        view.undoManager?.redo()
-        XCTAssertEqual(view.text, "**hello**")
-    }
-
-    func testSetMarkdownKeepsTheCaret() {
-        let (view, _) = makeEditor("line one\nline two")
-        view.becomeFirstResponder()
-        view.selectedRange = NSRange(location: 14, length: 0)
-        view.setMarkdown("---\ntags: [x]\n---\nline one\nline two")
-        XCTAssertEqual(view.selectedRange.location, 14 + 18)
+        settle()
+        XCTAssertEqual(box.text, "plain word")
     }
 }
 #endif

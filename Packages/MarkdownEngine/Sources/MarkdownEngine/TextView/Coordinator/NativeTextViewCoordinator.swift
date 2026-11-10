@@ -88,6 +88,9 @@ public final class NativeTextViewCoordinator: NSObject, NSTextViewDelegate {
     /// default menu + current selection range, returns the menu to show.
     #if os(macOS)
     var onBuildContextMenu: ((NSMenu, NSRange) -> NSMenu)?
+    #else
+    var onScroll: ((UITextView) -> Void)?
+    var editMenu: ((UITextView, NSRange, [UIMenuElement]) -> UIMenu?)?
     #endif
     var onInlineSelectionChange: ((InlineSelectionState?) -> Void)?
     var onInlinePreviewKey: ((InlinePreviewKey) -> Bool)?

@@ -1,5 +1,8 @@
 #if os(macOS)
 import AppKit
+#else
+import UIKit
+#endif
 import Combine
 import MarkdownEngine
 import MarkdownEngineCodeBlocks
@@ -153,5 +156,3 @@ final class SegnoSyntaxHighlighter: SyntaxHighlighter, @unchecked Sendable {
         .map { String($0).trimmingCharacters(in: .whitespacesAndNewlines) }
     )
 }
-
-#endif
