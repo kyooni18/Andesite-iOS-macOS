@@ -31,7 +31,8 @@ struct EditorScreen: View {
                     // The title is part of the scrolling page, above the
                     // text, as on the Mac.
                     MarkdownEditor(header: title(document),
-                                   text: text, isEditable: !isReading, navigator: navigator,
+                                   text: text, isEditable: !isReading, allowsReadOnlyTaskCheckboxToggling: true,
+                                   navigator: navigator,
                                    openWikiLink: openWikiLink, openTag: { state.tagSheet = $0 },
                                    reveal: model.revealRequest?.documentID == document.id ? model.revealRequest : nil,
                                    didReveal: { model.revealRequest = nil },

@@ -16,6 +16,7 @@ public struct NativeTextViewWrapper: UIViewRepresentable {
     public var fontSize: CGFloat
     public var documentId: String
     public var isEditable: Bool
+    public var allowsReadOnlyTaskCheckboxToggling: Bool
     public var onPasteImage: ((UIPasteboard) -> String?)?
     public var onLinkClick: ((String) -> Void)?
     public var onCaretRectChange: ((CGRect) -> Void)?
@@ -49,6 +50,7 @@ public struct NativeTextViewWrapper: UIViewRepresentable {
         fontSize: CGFloat = 17,
         documentId: String = "default",
         isEditable: Bool = true,
+        allowsReadOnlyTaskCheckboxToggling: Bool = false,
         onPasteImage: ((UIPasteboard) -> String?)? = nil,
         onLinkClick: ((String) -> Void)? = nil,
         onCaretRectChange: ((CGRect) -> Void)? = nil,
@@ -73,6 +75,7 @@ public struct NativeTextViewWrapper: UIViewRepresentable {
         self.fontSize = fontSize
         self.documentId = documentId
         self.isEditable = isEditable
+        self.allowsReadOnlyTaskCheckboxToggling = allowsReadOnlyTaskCheckboxToggling
         self.onPasteImage = onPasteImage
         self.onLinkClick = onLinkClick
         self.onCaretRectChange = onCaretRectChange
@@ -134,6 +137,7 @@ public struct NativeTextViewWrapper: UIViewRepresentable {
         coordinator.configuration = configuration
         textView.tintColor = configuration.theme.bodyText
         textView.isEditable = isEditable
+        textView.allowsReadOnlyTaskCheckboxToggling = allowsReadOnlyTaskCheckboxToggling
         textView.isSelectable = true
         textView.allowsEditingTextAttributes = false
         // AppKit's default link look (UIKit would paint links in the tint,
@@ -175,6 +179,7 @@ public struct NativeTextViewWrapper: UIViewRepresentable {
         let coordinator = context.coordinator
         let isNodeSwitch = coordinator.documentId != documentId
 
+        textView.allowsReadOnlyTaskCheckboxToggling = allowsReadOnlyTaskCheckboxToggling
         textView.setHeader(header)
         textView.placeholder = placeholder
         textView.onPasteImage = onPasteImage

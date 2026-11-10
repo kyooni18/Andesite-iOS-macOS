@@ -8,6 +8,7 @@ struct MarkdownEditor: View {
     var header: AnyView?
     @Binding var text: String
     var isEditable = true
+    var allowsReadOnlyTaskCheckboxToggling = false
     /// Optional external control for note actions such as Find on iOS.
     var navigator: MarkdownEditorNavigator?
     /// Called with a clicked `[[wiki link]]`'s target.
@@ -30,6 +31,7 @@ struct MarkdownEditor: View {
 
     var body: some View {
         SegnoMarkdownEditor("", text: $text, isEditable: isEditable,
+                            allowsReadOnlyTaskCheckboxToggling: allowsReadOnlyTaskCheckboxToggling,
                             fontName: resolvedFontName, fontSize: fontSize, codeFontName: resolvedCodeFontName,
                             onOpenWikiLink: openWikiLink, onOpenTag: openTag, navigator: activeNavigator, header: header,
                             imageURLForEmbed: embeds?.resolve, imageFingerprint: embeds?.fingerprint ?? 0)

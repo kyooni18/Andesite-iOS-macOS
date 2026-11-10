@@ -24,6 +24,7 @@ public struct SegnoMarkdownEditor: View {
     private let codeFontName: String
     private let rawSourceMode: Bool
     private let isEditable: Bool
+    private let allowsReadOnlyTaskCheckboxToggling: Bool
     private let onOpenWikiLink: ((String) -> Void)?
     private let onOpenTag: ((String) -> Void)?
     private let navigator: MarkdownEditorNavigator?
@@ -49,6 +50,7 @@ public struct SegnoMarkdownEditor: View {
         _ prompt: String = "",
         text: Binding<String>,
         isEditable: Bool = true,
+        allowsReadOnlyTaskCheckboxToggling: Bool = false,
         fontName: String = "SF Pro",
         fontSize: CGFloat = 16,
         codeFontName: String = "SF Mono",
@@ -66,6 +68,7 @@ public struct SegnoMarkdownEditor: View {
         self.prompt = prompt
         self._text = text
         self.isEditable = isEditable
+        self.allowsReadOnlyTaskCheckboxToggling = allowsReadOnlyTaskCheckboxToggling
         self.fontName = fontName
         self.fontSize = fontSize
         self.codeFontName = codeFontName
@@ -82,6 +85,7 @@ public struct SegnoMarkdownEditor: View {
         _ prompt: String = "",
         text: Binding<String>,
         isEditable: Bool = true,
+        allowsReadOnlyTaskCheckboxToggling: Bool = false,
         font: NSFont,
         codeFontName: String = "SF Mono",
         rawSourceMode: Bool = false,
@@ -94,6 +98,7 @@ public struct SegnoMarkdownEditor: View {
     ) {
         self.init(
             prompt, text: text, isEditable: isEditable,
+            allowsReadOnlyTaskCheckboxToggling: allowsReadOnlyTaskCheckboxToggling,
             fontName: font.fontName, fontSize: font.pointSize,
             codeFontName: codeFontName, rawSourceMode: rawSourceMode,
             onOpenWikiLink: onOpenWikiLink,
@@ -168,6 +173,7 @@ public struct SegnoMarkdownEditor: View {
             fontSize: fontSize,
             documentId: documentID,
             isEditable: isEditable && isEnabled,
+            allowsReadOnlyTaskCheckboxToggling: allowsReadOnlyTaskCheckboxToggling && isEnabled,
             onLinkClick: { target in onOpenWikiLink?(target) },
             placeholder: prompt.isEmpty ? nil : NSAttributedString(
                 string: prompt,

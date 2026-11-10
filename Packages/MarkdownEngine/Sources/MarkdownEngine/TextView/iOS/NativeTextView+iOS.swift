@@ -9,6 +9,8 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
     var configuration: MarkdownEditorConfiguration = .default
     weak var layoutBridge: LayoutBridge?
     var baseFont: UIFont = .systemFont(ofSize: UIFont.systemFontSize)
+    /// Reading a note can still allow checking tasks, without enabling typing.
+    var allowsReadOnlyTaskCheckboxToggling = false
     var suppressAutoRevealOnce = false
     var linkClickDidFire = false
     var linkClickDidNavigate = false
@@ -182,6 +184,13 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
                            shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 
+    func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                           shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+        guard gestureRecognizer === tapRecognizer, other is UITapGestureRecognizer else { return false }
+        // A task tap belongs to the checkbox, not UIKit's caret-placement tap.
+        return taskCheckboxHit(at: containerPoint(gestureRecognizer.location(in: self))) != nil
+    }
+
     override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard gestureRecognizer === tapRecognizer else { return super.gestureRecognizerShouldBegin(gestureRecognizer) }
         let point = gestureRecognizer.location(in: self)
@@ -192,7 +201,12 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
         let point = recognizer.location(in: self)
         PlatformInput.last = .leftMouseDown
         PlatformInput.location = recognizer.location(in: nil)
-        if isEditable, toggleTaskCheckboxIfHit(localPoint: point) == true { return }
+        if taskCheckboxHit(at: containerPoint(point)) != nil {
+            if isEditable || allowsReadOnlyTaskCheckboxToggling {
+                _ = toggleTaskCheckboxIfHit(localPoint: point)
+            }
+            return
+        }
         guard let index = characterIndex(at: point) else { return }
         let before = selectedRange
         if let link = textStorage.attribute(.link, at: index, effectiveRange: nil),
