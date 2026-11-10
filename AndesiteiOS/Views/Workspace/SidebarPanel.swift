@@ -13,7 +13,14 @@ struct SidebarPanel: View {
     let safeArea: EdgeInsets
     @State private var importsFiles = false
     @FocusState private var searchFocused: Bool
-    private let tree = TreeOptionsStorage()
+    @AppStorage("treeSort") private var sort = TreeOptions.Sort.name
+    @AppStorage("treeReversed") private var reversed = false
+    @AppStorage("treeFoldersFirst") private var foldersFirst = true
+    @AppStorage("treeShowsOtherFiles") private var showsOtherFiles = false
+
+    private var treeOptions: TreeOptions {
+        TreeOptions(sort: sort, reversed: reversed, foldersFirst: foldersFirst, showsOtherFiles: showsOtherFiles)
+    }
 
     var body: some View {
         @Bindable var sidebar = model.sidebar
@@ -29,7 +36,7 @@ struct SidebarPanel: View {
                         BookmarksSection()
                         Section {
                             DocumentTreeRows(
-                                rows: DocumentTree.visibleRows(model.tree(tree.options), expanded: sidebar.expandedFolders),
+                                rows: DocumentTree.visibleRows(model.tree(treeOptions), expanded: sidebar.expandedFolders),
                                 expanded: sidebar.expandedFolders,
                                 toggle: toggleFolder,
                                 collapseAll: { sidebar.expandedFolders = [] }
@@ -103,7 +110,7 @@ struct SidebarPanel: View {
             }
             BarButton(systemImage: "folder.badge.plus", label: "New Folder") { model.beginNewItem(.folder, in: model.currentFolder) }
             Spacer(minLength: 4)
-            SortMenu()
+            SortMenu(sort: $sort, reversed: $reversed, foldersFirst: $foldersFirst, showsOtherFiles: $showsOtherFiles)
         }
         .padding(.horizontal, 12)
         .padding(.top, 8)
@@ -236,10 +243,10 @@ private struct VaultSwitcher: View {
 
 /// How the file tree is ordered.
 private struct SortMenu: View {
-    @AppStorage("treeSort") private var sort = TreeOptions.Sort.name
-    @AppStorage("treeReversed") private var reversed = false
-    @AppStorage("treeFoldersFirst") private var foldersFirst = true
-    @AppStorage("treeShowsOtherFiles") private var showsOtherFiles = false
+    @Binding var sort: TreeOptions.Sort
+    @Binding var reversed: Bool
+    @Binding var foldersFirst: Bool
+    @Binding var showsOtherFiles: Bool
 
     var body: some View {
         Menu {

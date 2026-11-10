@@ -2,18 +2,6 @@ import SwiftUI
 import UniformTypeIdentifiers
 import AndesiteCore
 
-/// The tree's sort and filter choices (the same preferences as on the Mac).
-struct TreeOptionsStorage: DynamicProperty {
-    @AppStorage("treeSort") var sort = TreeOptions.Sort.name
-    @AppStorage("treeReversed") var reversed = false
-    @AppStorage("treeFoldersFirst") var foldersFirst = true
-    @AppStorage("treeShowsOtherFiles") var showsOtherFiles = false
-
-    var options: TreeOptions {
-        TreeOptions(sort: sort, reversed: reversed, foldersFirst: foldersFirst, showsOtherFiles: showsOtherFiles)
-    }
-}
-
 extension DocumentTree {
     /// The items directly in `folder` ("" for the vault's root).
     static func children(of folder: String, in nodes: [DocumentNode]) -> [DocumentNode] {
