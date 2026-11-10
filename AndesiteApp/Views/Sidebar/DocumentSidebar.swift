@@ -6,7 +6,12 @@ struct DocumentSidebar: View {
     @Environment(VaultModel.self) private var model
     let present: (SidebarSheet) -> Void
     let toggleSidebar: () -> Void
+    #if DEBUG
+    /// `-debug.sidebarMode search`, for window snapshots.
+    @State private var mode = SidebarMode(rawValue: UserDefaults.standard.string(forKey: "debug.sidebarMode") ?? "") ?? .files
+    #else
     @State private var mode: SidebarMode = .files
+    #endif
 
     var body: some View {
         VStack(spacing: 0) {

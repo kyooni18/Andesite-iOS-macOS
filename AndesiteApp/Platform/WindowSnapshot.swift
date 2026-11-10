@@ -17,5 +17,15 @@ enum WindowSnapshot {
         try? rep.representation(using: .png, properties: [:])?.write(to: url)
         print("Saved window snapshot to \(url.path)")
     }
+
+    /// The main window, whether or not it is key or even visible to the user.
+    @MainActor
+    static func write(to url: URL) {
+        guard let window = NSApp.windows.first(where: { $0.identifier?.rawValue == "main" }) ?? NSApp.windows.first,
+              let frameView = window.contentView?.superview,
+              let rep = frameView.bitmapImageRepForCachingDisplay(in: frameView.bounds) else { return }
+        frameView.cacheDisplay(in: frameView.bounds, to: rep)
+        try? rep.representation(using: .png, properties: [:])?.write(to: url)
+    }
 }
 #endif

@@ -5,6 +5,12 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var model: VaultModel?
 
+    #if DEBUG
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        if DebugSnapshotMode.isActive { DebugSnapshotMode.hideApp() }
+    }
+    #endif
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard let model else { return .terminateNow }
         Task {
