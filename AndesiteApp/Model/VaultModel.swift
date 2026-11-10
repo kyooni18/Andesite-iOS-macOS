@@ -41,6 +41,8 @@ final class VaultModel {
     let cloud = CloudAccount()
     /// The sidebar's open folders and search, per vault.
     let sidebar = SidebarMemory()
+    /// The open vault's preferences, kept in its `.andesite` folder.
+    let settings = VaultSettings()
     /// The folder selected in the sidebar (vault-relative, no trailing
     /// slash). Selecting one opens nothing; new items go into it.
     var selectedFolder: String?
@@ -398,7 +400,8 @@ final class VaultModel {
                 return
             }
             self.vault = vault
-            sidebar.load(for: path)
+            sidebar.load(for: URL(fileURLWithPath: path), legacyPath: path)
+            settings.attach(to: URL(fileURLWithPath: path))
             sync.onApplied = { [weak self] in Task { await self?.reloadDocuments() } }
             sync.attach(vault, key: path)
             if remembersVault {
@@ -442,10 +445,13 @@ final class VaultModel {
         activeTabID = tabs[0].id
         indexState = .none
         isOpening = false
+        // Pending writes into the vault's .andesite folder go out while
+        // the folder is still reachable.
+        sidebar.load(for: nil)
+        settings.attach(to: nil)
         if isAccessingScope { vaultURL?.stopAccessingSecurityScopedResource() }
         isAccessingScope = false
         vaultURL = nil
-        sidebar.load(for: nil)
         if forget, remembersVault { VaultBookmark.closedVault() }
         if let vault { await Self.close(vault) }
     }

@@ -350,6 +350,37 @@ struct VaultModelTests {
         try Data(text.utf8).write(to: vault.appending(path: path))
     }
 
+    @Test func settingsAndOpenFoldersAreKeptInTheVault() async throws {
+        let other = root.appending(path: "Other")
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        try Data("# Other\n".utf8).write(to: other.appending(path: "Other.md"))
+        let defaults = UserDefaults.standard
+        let saved = defaults.object(forKey: "accentColor")
+        defer { defaults.set(saved, forKey: "accentColor") }
+
+        let model = VaultModel(remembersVault: false)
+        defer { cleanUp(model) }
+        model.requestOpenVault(vault)
+        try await until { model.indexState == .ready }
+        defaults.set("green", forKey: "accentColor")
+        model.sidebar.expandedFolders = ["Projects/"]
+        // Another vault keeps its own value; reopening brings each back.
+        model.requestOpenVault(other)
+        try await until { model.indexState == .ready && model.vaultName == "Other" }
+        #expect(FileManager.default.fileExists(atPath: other.appending(path: ".andesite/settings.json").path))
+        defaults.set("pink", forKey: "accentColor")
+        #expect(model.sidebar.expandedFolders.isEmpty)
+        model.requestOpenVault(vault)
+        try await until { model.indexState == .ready && model.vaultName == "Vault" }
+        #expect(defaults.string(forKey: "accentColor") == "green")
+        #expect(model.sidebar.expandedFolders == ["Projects/"])
+        model.requestOpenVault(other)
+        try await until { model.indexState == .ready && model.vaultName == "Other" }
+        #expect(defaults.string(forKey: "accentColor") == "pink")
+        // Hidden: never indexed as a note or file.
+        #expect(!model.files.contains { $0.path.hasPrefix(".andesite") })
+    }
+
     private func read(_ path: String) throws -> String {
         try String(contentsOf: vault.appending(path: path), encoding: .utf8)
     }
