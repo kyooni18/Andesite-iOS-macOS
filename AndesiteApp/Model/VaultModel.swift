@@ -142,6 +142,22 @@ final class VaultModel {
 
     /// Follows a `[[wiki link]]` from the open document. A link to a note that
     /// does not exist yet creates it at the vault's root, as Obsidian does.
+    /// Finds the files `![[embeds]]` show (images, drawn in the note), as
+    /// a snapshot the editor can call from anywhere; `fingerprint` changes
+    /// when the vault's files do, so the editor reloads its images.
+    func embedResolver(from sourcePath: String?) -> (resolve: @Sendable (String) -> URL?, fingerprint: Int) {
+        let paths = files.map(\.path)
+        let root = vaultURL
+        var hasher = Hasher()
+        hasher.combine(paths)
+        for file in files { hasher.combine(file.modified) }
+        let resolve: @Sendable (String) -> URL? = { target in
+            guard let root, let path = WikiLinkResolver.resolveAttachment(target, in: paths, from: sourcePath) else { return nil }
+            return root.appending(path: path)
+        }
+        return (resolve, hasher.finalize())
+    }
+
     func openWikiLink(_ target: String, inNewTab: Bool = false) async {
         let paths = documents.map(\.path)
         if let path = WikiLinkResolver.resolve(target, in: paths, from: openDocument?.path),

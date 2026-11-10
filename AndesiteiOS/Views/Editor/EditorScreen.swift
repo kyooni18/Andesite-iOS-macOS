@@ -26,7 +26,8 @@ struct EditorScreen: View {
                                    text: text, openWikiLink: openWikiLink, openTag: { state.tagSheet = $0 },
                                    reveal: model.revealRequest?.documentID == document.id ? model.revealRequest : nil,
                                    didReveal: { model.revealRequest = nil },
-                                   onTopLineChange: { inspector.visibleLine = $0 })
+                                   onTopLineChange: { inspector.visibleLine = $0 },
+                                   embeds: model.embedResolver(from: document.path))
                         // A fresh editor per note: undo history never crosses notes.
                         .id(document.id)
                 }

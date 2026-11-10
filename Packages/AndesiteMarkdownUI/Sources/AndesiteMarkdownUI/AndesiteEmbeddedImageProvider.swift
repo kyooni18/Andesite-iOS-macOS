@@ -9,6 +9,8 @@ import MarkdownEngine
 /// any filesystem layout. Callers supply accessible URLs from their vault.
 struct AndesiteEmbeddedImageProvider: EmbeddedImageProvider {
     let resolveURL: @Sendable (String) -> URL?
+    /// Changes when the files behind embeds may have; the engine reloads.
+    var version: AnyHashable = 0
 
     func image(for reference: EmbeddedImageRequest) -> NSImage? {
         guard let url = resolveURL(reference.name), url.isFileURL else {
@@ -21,5 +23,5 @@ struct AndesiteEmbeddedImageProvider: EmbeddedImageProvider {
         #endif
     }
 
-    func fingerprint() -> AnyHashable { 0 }
+    func fingerprint() -> AnyHashable { version }
 }

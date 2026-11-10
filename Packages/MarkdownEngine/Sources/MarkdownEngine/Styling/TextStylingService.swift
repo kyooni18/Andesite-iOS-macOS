@@ -80,7 +80,9 @@ struct TextStylingService {
         let styleT0 = DispatchTime.now().uptimeNanoseconds
         let styledRanges = MarkdownStyler.styleAttributes(
             text: textView.string,
-            fontName: baseFont.fontName,
+            // The system font's name is private ("." first) and can't be
+            // looked up again, on iOS at least: "" asks for the system font.
+            fontName: baseFont.fontName.hasPrefix(".") ? "" : baseFont.fontName,
             fontSize: baseFont.pointSize,
             layoutBridge: layoutBridge,
             caretLocation: caretLocation,

@@ -16,6 +16,8 @@ struct MarkdownEditor: View {
     var didReveal: (() -> Void)?
     /// Called with the first visible line (1-based) as the editor scrolls.
     var onTopLineChange: ((Int) -> Void)?
+    /// Finds the file an `![[embed]]` names, so images show in the note.
+    var embeds: (resolve: @Sendable (String) -> URL?, fingerprint: Int)?
     @AppStorage(EditorSettings.fontSizeKey) private var fontSize = EditorSettings.defaultFontSize
     @AppStorage(EditorSettings.fontNameKey) private var fontName = ""
     @AppStorage(EditorSettings.codeFontNameKey) private var codeFontName = ""
@@ -23,7 +25,8 @@ struct MarkdownEditor: View {
 
     var body: some View {
         SegnoMarkdownEditor("", text: $text, fontName: resolvedFontName, fontSize: fontSize, codeFontName: resolvedCodeFontName,
-                            onOpenWikiLink: openWikiLink, onOpenTag: openTag, navigator: navigator, header: header)
+                            onOpenWikiLink: openWikiLink, onOpenTag: openTag, navigator: navigator, header: header,
+                            imageURLForEmbed: embeds?.resolve, imageFingerprint: embeds?.fingerprint ?? 0)
             .onAppear { navigator.onTopLineChange = onTopLineChange }
             .onChange(of: reveal, initial: true) { _, request in
                 guard let request else { return }

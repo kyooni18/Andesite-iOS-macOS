@@ -5,7 +5,7 @@ import Foundation
 /// A bare name matches any document with that file name, preferring one in
 /// the linking document's folder, then the shortest path; a target with a
 /// `/` matches the end of a path. Case does not matter.
-enum WikiLinkResolver {
+nonisolated enum WikiLinkResolver {
     /// The vault-relative path the link names, without `.md`, or nil if empty.
     static func linkPath(_ target: String) -> String? {
         var name = Substring(target)
@@ -25,6 +25,28 @@ enum WikiLinkResolver {
         let candidates = markdown.filter { path in
             let stem = String(path.dropLast(3)).lowercased()
             return stem == wanted || stem.hasSuffix("/" + wanted)
+        }
+        let sourceFolder = sourcePath.map(folder) ?? ""
+        return candidates.min { a, b in
+            let aLocal = folder(a) == sourceFolder, bLocal = folder(b) == sourceFolder
+            if aLocal != bLocal { return aLocal }
+            return a.count != b.count ? a.count < b.count : a < b
+        }
+    }
+
+    /// The file an embed (`![[image.png]]`, `![[image.png|300]]`) names,
+    /// from `paths`: an exact path, or any file of that name, preferring
+    /// the embedding document's folder, then the shortest path.
+    static func resolveAttachment(_ target: String, in paths: [String], from sourcePath: String?) -> String? {
+        var name = Substring(target)
+        if let bar = name.firstIndex(of: "|") { name = name[..<bar] }
+        if let hash = name.firstIndex(of: "#") { name = name[..<hash] }
+        var wanted = name.trimmingCharacters(in: .whitespaces).lowercased()
+        while wanted.hasPrefix("/") { wanted.removeFirst() }
+        guard !wanted.isEmpty else { return nil }
+        let candidates = paths.filter { path in
+            let lower = path.lowercased()
+            return lower == wanted || lower.hasSuffix("/" + wanted)
         }
         let sourceFolder = sourcePath.map(folder) ?? ""
         return candidates.min { a, b in

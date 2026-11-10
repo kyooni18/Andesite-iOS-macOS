@@ -21,7 +21,8 @@ struct DocumentEditorView: View {
                                text: text, openWikiLink: openWikiLink, openTag: { model.tagFilter = $0 },
                                reveal: model.revealRequest?.documentID == document.id ? model.revealRequest : nil,
                                didReveal: { model.revealRequest = nil },
-                               onTopLineChange: { inspector.visibleLine = $0 })
+                               onTopLineChange: { inspector.visibleLine = $0 },
+                               embeds: model.embedResolver(from: document.path))
                     // A fresh editor per document: undo history never crosses documents.
                     .id(document.id)
             }

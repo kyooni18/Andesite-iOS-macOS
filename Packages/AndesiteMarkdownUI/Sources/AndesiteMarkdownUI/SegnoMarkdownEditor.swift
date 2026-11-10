@@ -57,7 +57,8 @@ public struct SegnoMarkdownEditor: View {
         onOpenTag: ((String) -> Void)? = nil,
         navigator: MarkdownEditorNavigator? = nil,
         header: AnyView? = nil,
-        imageURLForEmbed: (@Sendable (String) -> URL?)? = nil
+        imageURLForEmbed: (@Sendable (String) -> URL?)? = nil,
+        imageFingerprint: AnyHashable = 0
     ) {
         self.onOpenTag = onOpenTag
         self.navigator = navigator
@@ -71,7 +72,7 @@ public struct SegnoMarkdownEditor: View {
         self.rawSourceMode = rawSourceMode
         self.onOpenWikiLink = onOpenWikiLink
         self.imageProvider = imageURLForEmbed.map {
-            AndesiteEmbeddedImageProvider(resolveURL: $0)
+            AndesiteEmbeddedImageProvider(resolveURL: $0, version: imageFingerprint)
         }
     }
 
@@ -88,7 +89,8 @@ public struct SegnoMarkdownEditor: View {
         onOpenTag: ((String) -> Void)? = nil,
         navigator: MarkdownEditorNavigator? = nil,
         header: AnyView? = nil,
-        imageURLForEmbed: (@Sendable (String) -> URL?)? = nil
+        imageURLForEmbed: (@Sendable (String) -> URL?)? = nil,
+        imageFingerprint: AnyHashable = 0
     ) {
         self.init(
             prompt, text: text, isEditable: isEditable,
@@ -98,7 +100,8 @@ public struct SegnoMarkdownEditor: View {
             onOpenTag: onOpenTag,
             navigator: navigator,
             header: header,
-            imageURLForEmbed: imageURLForEmbed
+            imageURLForEmbed: imageURLForEmbed,
+            imageFingerprint: imageFingerprint
         )
     }
     #endif

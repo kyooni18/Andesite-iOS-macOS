@@ -111,9 +111,24 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
         if textContainerInset != insets { textContainerInset = insets }
     }
 
+    private var styledWidth: CGFloat = 0
+
     override func layoutSubviews() {
         super.layoutSubviews()
         layoutHeader()
+        // Images and tables are sized to the text width, which is only
+        // known once the view is laid out (and changes on rotation):
+        // restyle when it does, as the Mac does on a resize.
+        let textWidth = textContainer.size.width
+        if textWidth > 0, abs(textWidth - styledWidth) > 0.5 {
+            styledWidth = textWidth
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let coordinator = self.delegate as? NativeTextViewCoordinator,
+                      !self.hasMarkedText() else { return }
+                let full = NSRange(location: 0, length: self.textStorage.length)
+                if full.length > 0 { coordinator.restyleParagraphs([full], in: self) }
+            }
+        }
         let inset = textContainerInset
         let padding = textContainer.lineFragmentPadding
         let width = bounds.width - inset.left - inset.right - 2 * padding
