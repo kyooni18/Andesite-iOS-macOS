@@ -29,8 +29,9 @@ struct SidebarPanel: View {
             searchField(text: $sidebar.searchQuery)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
-                    if !sidebar.searchQuery.isEmpty {
+                    if !sidebar.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                         SearchResultsList(query: sidebar.searchQuery)
+                            .id(sidebar.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines))
                     } else {
                         RecentNotesSection()
                         BookmarksSection()
@@ -118,33 +119,32 @@ struct SidebarPanel: View {
     }
 
     private func searchField(text: Binding<String>) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(.secondary)
-            TextField("Search notes or #tags", text: text)
-                .focused($searchFocused)
-                .textInputAutocapitalization(.never)
-                .autocorrectionDisabled()
-                .submitLabel(.search)
-            if !text.wrappedValue.isEmpty {
-                searchBookmarkButton(text.wrappedValue)
-                Button { text.wrappedValue = "" } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
+        HStack(spacing: 4) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(.secondary)
+                TextField("Search notes or #tags", text: text)
+                    .focused($searchFocused)
+                    .accessibilityLabel("Search notes or #tags")
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.search)
+                if !text.wrappedValue.isEmpty {
+                    Button { text.wrappedValue = "" } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                            .frame(width: 44, height: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Clear Search")
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Clear Search")
+            }
+            .modifier(SearchInputSurface(focused: searchFocused))
+            if !text.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                searchBookmarkButton(text.wrappedValue)
             }
         }
-        .font(.subheadline)
-        .padding(.horizontal, 14)
-        .frame(minHeight: 44)
-        .background(Color(uiColor: .tertiarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.primary.opacity(searchFocused ? 0.16 : 0.055), lineWidth: 1)
-        }
-        .animation(.easeInOut(duration: 0.18), value: searchFocused)
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
     }
@@ -157,6 +157,8 @@ struct SidebarPanel: View {
             if let existing { model.bookmarks.remove(existing) } else { model.bookmarks.add(.search(query)) }
         } label: {
             Image(systemName: existing == nil ? "bookmark" : "bookmark.fill").foregroundStyle(.secondary)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(existing == nil ? "Bookmark This Search" : "Remove Bookmark")

@@ -16,69 +16,105 @@ struct NoteFindPanel: View {
     private enum Field { case find, replace }
 
     var body: some View {
-        VStack(spacing: 4) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Find in Note", text: $query)
-                    .focused($field, equals: .find)
-                    .accessibilityLabel("Find in Note")
-                    .submitLabel(.search)
-                    .onSubmit { search(step: 1) }
+        VStack(spacing: 8) {
+            HStack(spacing: 4) {
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    TextField("Find in Note", text: $query)
+                        .focused($field, equals: .find)
+                        .accessibilityLabel("Find in Note")
+                        .submitLabel(.search)
+                        .onSubmit { search(step: 1) }
+                    if !query.isEmpty {
+                        Button { query = ""; field = .find } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.secondary)
+                                .frame(width: 44, height: 44)
+                        }
+                        .accessibilityLabel("Clear Search")
+                    }
+                }
+                .modifier(SearchInputSurface(focused: field == .find))
                 Button {
                     field = nil
                     close()
                 } label: {
-                    Image(systemName: "xmark").frame(width: 44, height: 44)
+                    Image(systemName: "xmark")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Close Search")
             }
-            HStack(spacing: 4) {
+            HStack(spacing: 8) {
                 if !isReading {
                     Button { replacesText.toggle() } label: {
                         Label("Replace", systemImage: replacesText ? "chevron.up" : "chevron.down")
-                            .font(.subheadline)
+                            .font(.subheadline.weight(.medium))
                             .frame(minHeight: 44)
                     }
+                    .foregroundStyle(replacesText ? Color.accentColor : .secondary)
                     .accessibilityValue(replacesText ? Text("Expanded") : Text("Collapsed"))
                 }
                 Spacer(minLength: 0)
                 Text(query.isEmpty ? "" : total == 0 ? String(localized: "No matches") : "\(current) / \(total)")
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
                     .accessibilityLabel("Search Results")
-                Button { search(step: -1) } label: {
-                    Image(systemName: "chevron.up").frame(width: 44, height: 44)
+                    .accessibilityValue(query.isEmpty ? "" : total == 0 ? String(localized: "No matches") : "\(current) / \(total)")
+                HStack(spacing: 0) {
+                    Button { search(step: -1) } label: {
+                        Image(systemName: "chevron.up").frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Previous Match")
+                    Button { search(step: 1) } label: {
+                        Image(systemName: "chevron.down").frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Next Match")
                 }
-                .accessibilityLabel("Previous Match")
+                .font(.system(size: 14, weight: .semibold))
                 .disabled(total == 0)
-                Button { search(step: 1) } label: {
-                    Image(systemName: "chevron.down").frame(width: 44, height: 44)
-                }
-                .accessibilityLabel("Next Match")
-                .disabled(total == 0)
+                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             if replacesText && !isReading {
-                Divider()
-                TextField("Replace With", text: $replacement)
-                    .focused($field, equals: .replace)
-                    .accessibilityLabel("Replace With")
-                    .frame(minHeight: 44)
-                HStack(spacing: 16) {
+                Divider().padding(.vertical, 2)
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.turn.down.right").foregroundStyle(.secondary)
+                    TextField("Replace With", text: $replacement)
+                        .focused($field, equals: .replace)
+                        .accessibilityLabel("Replace With")
+                        .submitLabel(.done)
+                    if !replacement.isEmpty {
+                        Button { replacement = ""; field = .replace } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.secondary)
+                                .frame(width: 44, height: 44)
+                        }
+                        .accessibilityLabel("Clear Replacement")
+                    }
+                }
+                .modifier(SearchInputSurface(focused: field == .replace))
+                HStack(spacing: 8) {
                     Spacer(minLength: 0)
-                    Button("Replace") { replace(all: false) }
-                    Button("Replace All") { replace(all: true) }
+                    Button { replace(all: false) } label: {
+                        Text("Replace").frame(minHeight: 32).padding(.horizontal, 4)
+                    }
+                    .buttonStyle(.bordered)
+                    Button { replace(all: true) } label: {
+                        Text("Replace All").frame(minHeight: 32).padding(.horizontal, 4)
+                    }
+                    .buttonStyle(.borderedProminent)
                 }
                 .font(.subheadline.weight(.medium))
-                .frame(minHeight: 44)
+                .controlSize(.regular)
                 .disabled(total == 0 || query.isEmpty)
             }
         }
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         .buttonStyle(.plain)
-        .padding(.leading, 16)
-        .padding(.trailing, 8)
-        .padding(.vertical, 8)
+        .padding(12)
         .frame(maxWidth: 380)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay {

@@ -547,6 +547,16 @@
         }
       }
     },
+    "Clear Replacement" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바꿀 내용 지우기"
+          }
+        }
+      }
+    },
     "Clear Search" : {
       "localizations" : {
         "ko" : {

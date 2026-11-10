@@ -273,51 +273,82 @@ struct SearchResultsList: View {
     let query: String
     @State private var results: [TextSearchResult] = []
     @State private var tagged: [IndexedDocument] = []
-    @State private var isSearching = false
+    @State private var isSearching = true
 
     var body: some View {
         let trimmed = query.trimmingCharacters(in: .whitespaces)
         let isTag = trimmed.hasPrefix("#") && trimmed.count > 1
         Group {
             if isTag {
-                Section("Tagged \(trimmed)") {
+                Section {
                     ForEach(tagged, id: \.id) { document in
                         Button { state.openDocument(document.id) } label: { NoteRowLabel(title: document.displayTitle, folder: document.folder) }
                         .buttonStyle(RowButtonStyle())
                     }
-                    if tagged.isEmpty && !isSearching { Text("No notes have this tag.").foregroundStyle(.secondary) }
+                    if tagged.isEmpty && !isSearching { emptyMessage(Text("No notes have this tag.")) }
+                } header: {
+                    resultHeader("Tagged \(trimmed)", count: tagged.count, loading: isSearching)
                 }
             } else {
                 let names = model.documents.filter { $0.displayTitle.localizedStandardContains(trimmed) }.prefix(20)
                 if !names.isEmpty {
-                    Section("Names") {
+                    Section {
                         ForEach(names, id: \.id) { document in
                             Button { state.openDocument(document.id) } label: { NoteRowLabel(title: document.displayTitle, folder: document.folder) }
                         .buttonStyle(RowButtonStyle())
                         }
+                    } header: {
+                        resultHeader("Names", count: names.count)
                     }
                 }
                 Section {
                     ForEach(results, id: \.entryID) { result in
                         ForEach(result.lines.prefix(3), id: \.number) { line in
                             Button { state.openDocument(result.entryID, line: line.number) } label: {
-                                VStack(alignment: .leading, spacing: 2) {
+                                VStack(alignment: .leading, spacing: 5) {
                                     Text(NoteName.of(result.path)).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
                                     Text(Self.highlighted(line)).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
                                 }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(.horizontal, 8)
+                                .padding(.vertical, 10)
+                                .contentShape(Rectangle())
                             }
+                            .buttonStyle(RowButtonStyle())
                         }
                     }
-                    if results.isEmpty && !isSearching { Text("No notes contain “\(trimmed)”.").foregroundStyle(.secondary) }
+                    if results.isEmpty && !isSearching { emptyMessage(Text("No notes contain “\(trimmed)”.")) }
                 } header: {
-                    HStack {
-                        Text("Contents")
-                        if isSearching { ProgressView().controlSize(.mini) }
-                    }
+                    resultHeader("Contents", count: results.count, loading: isSearching)
                 }
             }
         }
         .task(id: "\(trimmed)|\(model.indexGeneration)") { await search(trimmed, isTag: isTag) }
+    }
+
+    private func resultHeader(_ title: LocalizedStringKey, count: Int, loading: Bool = false) -> some View {
+        HStack(spacing: 6) {
+            Text(title)
+            Spacer(minLength: 8)
+            if loading {
+                ProgressView().controlSize(.mini)
+            } else if count > 0 {
+                Text("\(count)").monospacedDigit()
+            }
+        }
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 8)
+        .padding(.top, 16)
+        .padding(.bottom, 6)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func emptyMessage(_ message: Text) -> some View {
+        message.font(.footnote).foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 12)
     }
 
     private func search(_ query: String, isTag: Bool) async {
@@ -326,7 +357,9 @@ struct SearchResultsList: View {
         try? await Task.sleep(for: .milliseconds(250))
         guard !Task.isCancelled else { return }
         if isTag {
-            tagged = await model.notes(taggedWith: String(query.dropFirst()))
+            let found = await model.notes(taggedWith: String(query.dropFirst()))
+            guard !Task.isCancelled else { return }
+            tagged = found
         } else if let found = try? await model.searchText(query, caseSensitive: false) {
             guard !Task.isCancelled else { return }
             results = found
