@@ -547,7 +547,8 @@ private final class CodeBlockPresentationController: NSObject {
 
         // Unscrolled coordinates: the overlay applies the scroll offset.
         rect.origin.x = textView.frame.origin.x + textView.textContainerOrigin.x
-        rect.origin.y += textView.textContainerOrigin.y
+        // The text view sits below the note's title in the scrolled content.
+        rect.origin.y += textView.frame.origin.y + textView.textContainerOrigin.y
         rect.size.width = textContainer.containerSize.width
 
         let scale = max(textView.window?.backingScaleFactor ?? 2, 1)
