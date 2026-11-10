@@ -118,7 +118,8 @@ final class AppState {
         await open(ref)
         #if DEBUG
         // Screenshots: `-debug.showsSidebar YES`, `-debug.showsTabOverview YES`,
-        // `-debug.tabPerNote YES`.
+        // `-debug.tabPerNote YES`, `-debug.showsSettings YES`, `-debug.showsVaultManager YES`,
+        // `-debug.showsGraph YES`; `-ios.showsInspector YES` opens the inspector.
         let defaults = UserDefaults.standard
         if defaults.bool(forKey: "debug.showsSidebar") { showsSidebar = true }
         if defaults.bool(forKey: "debug.tabPerNote") {
@@ -127,6 +128,9 @@ final class AppState {
             if model.tabs.first?.document == nil, model.tabs.count > 1, let empty = model.tabs.first { model.closeTab(empty.id) }
         }
         if defaults.bool(forKey: "debug.showsTabOverview") { showsTabOverview = true }
+        if defaults.bool(forKey: "debug.showsSettings") { showsSettings = true }
+        if defaults.bool(forKey: "debug.showsVaultManager") { showsVaultManager = true }
+        if defaults.bool(forKey: "debug.showsGraph") { showGraph() }
         #endif
     }
 
