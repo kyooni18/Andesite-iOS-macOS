@@ -138,10 +138,13 @@ private struct StartPage: View {
                     .frame(minHeight: 44)
             }
             .buttonStyle(.plain)
+            .foregroundStyle(.tint)
             .disabled(model.vaultURL == nil)
             if !recent.isEmpty {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Recent").font(.footnote.weight(.semibold)).foregroundStyle(.secondary).padding(.bottom, 4)
+                    Text("Recent").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                        .padding(.horizontal, 8)
+                        .padding(.bottom, 4)
                     ForEach(recent.prefix(6), id: \.id) { document in
                         Button { state.openDocument(document.id) } label: {
                             NoteRowLabel(title: document.displayTitle, folder: document.folder)

@@ -100,8 +100,11 @@ struct GraphCanvas: View {
             let r = CGFloat(session.radius(index)) * scale
             let p = point(index)
             let dimmed = isFocused && !focus.contains(index)
-            let text = Text(node.name)
-                .font(.system(size: max(9, min(13, 11 * sqrt(scale))), weight: index == session.hovered || index == center ? .semibold : .regular))
+            // A long name is cut short unless it is the node being looked at.
+            let isEmphasized = index == session.hovered || index == center
+            let name = !isEmphasized && node.name.count > 34 ? String(node.name.prefix(32)) + "…" : node.name
+            let text = Text(name)
+                .font(.system(size: max(9, min(13, 11 * sqrt(scale))), weight: isEmphasized ? .semibold : .regular))
                 .foregroundStyle(dimmed ? AnyShapeStyle(.tertiary) : AnyShapeStyle(.primary))
             context.draw(text, at: CGPoint(x: p.x, y: p.y + r + 3), anchor: .top)
         }

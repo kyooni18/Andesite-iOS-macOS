@@ -5,7 +5,7 @@ struct NotePathBar: View {
     let path: String
 
     var body: some View {
-        Text(verbatim: path.replacingOccurrences(of: "/", with: " / "))
+        Text(verbatim: (path.hasSuffix(".md") ? String(path.dropLast(3)) : path).replacingOccurrences(of: "/", with: " / "))
             .font(.caption)
             .foregroundStyle(.secondary)
             .lineLimit(1)

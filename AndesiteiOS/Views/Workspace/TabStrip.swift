@@ -93,7 +93,7 @@ private struct TabChip: View {
                     Image(systemName: "xmark")
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(.secondary)
-                        .frame(width: 28, height: 28)
+                        .frame(width: 30, height: TabStrip.tabHeight)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)

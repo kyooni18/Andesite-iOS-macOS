@@ -53,14 +53,13 @@ private struct TabCard: View {
                     Image(systemName: "xmark")
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(.secondary)
-                        .frame(width: 30, height: 30)
+                        .frame(width: 44, height: 38)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Close \(tab.title)")
             }
             .padding(.leading, 12)
-            .padding(.trailing, 4)
             .frame(height: 38)
             Divider()
             preview

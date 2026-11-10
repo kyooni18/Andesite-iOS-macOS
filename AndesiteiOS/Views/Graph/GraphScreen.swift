@@ -41,15 +41,23 @@ struct GraphScreen: View {
                     .onSubmit { session.revealFirstMatch() }
                 if !session.searchText.isEmpty {
                     Text("\(session.matches.count)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    Button { session.searchText = "" } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundStyle(.secondary)
+                            .frame(width: 32, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Clear Search")
                 }
             }
-            .padding(.horizontal, 12)
-            .frame(height: 40)
+            .padding(.leading, 12)
+            .padding(.trailing, session.searchText.isEmpty ? 12 : 4)
+            .frame(height: 44)
             .frame(maxWidth: 320)
             .background(.regularMaterial, in: Capsule())
             Spacer(minLength: 0)
             Button { session.zoomToFit() } label: {
-                Image(systemName: "arrow.up.left.and.down.right.magnifyingglass").frame(width: 40, height: 40)
+                Image(systemName: "arrow.up.left.and.down.right.magnifyingglass").frame(width: 44, height: 44)
             }
             .background(.regularMaterial, in: Circle())
             .accessibilityLabel("Zoom to Fit")
@@ -60,7 +68,7 @@ struct GraphScreen: View {
                 Divider()
                 Button { showsOptions = true } label: { Label("Filters and Forces…", systemImage: "slider.horizontal.3") }
             } label: {
-                Image(systemName: "slider.horizontal.3").frame(width: 40, height: 40)
+                Image(systemName: "slider.horizontal.3").frame(width: 44, height: 44)
             }
             .background(.regularMaterial, in: Circle())
             .accessibilityLabel("Graph Options")
