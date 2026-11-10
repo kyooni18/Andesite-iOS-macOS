@@ -13,9 +13,13 @@ struct WorkspaceView: View {
     @State private var gestureWidth: CGFloat = 300
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The same spring as Yeet's panels.
-    static let panel = Animation.spring(response: 0.42, dampingFraction: 0.90, blendDuration: 0.12)
+    /// A short settle into either endpoint, without a long rubbery tail.
+    static let panel = Animation.spring(response: 0.30, dampingFraction: 0.86)
     static let persistentWidth: CGFloat = 760
+
+    private var panelAnimation: Animation {
+        reduceMotion ? .easeOut(duration: 0.15) : Self.panel
+    }
 
     var body: some View {
         // The outer reader knows the screen's insets; the inner one, edge to
@@ -51,7 +55,7 @@ struct WorkspaceView: View {
                             Color.black.opacity(0.001)
                                 .clipShape(RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous))
                                 .contentShape(Rectangle())
-                                .onTapGesture { withAnimation(Self.panel) { state.showsSidebar = false } }
+                                .onTapGesture { withAnimation(panelAnimation) { state.showsSidebar = false } }
                                 .accessibilityLabel("Close Sidebar")
                                 .accessibilityAddTraits(.isButton)
                         }
@@ -73,10 +77,10 @@ struct WorkspaceView: View {
                     .zIndex(0)
             }
             .onAppear {
-                gestureWidth = sidebarWidth
+                gestureWidth = sidebarWidth + 7
                 updateLayout(persistent: persistent)
             }
-            .onChange(of: sidebarWidth) { _, value in gestureWidth = value }
+            .onChange(of: sidebarWidth) { _, value in gestureWidth = value + 7 }
             .onChange(of: persistent) { _, value in updateLayout(persistent: value) }
         }
             // Edge to edge, so the sliding note's rounded corners show; the
@@ -87,7 +91,7 @@ struct WorkspaceView: View {
         // navigation container makes room for the keyboard exactly once.
         .ignoresSafeArea(.keyboard)
         .background(.background)
-        .animation(reduceMotion ? .easeOut(duration: 0.15) : Self.panel, value: state.showsSidebar)
+        .animation(panelAnimation, value: state.showsSidebar)
         .background {
             if !state.isSidebarPersistent && !state.showsTabOverview {
                 SidebarGestureBridge(
@@ -100,7 +104,7 @@ struct WorkspaceView: View {
                         withTransaction(transaction) { dragProgress = progress }
                     },
                     onEnd: { open in
-                        withAnimation(Self.panel) {
+                        withAnimation(panelAnimation) {
                             dragProgress = nil
                             state.showsSidebar = open
                         }

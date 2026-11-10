@@ -1,6 +1,6 @@
 // Adapted from Yeet-iOS's SidebarWindowGestureBridge: a pan on the window
 // that opens the sidebar drawer from the leading edge, following the finger,
-// and closes it from the shifted note. Horizontal scroll views (the tab
+// and closes it from either pane. Horizontal scroll views (the tab
 // strip) keep their own swipes.
 import SwiftUI
 import UIKit
@@ -68,6 +68,7 @@ struct SidebarGestureBridge: UIViewRepresentable {
         private weak var panRecognizer: UIPanGestureRecognizer?
         private var currentProgress: CGFloat?
         private var gestureStartProgress: CGFloat?
+        private let snapFeedback = UIImpactFeedbackGenerator(style: .light)
 
         init(
             isEnabled: Bool,
@@ -118,6 +119,7 @@ struct SidebarGestureBridge: UIViewRepresentable {
             switch recognizer.state {
             case .began:
                 gestureStartProgress = isOpen ? 1 : 0
+                snapFeedback.prepare()
                 hostWindow?.endEditing(true)
                 publishProgress(for: recognizer)
 
@@ -126,11 +128,12 @@ struct SidebarGestureBridge: UIViewRepresentable {
 
             case .ended:
                 let progress = publishProgress(for: recognizer)
-                let velocity = recognizer.velocity(in: recognizer.view).x / max(width, 1)
-                let projectedProgress = progress + velocity * 0.18
+                let target = SidebarSnap.opens(progress: progress,
+                    velocity: recognizer.velocity(in: recognizer.view).x, width: width)
                 currentProgress = nil
                 gestureStartProgress = nil
-                onEnd(projectedProgress >= 0.5)
+                snapFeedback.impactOccurred(intensity: 0.65)
+                onEnd(target)
 
             case .cancelled, .failed:
                 currentProgress = nil
