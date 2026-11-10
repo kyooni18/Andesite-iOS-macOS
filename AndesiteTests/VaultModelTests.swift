@@ -336,6 +336,23 @@ struct VaultModelTests {
 
     // MARK: Helpers
 
+    /// Saving a note keeps the embed fingerprint: a new one makes the
+    /// editor restyle and lay out the whole note again (after every pause
+    /// in typing, as it once did). Attachments still change it.
+    @Test func savingANoteKeepsTheEmbedFingerprint() async throws {
+        let model = try await openWelcome()
+        defer { cleanUp(model) }
+        let before = model.embedResolver(from: "Welcome.md")
+        #expect(before.resolve("picture.png")?.lastPathComponent == "picture.png")
+        model.openDocument?.text = "# Welcome\n\nTyping.\n"
+        #expect(await model.save())
+        #expect(model.embedResolver(from: "Welcome.md").fingerprint == before.fingerprint)
+
+        try write("diagram.png", "not markdown either")
+        try await until { model.files.contains { $0.path == "diagram.png" } }
+        #expect(model.embedResolver(from: "Welcome.md").fingerprint != before.fingerprint)
+    }
+
     private func openWelcome(autosaveDelay: Duration = .milliseconds(800)) async throws -> VaultModel {
         let model = VaultModel(remembersVault: false, autosaveDelay: autosaveDelay)
         model.requestOpenVault(vault)

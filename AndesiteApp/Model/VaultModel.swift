@@ -26,7 +26,9 @@ final class VaultModel {
     private(set) var vaultURL: URL?
     private(set) var documents: [IndexedDocument] = []
     /// Every file, notes and others, with dates (for sorting the tree).
-    private(set) var files: [VaultFile] = []
+    private(set) var files: [VaultFile] = [] { didSet { attachments = Self.attachments(in: files) } }
+    /// The files `![[embeds]]` can show, and a fingerprint of them.
+    @ObservationIgnored private var attachments: (paths: [String], fingerprint: Int) = ([], 0)
     /// Folders created in this session that hold no documents yet (the
     /// backend lists documents, not folders).
     var emptyFolders: Set<String> = []
@@ -144,17 +146,32 @@ final class VaultModel {
         perform(.replace(tab: tab.id, with: id))
     }
 
-    /// Follows a `[[wiki link]]` from the open document. A link to a note that
-    /// does not exist yet creates it at the vault's root, as Obsidian does.
+    private nonisolated static func attachments(in files: [VaultFile]) -> (paths: [String], fingerprint: Int) {
+        var hasher = Hasher()
+        var paths: [String] = []
+        for file in files where file.kind != "markdown" {
+            paths.append(file.path)
+            hasher.combine(file.path)
+            hasher.combine(file.modified)
+        }
+        return (paths, hasher.finalize())
+    }
+
     /// Finds the files `![[embeds]]` show (images, drawn in the note), as
     /// a snapshot the editor can call from anywhere; `fingerprint` changes
     /// when the vault's files do, so the editor reloads its images.
+    ///
+    /// Notes are left out: they can't be shown as images, and saving the
+    /// note being edited would otherwise change the fingerprint and make
+    /// the editor restyle and lay out the whole note after every save.
+    /// Called on every keystroke, so it does no work over the file list.
     func embedResolver(from sourcePath: String?) -> (resolve: @Sendable (String) -> URL?, fingerprint: Int) {
-        let paths = files.map(\.path)
+        let paths = attachments.paths
         let root = vaultURL
         var hasher = Hasher()
-        hasher.combine(paths)
-        for file in files { hasher.combine(file.modified) }
+        hasher.combine(attachments.fingerprint)
+        // Same-folder attachments win, so a moved note may resolve differently.
+        hasher.combine(sourcePath.map { $0.split(separator: "/").dropLast().joined(separator: "/") })
         let resolve: @Sendable (String) -> URL? = { target in
             guard let root, let path = WikiLinkResolver.resolveAttachment(target, in: paths, from: sourcePath) else { return nil }
             return root.appending(path: path)
@@ -162,6 +179,8 @@ final class VaultModel {
         return (resolve, hasher.finalize())
     }
 
+    /// Follows a `[[wiki link]]` from the open document. A link to a note that
+    /// does not exist yet creates it at the vault's root, as Obsidian does.
     func openWikiLink(_ target: String, inNewTab: Bool = false) async {
         let paths = documents.map(\.path)
         if let path = WikiLinkResolver.resolve(target, in: paths, from: openDocument?.path),
