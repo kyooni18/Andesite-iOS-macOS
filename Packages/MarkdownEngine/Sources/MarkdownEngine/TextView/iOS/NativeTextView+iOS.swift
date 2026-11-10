@@ -317,6 +317,8 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
     override func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
         PlatformInput.last = .keyDown
         super.setMarkedText(markedText, selectedRange: selectedRange)
+        // Every composition change, including the one that empties it.
+        (delegate as? NativeTextViewCoordinator)?.syncComposingText(self)
         // As on the Mac: composition mutates the storage without a change
         // notification, so restyle the marked paragraph.
         guard hasMarkedText(), let coord = delegate as? NativeTextViewCoordinator else { return }

@@ -63,7 +63,9 @@ final class EngineEditorIOSTests: XCTestCase {
         XCTAssertGreaterThan(title?.pointSize ?? 0, body?.pointSize ?? 0)
     }
 
-    func testKoreanCompositionCommitsOnlyWholeSyllables() throws {
+    /// The syllable being composed reaches the note (so pausing saves it)
+    /// without ending the composition.
+    func testKoreanCompositionReachesTheNoteWithoutEndingIt() throws {
         let (box, view, window) = try host("메모 ")
         _ = window
         XCTAssertTrue(view.becomeFirstResponder())
@@ -71,11 +73,16 @@ final class EngineEditorIOSTests: XCTestCase {
         for jamo in ["ㅎ", "하", "한"] {
             view.setMarkedText(jamo, selectedRange: NSRange(location: 1, length: 0))
             settle()
-            XCTAssertEqual(box.text, "메모 ", "half a syllable reached the note")
+            XCTAssertEqual(box.text, "메모 " + jamo)
+            XCTAssertNotNil(view.markedTextRange, "the composition was interrupted")
         }
+        view.setMarkedText("", selectedRange: NSRange(location: 0, length: 0))
+        settle()
+        XCTAssertEqual(box.text, "메모 ", "a deleted composition stayed in the note")
+        view.setMarkedText("글", selectedRange: NSRange(location: 1, length: 0))
         view.unmarkText()
         settle()
-        XCTAssertEqual(box.text, "메모 한")
+        XCTAssertEqual(box.text, "메모 글")
     }
 
     func testFormattingIsOneUndoStep() throws {
@@ -107,6 +114,53 @@ final class EngineEditorIOSTests: XCTestCase {
         view.isEditable = false
         _ = navigator.replaceMatch("note", with: "memo", all: true)
         XCTAssertEqual(box.text, source)
+    }
+}
+#endif
+
+#if os(macOS)
+import AppKit
+import SwiftUI
+
+/// The Mac editor, hosted in an offscreen window.
+@MainActor
+final class EngineEditorMacTests: XCTestCase {
+    private final class Box { var text: String; init(_ text: String) { self.text = text } }
+
+    /// A pause mid-word must not leave the last Hangul syllable unsaved: it
+    /// reaches the note while still being composed, and the composition
+    /// carries on.
+    func testKoreanCompositionReachesTheNoteWithoutEndingIt() throws {
+        let box = Box("메모 ")
+        let editor = SegnoMarkdownEditor(text: Binding(get: { box.text }, set: { box.text = $0 }))
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.contentView = NSHostingView(rootView: editor)
+        settle()
+        let view = try XCTUnwrap(textView(in: window.contentView!))
+        window.makeFirstResponder(view)
+        view.setSelectedRange(NSRange(location: 3, length: 0))
+        let none = NSRange(location: NSNotFound, length: 0)
+        for jamo in ["ㅎ", "하", "한"] {
+            view.setMarkedText(jamo, selectedRange: NSRange(location: 1, length: 0), replacementRange: none)
+            settle()
+            XCTAssertEqual(box.text, "메모 " + jamo)
+            XCTAssertTrue(view.hasMarkedText(), "the composition was interrupted")
+        }
+        view.setMarkedText("", selectedRange: NSRange(location: 0, length: 0), replacementRange: none)
+        settle()
+        XCTAssertEqual(box.text, "메모 ", "a deleted composition stayed in the note")
+        view.setMarkedText("글", selectedRange: NSRange(location: 1, length: 0), replacementRange: none)
+        view.insertText("글", replacementRange: none)
+        settle()
+        XCTAssertEqual(box.text, "메모 글")
+    }
+
+    private func settle() { RunLoop.main.run(until: Date().addingTimeInterval(0.15)) }
+
+    private func textView(in view: NSView) -> NSTextView? {
+        if let text = view as? NSTextView { return text }
+        return view.subviews.lazy.compactMap(textView(in:)).first
     }
 }
 #endif

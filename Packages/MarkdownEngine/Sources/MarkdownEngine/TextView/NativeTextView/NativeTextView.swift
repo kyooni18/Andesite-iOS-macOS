@@ -98,6 +98,8 @@ final class NativeTextView: NSTextView {
     // setMarkedText skips textDidChange, so restyle the marked paragraph to apply markdown attrs.
     override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
         super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
+        // Every composition change, including the one that empties it.
+        (delegate as? NativeTextViewCoordinator)?.syncComposingText(self)
         guard hasMarkedText(),
               let coord = delegate as? NativeTextViewCoordinator else { return }
         let marked = markedRange()
