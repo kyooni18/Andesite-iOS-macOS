@@ -36,6 +36,7 @@ public struct SegnoMarkdownEditor: View {
     // the undo history and the scroll position on every keystroke.
     private let imageProvider: AndesiteEmbeddedImageProvider?
     @State private var documentID = UUID().uuidString
+    @State private var conversion = SyntaxConversionCache()
     @StateObject private var styleCache = MarkdownStyleServiceCache()
     #if os(macOS)
     @State private var editorAccess = MarkdownEditorAccess()
@@ -109,10 +110,7 @@ public struct SegnoMarkdownEditor: View {
     public var body: some View {
         #if os(macOS)
         NativeTextViewWrapper(
-            text: Binding(
-                get: { rawSourceMode ? text : AndesiteMarkdownSyntax.forEngine(text) },
-                set: { text = rawSourceMode ? $0 : AndesiteMarkdownSyntax.fromEngine($0) }
-            ),
+            text: engineText,
             configuration: editorConfiguration,
             fontName: fontName,
             fontSize: fontSize,
@@ -134,7 +132,10 @@ public struct SegnoMarkdownEditor: View {
         )
         .overlay(alignment: .topLeading) {
             if !rawSourceMode {
-                CodeBlockAccessoryOverlay(model: codeBlockModel)
+                CodeBlockAccessoryOverlay(model: codeBlockModel) { [editorAccess] range in
+                    guard let text = editorAccess.textView?.string as NSString?, NSMaxRange(range) <= text.length else { return nil }
+                    return text.substring(with: range)
+                }
                     .zIndex(-4)
             }
         }
@@ -149,6 +150,11 @@ public struct SegnoMarkdownEditor: View {
                     if codeBlockModel.blocks != blocks {
                         codeBlockModel.blocks = blocks
                     }
+                },
+                onCodeBlockScroll: { offset in
+                    if codeBlockModel.scroll.offset != offset {
+                        codeBlockModel.scroll.offset = offset
+                    }
                 }
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -157,10 +163,7 @@ public struct SegnoMarkdownEditor: View {
         #elseif os(iOS)
         // The same engine as on the Mac, hosted in a UITextView.
         NativeTextViewWrapper(
-            text: Binding(
-                get: { rawSourceMode ? text : AndesiteMarkdownSyntax.forEngine(text) },
-                set: { text = rawSourceMode ? $0 : AndesiteMarkdownSyntax.fromEngine($0) }
-            ),
+            text: engineText,
             configuration: editorConfiguration,
             fontName: fontName,
             fontSize: fontSize,
@@ -210,6 +213,16 @@ public struct SegnoMarkdownEditor: View {
         #endif
     }
 
+    /// The text in the engine's link order. Each keystroke converts once
+    /// (engine to Andesite); the update pass that follows reads it back
+    /// from the cache instead of converting again.
+    private var engineText: Binding<String> {
+        Binding(
+            get: { rawSourceMode ? text : conversion.forEngine(text) },
+            set: { text = rawSourceMode ? $0 : conversion.fromEngine($0) }
+        )
+    }
+
     // Mirrors Segno's editor defaults without importing its document/window UI.
     private var editorConfiguration: MarkdownEditorConfiguration {
         var configuration = MarkdownEditorConfiguration.default
@@ -236,4 +249,29 @@ public struct SegnoMarkdownEditor: View {
         return configuration
     }
 
+}
+
+/// The last conversion between Andesite's and the engine's link order,
+/// both ways (the swap is its own inverse, so one pair serves both).
+final class SyntaxConversionCache {
+    private var andesite = ""
+    private var engine = ""
+
+    func forEngine(_ text: String) -> String {
+        if text == andesite { return engine }
+        if text == engine { return andesite }
+        remember(andesite: text, engine: AndesiteMarkdownSyntax.forEngine(text))
+        return engine
+    }
+
+    func fromEngine(_ text: String) -> String {
+        if text == engine { return andesite }
+        remember(andesite: AndesiteMarkdownSyntax.fromEngine(text), engine: text)
+        return andesite
+    }
+
+    private func remember(andesite: String, engine: String) {
+        self.andesite = andesite
+        self.engine = engine
+    }
 }

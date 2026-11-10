@@ -7,6 +7,8 @@ final class AndesiteMarkdownSyntaxTests: XCTestCase {
         let engine = AndesiteMarkdownSyntax.forEngine(source)
         XCTAssertEqual(engine, "See [[계획|Projects/Plan#Goals]] and [[Roadmap|Plan]].")
         XCTAssertEqual(AndesiteMarkdownSyntax.fromEngine(engine), source)
+        // Characters outside the BMP on a converted line survive (they used to become U+FFFD).
+        XCTAssertEqual(AndesiteMarkdownSyntax.forEngine("😀 [[Plan|계획]] 🎉\u{2028}x"), "😀 [[계획|Plan]] 🎉\u{2028}x")
     }
 
     func testEmbedsCodeAndTagsAreNotConverted() {
