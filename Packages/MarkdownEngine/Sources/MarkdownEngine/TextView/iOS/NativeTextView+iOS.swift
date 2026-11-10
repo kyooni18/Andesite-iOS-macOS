@@ -148,6 +148,15 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
                       !self.hasMarkedText() else { return }
                 let full = NSRange(location: 0, length: self.textStorage.length)
                 if full.length > 0 { coordinator.restyleParagraphs([full], in: self) }
+                // Lay the whole note out at this width, as the Mac does after a
+                // resize. Otherwise the content height is TextKit's estimate for
+                // every paragraph not yet scrolled to, corrected as each one
+                // appears: the scroll indicator's size and position jitter until
+                // the note has been scrolled to the end once.
+                if let layout = self.textLayoutManager {
+                    layout.ensureLayout(for: layout.documentRange)
+                    coordinator.didEnsureLayoutForCurrentDocument = true
+                }
             }
         }
         guard !placeholderLabel.isHidden else { return }
