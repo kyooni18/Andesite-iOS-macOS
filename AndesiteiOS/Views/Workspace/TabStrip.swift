@@ -40,7 +40,7 @@ struct TabStrip: View {
             TabCountButton()
             if !state.showsTabOverview {
                 // The inspector beside the note's menu, top right.
-                BarButton(systemImage: "sidebar.trailing", label: state.showsInspector ? "Hide Inspector" : "Show Inspector") {
+                BarButton(systemImage: "loupe", label: state.showsInspector ? "Hide Inspector" : "Show Inspector") {
                     state.showsInspector.toggle()
                 }
                 .disabled(sizeClass == .compact && model.openDocument == nil)

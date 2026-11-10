@@ -39,7 +39,7 @@ struct TabBar: View {
                 .frame(height: TabItem.height)
                 .padding(.trailing, showInspector == nil ? 8 : 0)
             if let showInspector {
-                PlainIconButton(systemImage: "sidebar.right", help: "Show Inspector (⌥⌘I)", action: showInspector)
+                PlainIconButton(systemImage: "loupe", help: "Show Inspector (⌥⌘I)", action: showInspector)
                     .frame(height: TabItem.height)
                     .padding(.trailing, 8)
             }

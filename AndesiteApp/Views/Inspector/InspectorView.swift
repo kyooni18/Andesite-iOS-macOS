@@ -95,7 +95,7 @@ struct InspectorView: View {
     private var header: some View {
         HStack(spacing: 0) {
             Spacer(minLength: 0)
-            PlainIconButton(systemImage: "sidebar.right", help: "Hide Inspector (⌥⌘I)", action: toggleInspector)
+            PlainIconButton(systemImage: "loupe", help: "Hide Inspector (⌥⌘I)", action: toggleInspector)
                 .padding(.trailing, 8)
         }
         .padding(.top, 2 * TitleRow.centerY - TitleRow.height)
