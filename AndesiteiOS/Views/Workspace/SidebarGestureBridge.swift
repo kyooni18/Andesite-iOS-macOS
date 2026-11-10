@@ -94,7 +94,9 @@ struct SidebarGestureBridge: UIViewRepresentable {
                 target: self,
                 action: #selector(handlePan(_:))
             )
-            pan.cancelsTouchesInView = false
+            // Once the drawer owns a drag, its release must not become an
+            // editor tap (even when it snaps back to the starting position).
+            pan.cancelsTouchesInView = true
             pan.delaysTouchesBegan = false
             pan.maximumNumberOfTouches = 1
             pan.delegate = self
@@ -210,7 +212,17 @@ struct SidebarGestureBridge: UIViewRepresentable {
             _ gestureRecognizer: UIGestureRecognizer,
             shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer
         ) -> Bool {
-            true
+            false
+        }
+
+        func gestureRecognizer(
+            _ gestureRecognizer: UIGestureRecognizer,
+            shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer
+        ) -> Bool {
+            // Text views may allow simultaneous taps from their own delegate.
+            // A failure dependency prevents those taps from focusing the editor
+            // after a recognized drag; ordinary taps proceed when the pan fails.
+            gestureRecognizer === panRecognizer && otherGestureRecognizer is UITapGestureRecognizer
         }
     }
 }
