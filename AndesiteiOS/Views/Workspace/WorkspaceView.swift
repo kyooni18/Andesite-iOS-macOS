@@ -51,6 +51,15 @@ struct WorkspaceView: View {
                             // A shadow doesn't show on black: in dark mode the edge carries the depth.
                             .strokeBorder(Color.primary.opacity((colorScheme == .dark ? 0.18 : 0.055) * Double(progress)), lineWidth: 0.5)
                     }
+                    .overlay(alignment: .leading) {
+                        // Beside a column, the two white surfaces need a line between them.
+                        if persistent {
+                            Rectangle().fill(Color(uiColor: .separator))
+                                .frame(width: 1 / UIScreen.main.scale)
+                                .opacity(Double(progress))
+                                .accessibilityHidden(true)
+                        }
+                    }
                     .overlay {
                         // Over a shifted note, a tap closes the drawer.
                         if !persistent && state.showsSidebar {
