@@ -51,7 +51,6 @@ struct DocumentTreeView: View {
             Text(isFolderDeletion ? "Everything in the folder is deleted. Notes can be restored from their history."
                                   : "It can be restored from its history.")
         }
-        .animation(.snappy(duration: 0.22), value: rows.map(\.id))
         .background(isRootTargeted ? Color.primary.opacity(0.04) : .clear)
         .dropDestination(for: String.self) { paths, _ in
             moveItems(paths, into: "")
@@ -75,9 +74,7 @@ struct DocumentTreeView: View {
     }
 
     private func toggle(_ folder: String) {
-        withAnimation(.snappy(duration: 0.22)) {
-            if expandedFolders.remove(folder) == nil { expandedFolders.insert(folder) }
-        }
+        if expandedFolders.remove(folder) == nil { expandedFolders.insert(folder) }
     }
 
     private var isAskingToDelete: Binding<Bool> {

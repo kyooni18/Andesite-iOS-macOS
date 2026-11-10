@@ -10,6 +10,7 @@ struct WorkspaceView: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
     @State private var dragProgress: CGFloat?
+    @State private var gestureWidth: CGFloat = 300
 
     /// The same spring as Yeet's panels.
     static let panel = Animation.spring(response: 0.42, dampingFraction: 0.90, blendDuration: 0.12)
@@ -34,6 +35,11 @@ struct WorkspaceView: View {
                     .frame(width: mainWidth, height: geometry.size.height)
                     .background(Color(uiColor: .systemBackground))
                     .clipShape(RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous))
+                    .background {
+                        RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous)
+                            .fill(Color(uiColor: .systemBackground))
+                            .shadow(color: .black.opacity(0.08 * Double(drawer)), radius: 12, x: -3)
+                    }
                     .overlay {
                         RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous)
                             .strokeBorder(Color.primary.opacity(0.055 * Double(progress)), lineWidth: 0.5)
@@ -49,7 +55,6 @@ struct WorkspaceView: View {
                                 .accessibilityAddTraits(.isButton)
                         }
                     }
-                    .shadow(color: .black.opacity(0.12 * Double(drawer)), radius: 24, x: -6, y: 4)
                     .offset(x: mainOffset)
                     .zIndex(1)
 
@@ -66,7 +71,11 @@ struct WorkspaceView: View {
                     .accessibilityHidden(!state.showsSidebar)
                     .zIndex(2)
             }
-            .onAppear { updateLayout(persistent: persistent) }
+            .onAppear {
+                gestureWidth = sidebarWidth
+                updateLayout(persistent: persistent)
+            }
+            .onChange(of: sidebarWidth) { _, value in gestureWidth = value }
             .onChange(of: persistent) { _, value in updateLayout(persistent: value) }
         }
             // Edge to edge, so the sliding note's rounded corners show; the
@@ -79,7 +88,7 @@ struct WorkspaceView: View {
                 SidebarGestureBridge(
                     isEnabled: true,
                     isOpen: state.showsSidebar,
-                    width: 300,
+                    width: gestureWidth,
                     onProgress: { progress in
                         var transaction = Transaction()
                         transaction.animation = nil

@@ -22,7 +22,7 @@ struct DocumentTreeRows: View {
             ForEach(rows) { row in
                 item(row)
                     .transition(reduceMotion ? .opacity : .modifier(
-                        active: TreeChildScale(scale: 0.01),
+                        active: TreeChildScale(scale: 0),
                         identity: TreeChildScale(scale: 1)
                     ).combined(with: .opacity))
                 #if os(macOS)
@@ -36,7 +36,7 @@ struct DocumentTreeRows: View {
         }
         .padding(.horizontal, 6)
         .padding(.vertical, 4)
-        .animation(reduceMotion ? .easeOut(duration: 0.15) : .snappy(duration: 0.22), value: rows.map(\.id))
+        .animation(reduceMotion ? .easeOut(duration: 0.15) : .easeInOut(duration: 0.22), value: expanded)
     }
 
     private func item(_ row: DocumentTreeRowInfo) -> some View {
@@ -59,6 +59,9 @@ private struct TreeChildScale: ViewModifier, Animatable {
     }
 
     func body(content: Content) -> some View {
-        content.scaleEffect(x: 1, y: scale, anchor: .top)
+        content
+            .scaleEffect(x: 1, y: 0.96 + 0.04 * scale, anchor: .top)
+            .frame(height: DocumentTreeRow.height * scale, alignment: .top)
+            .clipped()
     }
 }

@@ -8,7 +8,6 @@ import AndesiteCore
 struct SidebarPanel: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
-    @Environment(\.colorScheme) private var colorScheme
     let isPersistent: Bool
     /// The screen's insets (status bar, home indicator, notch): the panel
     /// itself reaches the edges.
@@ -69,8 +68,6 @@ struct SidebarPanel: View {
         .overlay {
             panelShape.strokeBorder(Color.primary.opacity(0.045), lineWidth: 0.5)
         }
-        .shadow(color: .black.opacity(colorScheme == .dark ? 0.22 : 0.07),
-                radius: isPersistent ? 12 : 24, x: isPersistent ? 3 : 8, y: 2)
         .fileImporter(isPresented: $importsFiles, allowedContentTypes: [.item, .folder], allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result else { return }
             Task { await model.importItems(urls, into: model.currentFolder) }
@@ -85,7 +82,7 @@ struct SidebarPanel: View {
     }
 
     private var panelShape: UnevenRoundedRectangle {
-        UnevenRoundedRectangle(bottomTrailingRadius: 28, topTrailingRadius: 28, style: .continuous)
+        UnevenRoundedRectangle(bottomTrailingRadius: isPersistent ? 20 : 28, topTrailingRadius: isPersistent ? 20 : 28, style: .continuous)
     }
 
     private static var windowBottomInset: CGFloat? {
@@ -138,7 +135,6 @@ struct SidebarPanel: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .strokeBorder(Color.primary.opacity(searchFocused ? 0.16 : 0.055), lineWidth: 1)
         }
-        .shadow(color: .black.opacity(0.035), radius: 8, y: 3)
         .animation(.easeInOut(duration: 0.18), value: searchFocused)
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
@@ -158,7 +154,6 @@ struct SidebarPanel: View {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(Color.primary.opacity(0.045), lineWidth: 0.5)
         }
-        .shadow(color: .black.opacity(0.045), radius: 12, y: 4)
         .padding(.horizontal, 12)
         .padding(.top, 8)
         .padding(.bottom, 12)
