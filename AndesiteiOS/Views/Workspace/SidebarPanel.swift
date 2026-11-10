@@ -8,6 +8,7 @@ import AndesiteCore
 struct SidebarPanel: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
+    @Environment(\.colorScheme) private var colorScheme
     let isPersistent: Bool
     /// The screen's insets (status bar, home indicator, notch): the panel
     /// itself reaches the edges.
@@ -35,13 +36,13 @@ struct SidebarPanel: View {
                         }
                     }
                 }
-                // Flat rows on the panel, as in the Mac's sidebar.
+                // Keep depth on the surrounding surfaces, not on each row.
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
+                .listRowInsets(EdgeInsets(top: 2, leading: 20, bottom: 2, trailing: 20))
             }
             .listStyle(.plain)
-            .environment(\.defaultMinListRowHeight, 40)
+            .environment(\.defaultMinListRowHeight, 44)
             .scrollContentBackground(.hidden)
             .overlay { if model.indexState == .indexing && model.documents.isEmpty { IndexingView() } }
             .refreshable { await model.refreshFromDisk() }
@@ -56,19 +57,21 @@ struct SidebarPanel: View {
         // the keyboard (the screen's does while it is up).
         .padding(.bottom, Self.windowBottomInset ?? safeArea.bottom)
         .padding(.leading, safeArea.leading)
-        .background {
-            // The shadow belongs to the panel, not to every row in it.
-            Color(uiColor: .secondarySystemBackground)
-                .shadow(color: .black.opacity(isPersistent ? 0.025 : 0.06), radius: isPersistent ? 6 : 12, x: isPersistent ? 1 : 5)
-                .ignoresSafeArea()
+        .background(Color(uiColor: .secondarySystemBackground))
+        .clipShape(panelShape)
+        .overlay {
+            panelShape.strokeBorder(Color.primary.opacity(0.045), lineWidth: 0.5)
         }
-        .overlay(alignment: .trailing) {
-            Rectangle().fill(Color.primary.opacity(0.055)).frame(width: 0.5).ignoresSafeArea()
-        }
+        .shadow(color: .black.opacity(colorScheme == .dark ? 0.22 : 0.07),
+                radius: isPersistent ? 12 : 24, x: isPersistent ? 3 : 8, y: 2)
         .fileImporter(isPresented: $importsFiles, allowedContentTypes: [.item, .folder], allowsMultipleSelection: true) { result in
             guard case .success(let urls) = result else { return }
             Task { await model.importItems(urls, into: model.currentFolder) }
         }
+    }
+
+    private var panelShape: UnevenRoundedRectangle {
+        UnevenRoundedRectangle(bottomTrailingRadius: 28, topTrailingRadius: 28, style: .continuous)
     }
 
     private static var windowBottomInset: CGFloat? {
@@ -90,13 +93,16 @@ struct SidebarPanel: View {
             Spacer(minLength: 4)
             SortMenu()
         }
-        .padding(.horizontal, 8)
-        .padding(.top, 4)
+        .padding(.horizontal, 12)
+        .padding(.top, 8)
+        .padding(.bottom, 12)
     }
 
     private func searchField(text: Binding<String>) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(.secondary)
             TextField("Search notes or #tags", text: text)
                 .focused($searchFocused)
                 .textInputAutocapitalization(.never)
@@ -110,11 +116,18 @@ struct SidebarPanel: View {
                 .accessibilityLabel("Clear Search")
             }
         }
-        .padding(.horizontal, 10)
-        .frame(height: 36)
-        .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .padding(.horizontal, 12)
-        .padding(.bottom, 4)
+        .font(.subheadline)
+        .padding(.horizontal, 14)
+        .frame(minHeight: 44)
+        .background(Color(uiColor: .tertiarySystemBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.primary.opacity(searchFocused ? 0.16 : 0.055), lineWidth: 1)
+        }
+        .shadow(color: .black.opacity(0.035), radius: 8, y: 3)
+        .animation(.easeInOut(duration: 0.18), value: searchFocused)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 8)
     }
 
     // MARK: Footer
@@ -125,8 +138,16 @@ struct SidebarPanel: View {
             Spacer(minLength: 4)
             BarButton(systemImage: "gearshape", label: "Settings") { state.showsSettings = true }
         }
-        .padding(.horizontal, 8)
-        .overlay(alignment: .top) { Divider() }
+        .padding(8)
+        .background(Color(uiColor: .tertiarySystemBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(Color.primary.opacity(0.045), lineWidth: 0.5)
+        }
+        .shadow(color: .black.opacity(0.045), radius: 12, y: 4)
+        .padding(.horizontal, 12)
+        .padding(.top, 8)
+        .padding(.bottom, 12)
     }
 }
 

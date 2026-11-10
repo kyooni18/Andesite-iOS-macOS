@@ -34,20 +34,22 @@ struct WorkspaceView: View {
                     .frame(width: mainWidth, height: geometry.size.height)
                     .background(Color(uiColor: .systemBackground))
                     .clipShape(RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous))
-                    .overlay(alignment: .leading) {
-                        Rectangle().fill(Color.primary.opacity(0.075 * Double(progress))).frame(width: 0.5)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.055 * Double(progress)), lineWidth: 0.5)
                     }
                     .overlay {
                         // Over a shifted note, a tap closes the drawer.
                         if !persistent && state.showsSidebar {
-                            Color.black.opacity(0.001)
+                            Color.black.opacity(0.035 * Double(drawer))
+                                .clipShape(RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous))
                                 .contentShape(Rectangle())
                                 .onTapGesture { withAnimation(Self.panel) { state.showsSidebar = false } }
                                 .accessibilityLabel("Close Sidebar")
                                 .accessibilityAddTraits(.isButton)
                         }
                     }
-                    .shadow(color: .black.opacity(0.09 * Double(drawer)), radius: 18, x: -5)
+                    .shadow(color: .black.opacity(0.12 * Double(drawer)), radius: 24, x: -6, y: 4)
                     .offset(x: mainOffset)
                     .zIndex(1)
 
