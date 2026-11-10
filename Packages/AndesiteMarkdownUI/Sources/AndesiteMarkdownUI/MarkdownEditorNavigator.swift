@@ -136,15 +136,90 @@ public final class MarkdownEditorNavigator {
     private var lastTopLine: Int?
     private var updateScheduled = false
 
-    /// Uses the editor's native find UI, including replacement and match navigation.
-    public func presentFind(showingReplace: Bool = false) {
-        guard let textView else { return }
-        textView.isFindInteractionEnabled = true
-        textView.findInteraction?.presentFindNavigator(showingReplace: showingReplace && textView.isEditable)
+    private var findPanelHeight: CGFloat = 0
+    private var currentFindRange: NSRange?
+    private let findHighlight = CAShapeLayer()
+
+    /// Selects a match without moving focus away from a floating search field.
+    public func find(_ query: String, step: Int = 0) -> (current: Int, total: Int) {
+        guard let textView else { return (0, 0) }
+        let matches = MarkdownFind.matches(in: textView.text ?? "", query: query)
+        guard let index = MarkdownFind.index(in: matches, selection: textView.selectedRange, step: step) else {
+            currentFindRange = nil
+            paintFindMatch()
+            textView.selectedRange = NSRange(location: textView.selectedRange.location, length: 0)
+            return (0, 0)
+        }
+        textView.selectedRange = matches[index]
+        textView.scrollRangeToVisible(matches[index])
+        currentFindRange = matches[index]
+        paintFindMatch()
+        return (index + 1, matches.count)
     }
 
-    public func dismissFind() {
-        textView?.findInteraction?.dismissFindNavigator()
+    /// Reuses formatting's native editing path, preserving undo and wiki-link metadata.
+    public func replaceMatch(_ query: String, with replacement: String, all: Bool = false) -> (current: Int, total: Int) {
+        guard let textView, textView.isEditable, textView.markedTextRange == nil else {
+            return find(query)
+        }
+        let matches = MarkdownFind.matches(in: textView.text ?? "", query: query)
+        let targets: [NSRange]
+        if all {
+            targets = matches.reversed()
+        } else if let selected = matches.first(where: { $0 == textView.selectedRange }) {
+            targets = [selected]
+        } else {
+            // Select first; replacement always acts on the visibly selected match.
+            return find(query)
+        }
+        guard !targets.isEmpty else { return (0, 0) }
+        textView.undoManager?.beginUndoGrouping()
+        for range in targets {
+            EditorFormatting.perform(MarkdownEdit(range: range, replacement: replacement,
+                selection: NSRange(location: range.location + (replacement as NSString).length, length: 0)), on: textView)
+        }
+        textView.undoManager?.endUndoGrouping()
+        return find(query)
+    }
+
+    /// Keep the last match scrollable above the floating panel without resizing the editor.
+    public func reserveFindPanel(height: CGFloat) {
+        guard let textView else { return }
+        let delta = max(0, height) - findPanelHeight
+        findPanelHeight = max(0, height)
+        textView.contentInset.bottom += delta
+        textView.verticalScrollIndicatorInsets.bottom += delta
+    }
+
+    public func closeFind() {
+        reserveFindPanel(height: 0)
+        currentFindRange = nil
+        findHighlight.removeFromSuperlayer()
+        guard let textView else { return }
+        textView.selectedRange = NSRange(location: textView.selectedRange.location, length: 0)
+    }
+
+    /// Paint independently of text attributes, so search cannot erase Markdown styling.
+    private func paintFindMatch() {
+        guard let textView else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+        guard let range = currentFindRange, NSMaxRange(range) <= textView.textStorage.length,
+              let start = textView.position(from: textView.beginningOfDocument, offset: range.location),
+              let end = textView.position(from: start, offset: range.length),
+              let textRange = textView.textRange(from: start, to: end) else {
+            findHighlight.path = nil
+            return
+        }
+        let path = UIBezierPath()
+        for selection in textView.selectionRects(for: textRange) where !selection.rect.isEmpty {
+            path.append(UIBezierPath(roundedRect: selection.rect.insetBy(dx: -1, dy: -1), cornerRadius: 3))
+        }
+        findHighlight.path = path.cgPath
+        findHighlight.fillColor = UIColor.systemYellow.resolvedColor(with: textView.traitCollection)
+            .withAlphaComponent(0.3).cgColor
+        if findHighlight.superlayer !== textView.layer { textView.layer.addSublayer(findHighlight) }
     }
 
     /// Scrolls `line` to the top of the editor and puts the caret at its
@@ -183,7 +258,9 @@ public final class MarkdownEditorNavigator {
     func attach(to textView: UITextView) {
         guard textView !== self.textView else { return }
         self.textView = textView
-        textView.isFindInteractionEnabled = true
+        findHighlight.removeFromSuperlayer()
+        currentFindRange = nil
+        findPanelHeight = 0
         lastTopLine = nil
         DispatchQueue.main.async { [weak self] in
             guard let self, let line = self.pendingLine else { return }
@@ -193,6 +270,7 @@ public final class MarkdownEditorNavigator {
 
     /// Called as the editor scrolls; reports the top line once per burst.
     func scrolled() {
+        paintFindMatch()
         guard !updateScheduled else { return }
         updateScheduled = true
         DispatchQueue.main.async { [weak self] in

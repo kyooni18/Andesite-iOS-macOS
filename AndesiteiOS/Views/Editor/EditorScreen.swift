@@ -12,6 +12,10 @@ struct EditorScreen: View {
     @Environment(InspectorModel.self) private var inspector
     @AppStorage("ios.readingMode") private var isReading = false
     @State private var navigator = MarkdownEditorNavigator()
+    @State private var showsFind = false
+    @State private var replacesText = false
+    @State private var findQuery = ""
+    @State private var replacement = ""
 
     var body: some View {
         Group {
@@ -33,6 +37,13 @@ struct EditorScreen: View {
                                    embeds: model.embedResolver(from: document.path))
                         // A fresh editor per note: undo history never crosses notes.
                         .id(document.id)
+                        .overlay(alignment: .bottomTrailing) {
+                            if showsFind {
+                                NoteFindPanel(navigator: navigator, query: $findQuery, replacement: $replacement,
+                                              replacesText: $replacesText, isReading: isReading,
+                                              noteText: document.text, close: { showsFind = false })
+                            }
+                        }
                     noteToolbar
                 }
                 .background(Color(uiColor: .systemBackground))
@@ -41,6 +52,7 @@ struct EditorScreen: View {
             }
         }
         .background(InspectorUpdater())
+        .onChange(of: model.openDocument?.id) { showsFind = false }
     }
 
     private var text: Binding<String> {
@@ -70,27 +82,14 @@ struct EditorScreen: View {
             BarButton(systemImage: "chevron.forward", label: "Forward") { model.goForward() }
                 .disabled(!model.canGoForward)
             Spacer(minLength: 0)
-            Menu {
-                Button { navigator.presentFind() } label: {
-                    Label("Find in Note", systemImage: "magnifyingglass")
-                }
-                .keyboardShortcut("f")
-                Button { navigator.presentFind(showingReplace: true) } label: {
-                    Label("Find and Replace", systemImage: "arrow.triangle.2.circlepath")
-                }
-                .keyboardShortcut("f", modifiers: [.command, .option])
-                .disabled(isReading)
-            } label: {
-                Image(systemName: "magnifyingglass")
-                    .font(.system(size: 17))
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+            BarButton(systemImage: "magnifyingglass", label: "Find in Note") {
+                showsFind.toggle()
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Find in Note")
+            .keyboardShortcut("f")
+            .accessibilityAddTraits(showsFind ? .isSelected : [])
             BarButton(systemImage: isReading ? "square.and.pencil" : "book",
                       label: isReading ? "Switch to Write Mode" : "Switch to Read Mode") {
-                navigator.dismissFind()
+                showsFind = false
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 isReading.toggle()
             }

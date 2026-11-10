@@ -90,5 +90,23 @@ final class EngineEditorIOSTests: XCTestCase {
         settle()
         XCTAssertEqual(box.text, "plain word")
     }
+
+    func testFloatingFindReplacesAllInOneUndoStepAndRespectsReadMode() throws {
+        let source = "🌋 note [[Link]] note"
+        let (box, view, window) = try host(source)
+        _ = window
+        let navigator = MarkdownEditorNavigator()
+        navigator.attach(to: view)
+        XCTAssertEqual(navigator.find("note").total, 2)
+        _ = navigator.replaceMatch("note", with: "memo", all: true)
+        settle()
+        XCTAssertEqual(box.text, "🌋 memo [[Link]] memo")
+        view.undoManager?.undo()
+        settle()
+        XCTAssertEqual(box.text, source)
+        view.isEditable = false
+        _ = navigator.replaceMatch("note", with: "memo", all: true)
+        XCTAssertEqual(box.text, source)
+    }
 }
 #endif
