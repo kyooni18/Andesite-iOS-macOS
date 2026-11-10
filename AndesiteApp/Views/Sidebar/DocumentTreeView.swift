@@ -22,26 +22,9 @@ struct DocumentTreeView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: 0) {
-                if model.newItemDraft?.folder == "" {
-                    NewItemRow(depth: 0, continues: [], isLast: false)
-                }
-                ForEach(rows) { row in
-                    DocumentTreeItem(row: row,
-                                     isExpanded: expandedFolders.contains(row.id),
-                                     toggle: { toggle(row.id) },
-                                     present: present,
-                                     collapseAll: { expandedFolders = [] })
-                        .transition(.opacity.combined(with: .offset(y: -4)))
-                    if let draft = model.newItemDraft, row.node.isFolder, row.id == draft.folder + "/" {
-                        NewItemRow(depth: row.depth + 1,
-                                   continues: row.depth == 0 ? [] : row.continues + [!row.isLast],
-                                   isLast: row.node.children?.isEmpty ?? true)
-                    }
-                }
-            }
-            .padding(.horizontal, 6)
-            .padding(.vertical, 4)
+            DocumentTreeRows(rows: rows, expanded: expandedFolders,
+                             toggle: toggle, present: present,
+                             collapseAll: { expandedFolders = [] })
         }
         .scrollIndicators(.visible)
         .focusable()

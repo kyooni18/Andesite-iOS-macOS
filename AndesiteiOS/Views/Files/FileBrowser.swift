@@ -54,13 +54,20 @@ struct RecentNotesSection: View {
             state.recents.ids(in: vault).compactMap { id in model.documents.first { $0.id == id } }
         } ?? []
         if !recent.isEmpty {
-            Section("Recent") {
+            Section {
                 ForEach(recent.prefix(5), id: \.id) { document in
                     Button { state.openDocument(document.id) } label: {
                         NoteRowLabel(title: document.displayTitle, folder: document.folder)
                     }
                     .buttonStyle(RowButtonStyle())
                 }
+            } header: {
+                Text("Recent")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 8)
+                    .padding(.top, 12)
+                    .padding(.bottom, 8)
             }
         }
     }
@@ -77,88 +84,12 @@ struct NoteRowLabel: View {
             if let folder { Text(folder).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(minHeight: 44)
+        .padding(.horizontal, 8)
     }
 }
 
 // MARK: Rows
-
-/// A note, file or folder in the sidebar's tree. Tapping a folder opens
-/// or closes it (`toggle`); tapping a note opens it.
-struct NodeRow: View {
-    @Environment(AppState.self) private var state
-    @Environment(VaultModel.self) private var model
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    let node: DocumentNode
-    let depth: Int
-    var toggle: (() -> Void)?
-
-    var body: some View {
-        Group {
-            if node.isFolder {
-                Button { toggle?() } label: {
-                    Label(node.name, systemImage: "folder")
-                }
-                .buttonStyle(RowButtonStyle())
-            } else if let id = node.documentID {
-                Button { state.openDocument(id) } label: {
-                    Text(node.name)
-                        .lineLimit(1)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .buttonStyle(RowButtonStyle())
-                .listRowBackground(RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(Color.primary.opacity(model.openDocument?.id == id ? 0.07 : 0))
-                    .padding(.horizontal, 6))
-                .draggable(node.id)
-            } else {
-                // Other files (images, JSON…): dimmed, with their extension,
-                // and a small type icon on the right.
-                Button { model.openInDefaultApp(node.id) } label: {
-                    HStack(spacing: 8) {
-                        Text(node.name)
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                        Spacer(minLength: 0)
-                        Image(systemName: Self.icon(for: node.name))
-                            .font(.caption)
-                            .foregroundStyle(.tertiary)
-                    }
-                    .foregroundStyle(.secondary)
-                }
-                .buttonStyle(RowButtonStyle())
-                .draggable(node.id)
-            }
-        }
-        .contextMenu { NodeActions(node: node) }
-        .swipeActions(edge: .trailing) {
-            Button(role: .destructive) { model.deletionRequest = path } label: { Label("Delete", systemImage: "trash") }
-            Button { state.movingPath = path } label: { Label("Move", systemImage: "folder") }
-                .tint(.indigo)
-        }
-        .dropDestination(for: String.self) { items, _ in
-            guard node.isFolder else { return false }
-            Task { for item in items { await model.move(Self.path(of: item), intoFolder: path) } }
-            return true
-        }
-        .hoverEffect()
-    }
-
-    private var path: String { node.isFolder ? String(node.id.dropLast()) : node.id }
-
-    static func path(of id: String) -> String { id.hasSuffix("/") ? String(id.dropLast()) : id }
-
-    static func icon(for name: String) -> String {
-        switch (name as NSString).pathExtension.lowercased() {
-        case "png", "jpg", "jpeg", "gif", "heic", "webp", "svg": "photo"
-        case "pdf": "doc.richtext"
-        case "json", "yaml", "yml", "xml", "js", "css", "html", "swift", "py", "sh": "curlybraces"
-        case "txt", "csv", "log": "doc.plaintext"
-        case "mp3", "m4a", "wav": "waveform"
-        case "mp4", "mov": "film"
-        default: "doc"
-        }
-    }
-}
 
 /// The actions on a note, file or folder (context menu).
 struct NodeActions: View {
@@ -284,37 +215,6 @@ struct MoveSheet: View {
         VaultModel.folderIDs(model.files.map(\.path) + model.documents.map(\.path), model.emptyFolders)
             .map { String($0.dropLast()) }
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-    }
-}
-
-/// Folders expand in place, remembering what's open (per vault).
-struct OutlineRows: View {
-    @Environment(VaultModel.self) private var model
-    let nodes: [DocumentNode]
-    let depth: Int
-
-    var body: some View {
-        ForEach(nodes) { node in
-            if let children = node.children {
-                DisclosureGroup(isExpanded: expanded(node.id)) {
-                    OutlineRows(nodes: children, depth: depth + 1)
-                } label: {
-                    NodeRow(node: node, depth: depth) {
-                        withAnimation(.smooth(duration: 0.2)) { expanded(node.id).wrappedValue.toggle() }
-                    }
-                }
-            } else {
-                NodeRow(node: node, depth: depth)
-            }
-        }
-    }
-
-    private func expanded(_ id: String) -> Binding<Bool> {
-        Binding(get: { model.sidebar.expandedFolders.contains(id) },
-                set: { open in
-                    if open { model.sidebar.expandedFolders.insert(id) } else { model.sidebar.expandedFolders.remove(id) }
-                    model.selectedFolder = open ? String(id.dropLast()) : nil
-                })
     }
 }
 

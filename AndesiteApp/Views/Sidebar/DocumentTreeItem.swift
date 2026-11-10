@@ -5,10 +5,15 @@ import SwiftUI
 /// folders accept drops.
 struct DocumentTreeItem: View {
     @Environment(VaultModel.self) private var model
+    #if os(iOS)
+    @Environment(AppState.self) private var state
+    #endif
     let row: DocumentTreeRowInfo
     let isExpanded: Bool
     let toggle: () -> Void
+    #if os(macOS)
     let present: (SidebarSheet) -> Void
+    #endif
     let collapseAll: () -> Void
     @State private var isHovering = false
     @State private var isTargeted = false
@@ -17,6 +22,10 @@ struct DocumentTreeItem: View {
         DocumentTreeRow(row: row, isExpanded: isExpanded, highlight: background)
             .onHover { hovering in withAnimation(.easeOut(duration: 0.12)) { isHovering = hovering } }
             .onTapGesture(perform: activate)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { activate() }
+            .accessibilityValue(row.node.isFolder ? (isExpanded ? Text("Expanded") : Text("Collapsed")) : Text(""))
             .draggable(path) {
                 Text(row.node.name)
                     .font(.system(size: 13))
@@ -29,7 +38,11 @@ struct DocumentTreeItem: View {
                 return !paths.isEmpty
             } isTargeted: { isTargeted = $0 && row.node.isFolder }
             .contextMenu {
+                #if os(macOS)
                 DocumentTreeContextMenu(node: row.node, present: present, collapseAll: collapseAll)
+                #else
+                NodeActions(node: row.node)
+                #endif
             }
     }
 
@@ -55,7 +68,11 @@ struct DocumentTreeItem: View {
 
     private func activate() {
         if let id = row.node.documentID {
+            #if os(macOS)
             model.open(id, inNewTab: NSEvent.modifierFlags.contains(.command))
+            #else
+            state.openDocument(id)
+            #endif
         } else if row.node.isOtherFile {
             model.openInDefaultApp(row.id)
         } else {

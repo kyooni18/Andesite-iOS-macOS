@@ -22,28 +22,35 @@ struct SidebarPanel: View {
         VStack(spacing: 0) {
             header
             searchField(text: $sidebar.searchQuery)
-            List {
-                Group {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
                     if !sidebar.searchQuery.isEmpty {
                         SearchResultsList(query: sidebar.searchQuery)
                     } else {
                         RecentNotesSection()
-                        Section("Files") {
-                            OutlineRows(nodes: model.tree(tree.options), depth: 0)
+                        Section {
+                            DocumentTreeRows(
+                                rows: DocumentTree.visibleRows(model.tree(tree.options), expanded: sidebar.expandedFolders),
+                                expanded: sidebar.expandedFolders,
+                                toggle: toggleFolder,
+                                collapseAll: { sidebar.expandedFolders = [] }
+                            )
                             if model.documents.isEmpty && model.files.isEmpty && model.indexState == .ready {
                                 Text("No notes yet.").foregroundStyle(.secondary)
                             }
+                        } header: {
+                            Text("Files")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                                .padding(.horizontal, 8)
+                                .padding(.top, 16)
+                                .padding(.bottom, 8)
                         }
                     }
                 }
-                // Keep depth on the surrounding surfaces, not on each row.
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(top: 2, leading: 20, bottom: 2, trailing: 20))
+                .padding(.horizontal, 12)
+                .padding(.bottom, 8)
             }
-            .listStyle(.plain)
-            .environment(\.defaultMinListRowHeight, 44)
-            .scrollContentBackground(.hidden)
             .overlay { if model.indexState == .indexing && model.documents.isEmpty { IndexingView() } }
             .refreshable { await model.refreshFromDisk() }
             .dropDestination(for: URL.self) { urls, _ in
@@ -68,6 +75,13 @@ struct SidebarPanel: View {
             guard case .success(let urls) = result else { return }
             Task { await model.importItems(urls, into: model.currentFolder) }
         }
+    }
+
+    private func toggleFolder(_ id: String) {
+        if model.sidebar.expandedFolders.remove(id) == nil {
+            model.sidebar.expandedFolders.insert(id)
+        }
+        model.selectedFolder = String(id.dropLast())
     }
 
     private var panelShape: UnevenRoundedRectangle {

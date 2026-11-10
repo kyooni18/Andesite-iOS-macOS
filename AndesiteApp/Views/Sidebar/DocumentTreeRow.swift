@@ -3,7 +3,11 @@ import SwiftUI
 /// One folder or document in the tree: depth guides, a chevron for folders,
 /// and the name. No file icons.
 struct DocumentTreeRow: View {
+    #if os(iOS)
+    static let height: CGFloat = 44
+    #else
     static let height: CGFloat = 24
+    #endif
 
     @Environment(VaultModel.self) private var model
     let row: DocumentTreeRowInfo
@@ -27,16 +31,15 @@ struct DocumentTreeRow: View {
                     .frame(width: 12)
                     .opacity(row.node.isFolder ? 1 : 0)
                     .padding(.trailing, 2)
+                #if os(macOS)
                 if model.renamingPath == path {
                     RenameField(path: path, original: row.node.name)
                 } else {
-                Text(row.node.name)
-                    .font(.system(size: 13))
-                    // Files that aren't notes are shown, dimmed, with their extension.
-                    .foregroundStyle(row.node.isOtherFile ? .secondary : .primary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                    name
                 }
+                #else
+                name
+                #endif
                 Spacer()
             }
             .background(RoundedRectangle(cornerRadius: 5).fill(highlight).padding(.vertical, -3).padding(.leading, 2))
@@ -49,5 +52,17 @@ struct DocumentTreeRow: View {
         .frame(height: Self.height)
         .contentShape(Rectangle())
         .help(row.node.id)
+    }
+
+    private var name: some View {
+        Text(row.node.name)
+            #if os(iOS)
+            .font(.body)
+            #else
+            .font(.system(size: 13))
+            #endif
+            .foregroundStyle(row.node.isOtherFile ? .secondary : .primary)
+            .lineLimit(1)
+            .truncationMode(.middle)
     }
 }
