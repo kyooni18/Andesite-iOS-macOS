@@ -24,12 +24,6 @@ struct TabStrip: View {
                     withAnimation(WorkspaceView.panel) { state.showsSidebar = false }
                 }
             }
-            if sizeClass != .compact && !state.showsTabOverview {
-                BarButton(systemImage: "chevron.backward", label: "Back") { model.goBack() }
-                    .disabled(!model.canGoBack)
-                BarButton(systemImage: "chevron.forward", label: "Forward") { model.goForward() }
-                    .disabled(!model.canGoForward)
-            }
             if state.showsTabOverview {
                 Text(model.tabs.count == 1 ? "1 Tab" : "\(model.tabs.count) Tabs")
                     .font(.headline)

@@ -141,9 +141,6 @@ struct MainColumn: View {
         NavigationStack {
             VStack(spacing: 0) {
                 TabStrip(isSidebarPersistent: isSidebarPersistent)
-                if !state.showsTabOverview, let document = model.openDocument {
-                    NotePathBar(path: document.path)
-                }
                 ZStack {
                     TabContent()
                         .opacity(state.showsTabOverview ? 0 : 1)

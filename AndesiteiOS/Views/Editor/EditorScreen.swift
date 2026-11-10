@@ -21,6 +21,8 @@ struct EditorScreen: View {
         Group {
             if let document = model.openDocument {
                 VStack(spacing: 0) {
+                    noteToolbar
+                    NotePathBar(path: document.path)
                     if document.hasConflict {
                         ConflictBanner()
                     } else if document.isMissing {
@@ -44,7 +46,6 @@ struct EditorScreen: View {
                                               noteText: document.text, close: { showsFind = false })
                             }
                         }
-                    noteToolbar
                 }
                 .background(Color(uiColor: .systemBackground))
             } else {
@@ -97,9 +98,8 @@ struct EditorScreen: View {
             NoteMenu()
         }
         .padding(.horizontal, 8)
-        .padding(.vertical, 4)
         .background(.background)
-        .overlay(alignment: .top) { Divider() }
+        .overlay(alignment: .bottom) { Divider() }
     }
 
 }
