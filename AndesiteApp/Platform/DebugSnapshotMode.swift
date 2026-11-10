@@ -16,10 +16,16 @@ import AndesiteCore
 ///     -debug.search <text>         the sidebar's search (with sidebarMode search)
 ///     -debug.dark YES              dark mode (`-debug.light YES`: light)
 ///     -debug.wait <seconds>        how long to let the window settle (3)
-///     -debug.nudge YES             resize the window by a point first (a fresh layout pass)
 ///
 /// `@AppStorage` values can be set the same way (`-inspectorVisible NO`);
-/// launch arguments are not saved.
+/// launch arguments are not saved, and the mode writes no preferences of
+/// its own.
+///
+/// The built app is sandboxed: it can't read a vault or write a picture
+/// outside its container. Run a copy re-signed without entitlements
+/// (`codesign --force --deep --sign -`). That copy reads the preferences
+/// of any other unsandboxed build (~/Library/Preferences), so leave the
+/// window's size alone: a resize would be remembered there.
 enum DebugSnapshotMode {
     static var output: String? { UserDefaults.standard.string(forKey: "debug.snapshot") }
     static var isActive: Bool { output != nil }
@@ -59,12 +65,6 @@ enum DebugSnapshotMode {
         if let query = defaults.string(forKey: "debug.search") { model.sidebar.searchQuery = query }
         let wait = defaults.double(forKey: "debug.wait")
         try? await Task.sleep(for: .seconds(wait > 0 ? wait : 3))
-        if defaults.bool(forKey: "debug.nudge"), let window = NSApp.windows.first(where: { $0.identifier?.rawValue == "main" }) {
-            var frame = window.frame
-            frame.size.width += 1
-            window.setFrame(frame, display: true)
-            try? await Task.sleep(for: .seconds(1))
-        }
         print("debug.snapshot: \(model.documents.count) notes, \(model.tabs.count) tabs, error: \(model.errorMessage ?? "none")")
         if let output { WindowSnapshot.write(to: URL(fileURLWithPath: output)) }
         exit(0)
