@@ -2,9 +2,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 import AndesiteCore
 
-/// The left sidebar, as on the Mac: the vault (a menu to switch), search,
-/// recent notes and the vault's files as a tree; new note and folder at
-/// the bottom.
+/// The left sidebar: new note, new folder and the sort order on top, then
+/// search, recent notes and the vault's files as a tree; the vault (a menu
+/// to switch, with the vault's actions) and Settings at the bottom.
 struct SidebarPanel: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
@@ -79,15 +79,16 @@ struct SidebarPanel: View {
     // MARK: Header
 
     private var header: some View {
-        HStack(spacing: 4) {
-            VaultSwitcher()
-            Spacer(minLength: 4)
-            BarButton(systemImage: "gearshape", label: "Settings") { state.showsSettings = true }
-            if !isPersistent {
-                BarButton(systemImage: "xmark", label: "Close Sidebar") {
-                    withAnimation(WorkspaceView.panel) { state.showsSidebar = false }
+        HStack(spacing: 0) {
+            BarButton(systemImage: "square.and.pencil", label: "New Note") {
+                Task {
+                    await model.createUntitledDocument(in: model.currentFolder)
+                    state.showEditor()
                 }
             }
+            BarButton(systemImage: "folder.badge.plus", label: "New Folder") { model.beginNewItem(.folder, in: model.currentFolder) }
+            Spacer(minLength: 4)
+            SortMenu()
         }
         .padding(.horizontal, 8)
         .padding(.top, 4)
@@ -119,30 +120,32 @@ struct SidebarPanel: View {
     // MARK: Footer
 
     private var footer: some View {
-        HStack(spacing: 0) {
-            BarButton(systemImage: "folder.badge.plus", label: "New Folder") { model.beginNewItem(.folder, in: model.currentFolder) }
-            Spacer()
-            SidebarMenu(importsFiles: $importsFiles)
-            Spacer()
-            BarButton(systemImage: "square.and.pencil", label: "New Note") {
-                Task {
-                    await model.createUntitledDocument(in: model.currentFolder)
-                    state.showEditor()
-                }
-            }
+        HStack(spacing: 4) {
+            VaultSwitcher(importsFiles: $importsFiles)
+            Spacer(minLength: 4)
+            BarButton(systemImage: "gearshape", label: "Settings") { state.showsSettings = true }
         }
         .padding(.horizontal, 8)
         .overlay(alignment: .top) { Divider() }
     }
 }
 
-/// The vault's name; a menu of every vault (local and on the server).
+/// The vault's name; a menu of the vault's actions and every vault (local
+/// and on the server) to switch to.
 private struct VaultSwitcher: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
+    @Binding var importsFiles: Bool
 
     var body: some View {
         Menu {
+            Section {
+                Button { state.showGraph() } label: { Label("Graph", systemImage: "point.3.connected.trianglepath.dotted") }
+                Button { importsFiles = true } label: { Label("Import Files…", systemImage: "square.and.arrow.down") }
+                if model.sync.isConfigured {
+                    Button { model.sync.syncNow() } label: { Label("Sync Now", systemImage: "arrow.triangle.2.circlepath") }
+                }
+            }
             Section(UIDevice.current.userInterfaceIdiom == .pad ? "On This iPad" : "On This iPhone") {
                 ForEach(state.library.localVaults) { vault in
                     vaultButton(.local(vault.name), systemImage: "folder")
@@ -164,7 +167,7 @@ private struct VaultSwitcher: View {
                 Image(systemName: state.openVault?.isCloud == true ? "externaldrive.connected.to.line.below" : "folder")
                     .foregroundStyle(.secondary)
                 Text(model.vaultName ?? state.openVault?.name ?? String(localized: "Vault"))
-                    .font(.title3.weight(.semibold))
+                    .font(.headline)
                     .lineLimit(1)
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.system(size: 10, weight: .semibold))
@@ -192,11 +195,8 @@ private struct VaultSwitcher: View {
     }
 }
 
-/// Sorting, the graph, importing.
-private struct SidebarMenu: View {
-    @Environment(AppState.self) private var state
-    @Environment(VaultModel.self) private var model
-    @Binding var importsFiles: Bool
+/// How the file tree is ordered.
+private struct SortMenu: View {
     @AppStorage("treeSort") private var sort = TreeOptions.Sort.name
     @AppStorage("treeReversed") private var reversed = false
     @AppStorage("treeFoldersFirst") private var foldersFirst = true
@@ -204,21 +204,17 @@ private struct SidebarMenu: View {
 
     var body: some View {
         Menu {
-            Button { state.showGraph() } label: { Label("Graph", systemImage: "point.3.connected.trianglepath.dotted") }
-            Button { importsFiles = true } label: { Label("Import Files…", systemImage: "square.and.arrow.down") }
-            if model.sync.isConfigured {
-                Button { model.sync.syncNow() } label: { Label("Sync Now", systemImage: "arrow.triangle.2.circlepath") }
-            }
-            Divider()
-            Picker(selection: $sort) {
+            Picker("Sort By", selection: $sort) {
                 ForEach(TreeOptions.Sort.allCases) { Text($0.label).tag($0) }
-            } label: { Label("Sort By", systemImage: "arrow.up.arrow.down") }
-            .pickerStyle(.menu)
-            Toggle(sort == .name ? "Z to A" : "Oldest First", isOn: $reversed)
-            Toggle("Folders on Top", isOn: $foldersFirst)
-            Toggle("Show Other Files", isOn: $showsOtherFiles)
+            }
+            .pickerStyle(.inline)
+            Section {
+                Toggle(sort == .name ? "Z to A" : "Oldest First", isOn: $reversed)
+                Toggle("Folders on Top", isOn: $foldersFirst)
+                Toggle("Show Other Files", isOn: $showsOtherFiles)
+            }
         } label: {
-            Image(systemName: "ellipsis.circle")
+            Image(systemName: "arrow.up.arrow.down")
                 .font(.system(size: 17))
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
@@ -226,6 +222,6 @@ private struct SidebarMenu: View {
         .menuStyle(.button)
         .buttonStyle(.plain)
         .hoverEffect(.highlight)
-        .accessibilityLabel("More")
+        .accessibilityLabel("Sort By")
     }
 }
