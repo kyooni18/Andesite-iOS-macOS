@@ -96,6 +96,9 @@ public final class NativeTextViewCoordinator: NSObject, NSTextViewDelegate {
     var onInlinePreviewKey: ((InlinePreviewKey) -> Bool)?
     var onCodeBlockSelectionChange: (([CodeBlockSelection]) -> Void)?
     var didInitialFormatting: Bool = false
+    /// Whether any update pass has built the document yet (false only
+    /// between makeNSView and the first updateNSView's rebuild).
+    var hasBuiltDocument = false
     /// One-shot guard so `updateCodeBlockSelection` only forces a full-document layout once per document.
     var didEnsureLayoutForCurrentDocument: Bool = false
     /// True only while `rebuildTextStorageAndStyle` runs. Assigning `textView.string`

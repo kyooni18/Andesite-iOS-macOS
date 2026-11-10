@@ -316,9 +316,11 @@ public struct NativeTextViewWrapper: NSViewRepresentable {
         textView.frame = NSRect(x: 0, y: 0, width: initialWidth, height: textView.frame.height)
         container.addSubview(textView)
         scrollView.documentView = container
-        // Force full-document layout at init so paragraph heights are known
-        // upfront; otherwise TextKit 2 viewport layout causes scroll drift.
-        textLayoutManager.ensureLayout(for: textLayoutManager.documentRange)
+        // No full-document layout here: the text is still unstyled, at a width
+        // SwiftUI hasn't settled yet, and the first updateNSView (which always
+        // follows, before anything is drawn) restyles it and lays out the
+        // whole document once, so paragraph heights are known before the
+        // first scroll. Laying it out here too cost as much as that pass.
 
         scrollView.contentView.scroll(to: NSPoint(x: 0, y: -scrollView.contentInsets.top))
         scrollView.clampToInsets()
@@ -332,7 +334,7 @@ public struct NativeTextViewWrapper: NSViewRepresentable {
         context.coordinator.onInlinePreviewKey = onInlinePreviewKey
         context.coordinator.onCodeBlockSelectionChange = onCodeBlockSelectionChange
 
-        textView.recalcOverscroll(for: scrollView)
+        textView.recalcOverscroll(for: scrollView, debugTag: "make")
         textView.setPlaceholder(placeholder)
         // Initial reading-column centering; the resize observer below handles later changes.
         if configuration.readingWidth != nil {
@@ -622,7 +624,9 @@ public struct NativeTextViewWrapper: NSViewRepresentable {
         // 7714 frags @346k). recalcOverscroll#2 after the rebuild measures the new doc;
         // scroll is parked at top so clampToInsets below stays in range. Non-switch
         // updates (font change, typing) must keep the forced full layout.
-        if !isNodeSwitch {
+        // Skip also on the first pass after makeNSView: the text there is the
+        // same unstyled copy the rebuild is about to replace.
+        if !isNodeSwitch && context.coordinator.hasBuiltDocument {
             textView.recalcOverscroll(for: nsView)
         }
         (nsView as? ClampedScrollView)?.clampToInsets()
@@ -631,18 +635,24 @@ public struct NativeTextViewWrapper: NSViewRepresentable {
         // reads the current values from the View struct.
         context.coordinator.fontName = fontName
         context.coordinator.fontSize = fontSize
+        // A new editor's first pass runs before SwiftUI has sized it: a full
+        // layout now would be at a width about to change, and the change lays
+        // the whole document out again (NativeTextView.setFrameSize). Leave
+        // the layout, the height and the scroll restore to that resize.
+        let isSized = nsView.frame.width > 0
         context.coordinator.rebuildTextStorageAndStyle(
             textView,
             from: text,
-            invalidateLayout: isNodeSwitch || rawSourceModeChanged
+            invalidateLayout: isNodeSwitch || rawSourceModeChanged,
+            layOutDocument: isSized
         )
-        textView.recalcOverscroll(for: nsView)
+        textView.recalcOverscroll(for: nsView, debugTag: isSized ? "?" : "unsized")
         (nsView as? ClampedScrollView)?.clampToInsets()
         // Height is measured now, so restore the saved offset; clampToInsets keeps
         // it in range if the document got shorter. Latched rather than gated on
         // `isNodeSwitch`, because a remount is not a switch and its first pass still
         // carries the embedder's empty buffer — the clamp would pull it back to top.
-        if context.coordinator.pendingScrollRestoreDocumentId == documentId {
+        if isSized, context.coordinator.pendingScrollRestoreDocumentId == documentId {
             context.coordinator.pendingScrollRestoreAttempts -= 1
             let saved = restoreScrollOffset?(documentId) ?? context.coordinator.scrollOffsets[documentId]
             if let savedY = saved {
@@ -673,6 +683,7 @@ public struct NativeTextViewWrapper: NSViewRepresentable {
         context.coordinator.onInlinePreviewKey = onInlinePreviewKey
         context.coordinator.onCodeBlockSelectionChange = onCodeBlockSelectionChange
         context.coordinator.didInitialFormatting = true
+        context.coordinator.hasBuiltDocument = true
     }
 
     public func makeCoordinator() -> Coordinator {

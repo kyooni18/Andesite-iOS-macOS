@@ -79,8 +79,16 @@ final class NativeTextView: NSTextView {
     /// Persisted horizontal scroll offset per wide table; survives restyles.
     var tableHorizontalScrollOffsets: [Int: CGFloat] = [:]
 
+    /// Light or dark, as last styled. AppKit reports an appearance change
+    /// whenever the view joins a window, though it rarely flips light/dark;
+    /// each report restyles the whole note, so only a real flip is passed on.
+    private lazy var styledAppearance = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua])
+
     override func viewDidChangeEffectiveAppearance() {
         super.viewDidChangeEffectiveAppearance()
+        let appearance = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua])
+        guard appearance != styledAppearance else { return }
+        styledAppearance = appearance
         // Forward appearance changes to the embedder's highlighter via its registered notification.
         if let name = configuration.services.syntaxHighlighter.appearanceDidChangeNotification {
             NotificationCenter.default.post(name: name, object: self)

@@ -33,7 +33,15 @@ extension Notification.Name {
 /// ``Notification/Name/markdownEngineHighlighterDidChangeAppearance`` so
 /// the engine can re-render code blocks.
 public final class HighlighterSwiftBridge: SyntaxHighlighter, @unchecked Sendable {
-    private let highlighter: Highlighter?
+    /// Made on the first code block highlighted: loading highlight.js into a
+    /// JavaScript context costs more than laying out a long note, and most
+    /// notes have no code to highlight.
+    private lazy var highlighter: Highlighter? = {
+        let highlighter = Highlighter()
+        highlighterLoaded = true
+        return highlighter
+    }()
+    private var highlighterLoaded = false
     private let lightTheme: String
     private let darkTheme: String
     private let autoSwitchAppearance: Bool
@@ -66,7 +74,6 @@ public final class HighlighterSwiftBridge: SyntaxHighlighter, @unchecked Sendabl
         darkBackground: NSColor? = NSColor(calibratedWhite: 0.13, alpha: 1.0),
         preferredFontNames: [String] = ["SF Mono", "Menlo"]
     ) {
-        self.highlighter = Highlighter()
         self.lightTheme = lightTheme
         self.darkTheme = darkTheme
         self.autoSwitchAppearance = autoSwitchAppearance
@@ -77,7 +84,6 @@ public final class HighlighterSwiftBridge: SyntaxHighlighter, @unchecked Sendabl
         highlightCache.totalCostLimit = 2_000_000
         failedCache.countLimit = 256
         failedCache.totalCostLimit = 2_000_000
-        applyAppearanceTheme()
 
         #if os(macOS)
         if autoSwitchAppearance {
@@ -87,7 +93,7 @@ public final class HighlighterSwiftBridge: SyntaxHighlighter, @unchecked Sendabl
                 queue: .main
             ) { [weak self] _ in
                 guard let self else { return }
-                self.applyAppearanceTheme()
+                if self.highlighterLoaded { self.applyAppearanceTheme() }
                 NotificationCenter.default.post(
                     name: .markdownEngineHighlighterDidChangeAppearance,
                     object: nil

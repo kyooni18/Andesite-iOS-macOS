@@ -37,7 +37,6 @@ public struct SegnoMarkdownEditor: View {
     private let imageProvider: AndesiteEmbeddedImageProvider?
     @State private var documentID = UUID().uuidString
     @State private var conversion = SyntaxConversionCache()
-    @StateObject private var styleCache = MarkdownStyleServiceCache()
     #if os(macOS)
     @State private var editorAccess = MarkdownEditorAccess()
     @StateObject private var codeBlockModel = CodeBlockPresentationModel()
@@ -236,7 +235,7 @@ public struct SegnoMarkdownEditor: View {
         configuration.lists.extraLineHeight = 2
         configuration.paragraph.spacingFactor = 0.25
         configuration.paragraph.lineHeightExtraSpacing = 2
-        configuration.services.syntaxHighlighter = styleCache.syntaxHighlighter(
+        configuration.services.syntaxHighlighter = SharedSyntaxHighlighters.highlighter(
             codeFontName: codeFontName
         )
         configuration.services.latex = SwiftMathBridge()

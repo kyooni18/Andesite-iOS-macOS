@@ -20,7 +20,8 @@ extension NativeTextViewCoordinator {
     func rebuildTextStorageAndStyle(
         _ textView: NSTextView,
         from text: String,
-        invalidateLayout: Bool = false
+        invalidateLayout: Bool = false,
+        layOutDocument: Bool = true
     ) {
         // Suppress the re-entrant textViewDidChangeSelection that `textView.string =`
         // and the setAttributedString transfer below fire synchronously (71ms of
@@ -170,8 +171,11 @@ extension NativeTextViewCoordinator {
             if invalidateLayout {
                 tlm.invalidateLayout(for: tlm.documentRange)
             }
-            tlm.ensureLayout(for: tlm.documentRange)
+            if layOutDocument { tlm.ensureLayout(for: tlm.documentRange) }
         }
+        // Not laid out yet (the view has no size): the code-block pass does
+        // the one full layout once it has.
+        if !layOutDocument { didEnsureLayoutForCurrentDocument = false }
 
         // The re-entrant textViewDidChangeSelection was suppressed for this rebuild
         // (isRebuildingDocument), so replay the one selection-derived side effect nothing

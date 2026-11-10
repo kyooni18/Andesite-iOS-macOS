@@ -7,22 +7,21 @@ import Combine
 import MarkdownEngine
 import MarkdownEngineCodeBlocks
 
-// Adapted from Segno (Marks/MarkdownStyleServiceCache.swift).
+/// One highlighter per code font for the whole app. Each owns a JavaScript
+/// context with highlight.js loaded, which took longer than laying out a
+/// whole note; making one per editor did that on every note opened.
 @MainActor
-final class MarkdownStyleServiceCache: ObservableObject {
-    private var currentFont = ""
-    private var highlighter = SegnoSyntaxHighlighter()
+enum SharedSyntaxHighlighters {
+    private static var byFont: [String: SegnoSyntaxHighlighter] = [:]
 
-    func syntaxHighlighter(codeFontName: String) -> SegnoSyntaxHighlighter {
-        if currentFont != codeFontName {
-            currentFont = codeFontName
-            highlighter = SegnoSyntaxHighlighter(
-                preferredFontNames: [codeFontName, "SF Mono", "Menlo"]
-            )
-        }
+    static func highlighter(codeFontName: String) -> SegnoSyntaxHighlighter {
+        if let highlighter = byFont[codeFontName] { return highlighter }
+        let highlighter = SegnoSyntaxHighlighter(preferredFontNames: [codeFontName, "SF Mono", "Menlo"])
+        byFont[codeFontName] = highlighter
         return highlighter
     }
 }
+
 final class SegnoSyntaxHighlighter: SyntaxHighlighter, @unchecked Sendable {
     private let highlighter: HighlighterSwiftBridge
 

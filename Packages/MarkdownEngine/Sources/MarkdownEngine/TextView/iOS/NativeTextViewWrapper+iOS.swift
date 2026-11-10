@@ -262,8 +262,12 @@ public struct NativeTextViewWrapper: UIViewRepresentable {
         textView.baseFont = font
         coordinator.fontName = fontName
         coordinator.fontSize = fontSize
+        // A new editor's first pass runs before it has a size: laying the
+        // whole document out at zero width (a character per line) was thrown
+        // away as soon as UIKit sized the view.
         coordinator.rebuildTextStorageAndStyle(textView, from: text,
-                                               invalidateLayout: isNodeSwitch || rawSourceModeChanged)
+                                               invalidateLayout: isNodeSwitch || rawSourceModeChanged,
+                                               layOutDocument: textView.bounds.width > 0)
         textView.refreshPlaceholderVisibility()
         DispatchQueue.main.async {
             coordinator.updateCodeBlockSelection(textView: textView)
