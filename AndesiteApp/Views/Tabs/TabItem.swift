@@ -12,26 +12,18 @@ struct TabItem: View {
     let number: Int
     let isActive: Bool
     @State private var isHovering = false
+    @FocusState private var focusedControl: Control?
+
+    private enum Control: Hashable { case select, close }
+    private var showsCloseButton: Bool { isActive || isHovering || focusedControl != nil }
 
     var body: some View {
-        HStack(spacing: 4) {
-            Group {
-                if tab.graph != nil {
-                    Image(systemName: "point.3.connected.trianglepath.dotted")
-                        .accessibilityLabel(Text(tab.title))
-                } else {
-                    Text(tab.title)
-                }
-            }
-                .font(.system(size: 12.5))
-                .lineLimit(1)
-                .foregroundStyle(isActive ? .primary : .secondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        // Selection and closing are sibling buttons, never nested controls.
+        ZStack(alignment: .trailing) {
+            selectionButton
             closeButton
+                .padding(.trailing, TabShape.flare + 3)
         }
-        .padding(.leading, TabShape.flare + 9)
-        .padding(.trailing, TabShape.flare + 3)
-        .frame(width: tab.graph == nil ? 200 : 64, height: Self.height)
         .background {
             if isActive {
                 TabShape().fill(Color(nsColor: .textBackgroundColor))
@@ -46,11 +38,17 @@ struct TabItem: View {
                     .padding(.trailing, TabShape.flare)
             }
         }
+        .overlay {
+            if focusedControl == .select {
+                TabShape().stroke(Color.accentColor, lineWidth: 2)
+                    .padding(1)
+                    .allowsHitTesting(false)
+            }
+        }
         // Neighbouring tabs overlap by their flares.
         .padding(.horizontal, -TabShape.flare / 2)
         .contentShape(TabShape())
         .zIndex(isActive ? 1 : 0)
-        .onTapGesture { model.activateTab(tab.id) }
         .onHover { isHovering = $0 }
         .contextMenu {
             if model.canBookmark(tab) {
@@ -66,7 +64,36 @@ struct TabItem: View {
         .help(number <= 9 ? "\(tab.document?.path ?? tab.title)  ⌘\(number)" : tab.document?.path ?? tab.title)
     }
 
-    /// Shown on the active tab, and on others while hovered.
+    private var selectionButton: some View {
+        Button { model.activateTab(tab.id) } label: {
+            HStack(spacing: 4) {
+                Group {
+                    if tab.graph != nil {
+                        Image(systemName: "point.3.connected.trianglepath.dotted")
+                    } else {
+                        Text(tab.title)
+                    }
+                }
+                .font(.system(size: 12.5))
+                .lineLimit(1)
+                .foregroundStyle(isActive ? .primary : .secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // Reserve space for the separate close button, without an
+                // invisible control intercepting clicks on inactive tabs.
+                Color.clear.frame(width: 18, height: 18)
+            }
+            .padding(.leading, TabShape.flare + 9)
+            .padding(.trailing, TabShape.flare + 3)
+            .frame(width: tab.graph == nil ? 200 : 64, height: Self.height)
+            .contentShape(TabShape())
+        }
+        .buttonStyle(.plain)
+        .focused($focusedControl, equals: .select)
+        .accessibilityLabel(Text(tab.title))
+        .accessibilityAddTraits(isActive ? .isSelected : [])
+    }
+
+    /// Shown on active tabs and when a tab is hovered or keyboard-focused.
     private var closeButton: some View {
         Button {
             model.requestCloseTab(tab.id)
@@ -76,10 +103,18 @@ struct TabItem: View {
                 .foregroundStyle(.secondary)
                 .frame(width: 18, height: 18)
                 .background(Circle().fill(Color.primary.opacity(isHovering ? 0.08 : 0)))
+                .overlay {
+                    Circle().strokeBorder(focusedControl == .close ? Color.accentColor : .clear, lineWidth: 2)
+                }
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .opacity(isActive || isHovering ? 1 : 0)
+        .focused($focusedControl, equals: .close)
+        .opacity(showsCloseButton ? 1 : 0)
+        .disabled(!showsCloseButton)
+        .allowsHitTesting(showsCloseButton)
+        .accessibilityHidden(!showsCloseButton)
+        .accessibilityLabel(Text("Close Tab"))
         .help("Close Tab (⌘W)")
     }
 }
