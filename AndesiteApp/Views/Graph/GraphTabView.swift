@@ -66,6 +66,7 @@ struct GraphTabView: View {
 /// The corner panel: search, filters, display and forces, and view buttons.
 struct GraphControls: View {
     @Environment(GraphStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Bindable var session: GraphSession
     @AppStorage("graph.panelOpen") private var isOpen = true
     @AppStorage("graph.nodeSize") private var nodeSize = 1.0
@@ -86,13 +87,27 @@ struct GraphControls: View {
                 PlainIconButton(systemImage: "arrow.triangle.2.circlepath", help: "Lay Out Again") { session.relayout() }
                 PlainIconButton(systemImage: isOpen ? "slider.horizontal.below.square.filled.and.square" : "slider.horizontal.3",
                                 help: isOpen ? "Hide Settings" : "Show Settings") {
-                    withAnimation(.easeInOut(duration: 0.15)) { isOpen.toggle() }
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.15)) { isOpen.toggle() }
                 }
             }
             .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 7))
-            if isOpen { panel }
+            .layoutPriority(1)
+            if isOpen {
+                // Keep the toolbar reachable. Use the natural panel height
+                // when it fits, and one scroll owner on shorter windows.
+                ViewThatFits(in: .vertical) {
+                    panel.fixedSize(horizontal: false, vertical: true)
+                    ScrollView(.vertical) { panel }
+                        .scrollBounceBehavior(.basedOnSize)
+                }
+                .frame(width: 220)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5))
+            }
         }
         .padding(10)
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     private var panel: some View {
@@ -139,9 +154,6 @@ struct GraphControls: View {
         .controlSize(.small)
         .font(.system(size: 11.5))
         .padding(10)
-        .frame(width: 220)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color(nsColor: .separatorColor), lineWidth: 0.5))
     }
 
     private func group<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
