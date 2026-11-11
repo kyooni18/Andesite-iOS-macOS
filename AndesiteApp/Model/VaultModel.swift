@@ -423,6 +423,8 @@ final class VaultModel {
             self.vault = vault
             sidebar.load(for: URL(fileURLWithPath: path), legacyPath: path)
             settings.attach(to: URL(fileURLWithPath: path))
+            settings.onWrite = { [weak self] in self?.sync.vaultChanged() }
+            sync.beforeSync = { [weak self] in self?.settings.flush() }
             sync.onApplied = { [weak self] in Task { await self?.reloadDocuments() } }
             sync.attach(vault, key: path)
             bookmarks.attach(vault)
@@ -498,6 +500,7 @@ final class VaultModel {
             do {
                 let all = try await Self.allDocuments(in: vault)
                 guard self.session == session else { return }
+                settings.reload()
                 documents = all
                 files = (try? await vault.files()) ?? files
                 sidebar.keepFolders(Self.folderIDs(files.map(\.path) + all.map(\.path), emptyFolders))

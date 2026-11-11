@@ -5,7 +5,8 @@ import Foundation
 /// and writing their `@AppStorage` keys; this loads the vault's values into
 /// UserDefaults when it opens and writes them back to the file when they
 /// change, so the vault carries its look (accent, fonts, graph, file tree)
-/// to wherever it is opened. Hidden folders are neither indexed nor synced.
+/// to wherever it is opened. The backend syncs settings.json while keeping
+/// the rest of the hidden folder private to this device.
 @MainActor
 final class VaultSettings {
     static let directoryName = ".andesite"
@@ -33,6 +34,8 @@ final class VaultSettings {
     private var isApplying = false
     private var pendingWrite: Task<Void, Never>?
     private var observer: NSObjectProtocol?
+    /// A saved preference change should trigger live sync, just like an edit.
+    var onWrite: (() -> Void)?
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -51,11 +54,7 @@ final class VaultSettings {
         fileURL = vault.map { Self.fileURL(in: $0) }
         guard let fileURL else { written = [:]; return }
         if let stored = Self.read(fileURL) {
-            isApplying = true
-            for key in Self.keys {
-                if let value = stored[key] { defaults.set(value, forKey: key) } else { defaults.removeObject(forKey: key) }
-            }
-            isApplying = false
+            apply(stored)
             written = stored
         } else {
             written = [:]
@@ -65,10 +64,22 @@ final class VaultSettings {
 
     /// Writes a pending change now (before the vault closes).
     func flush() {
-        guard pendingWrite != nil else { return }
         pendingWrite?.cancel()
         pendingWrite = nil
-        write()
+        // UserDefaults notifications may not have arrived before Sync Now or
+        // closing the vault. Compare the values themselves, not just the task.
+        if hasLocalChanges { write() }
+    }
+
+    /// Applies settings received by sync or a shared-folder provider without
+    /// reopening the vault. Keep local preferences still waiting to be saved.
+    func reload() {
+        guard let fileURL, let stored = Self.read(fileURL),
+              !NSDictionary(dictionary: stored).isEqual(to: written) else { return }
+        let values = mergingLocalChanges(into: stored)
+        written = stored
+        apply(values)
+        defaultsChanged()
     }
 
     static func fileURL(in vault: URL) -> URL {
@@ -78,7 +89,7 @@ final class VaultSettings {
     // MARK: Private
 
     private func defaultsChanged() {
-        guard !isApplying, fileURL != nil, !NSDictionary(dictionary: snapshot()).isEqual(to: written) else { return }
+        guard !isApplying, fileURL != nil, hasLocalChanges else { return }
         pendingWrite?.cancel()
         // Sliders and steppers change many times a second: write once they settle.
         pendingWrite = Task { [weak self] in
@@ -99,14 +110,50 @@ final class VaultSettings {
         return values
     }
 
+    private var hasLocalChanges: Bool {
+        let saved = written.filter { Self.keys.contains($0.key) }
+        return !NSDictionary(dictionary: snapshot()).isEqual(to: saved)
+    }
+
+    private func mergingLocalChanges(into stored: [String: Any]) -> [String: Any] {
+        let local = snapshot()
+        var merged = stored
+        for key in Self.keys {
+            let current = local[key].map { [key: $0] } ?? [:]
+            let previous = written[key].map { [key: $0] } ?? [:]
+            if !NSDictionary(dictionary: current).isEqual(to: previous) { merged[key] = local[key] }
+        }
+        return merged
+    }
+
+    private func apply(_ values: [String: Any]) {
+        isApplying = true
+        defer { isApplying = false }
+        for key in Self.keys {
+            if let value = values[key], PropertyListSerialization.propertyList([value], isValidFor: .binary) {
+                defaults.set(value, forKey: key)
+            } else { defaults.removeObject(forKey: key) }
+        }
+    }
+
     private func write() {
         guard let fileURL else { return }
-        let values = snapshot()
+        // Another device may have changed different keys while our debounce
+        // was pending. Preserve those and keys introduced by newer app versions.
+        let stored = Self.read(fileURL) ?? written
+        let values = mergingLocalChanges(into: stored)
         do {
+            if NSDictionary(dictionary: values).isEqual(to: stored), Self.read(fileURL) != nil {
+                written = values
+                apply(values)
+                return
+            }
             try FileManager.default.createDirectory(at: fileURL.deletingLastPathComponent(), withIntermediateDirectories: true)
             let data = try JSONSerialization.data(withJSONObject: values, options: [.prettyPrinted, .sortedKeys])
             try data.write(to: fileURL, options: .atomic)
             written = values
+            apply(values)
+            onWrite?()
         } catch {
             // A read-only vault keeps working; its preferences just stay with the device.
         }

@@ -55,12 +55,23 @@ struct AccentUIColor {
     }
 }
 
-/// Fonts offered for notes and code (any installed font name also works).
+/// Fonts offered for notes and code. Any other installed name is set with Custom.
 enum EditorFonts {
     static let text = ["", "Georgia", "Palatino", "Avenir Next", "Charter", "Iowan Old Style", "Helvetica Neue", "Menlo"]
     static let code = ["", "Menlo", "Courier New"]
+    /// The macOS defaults (EditorSettings); on iOS they mean the system font.
+    static let macDefaults = [EditorSettings.defaultFontName, EditorSettings.defaultCodeFontName]
 
     static func title(_ name: String) -> String { name.isEmpty ? String(localized: "System") : name }
+
+    /// The name to use on this device: a Mac default means the system font.
+    static func resolved(_ name: String) -> String { macDefaults.contains(name) ? "" : name }
+
+    /// True when a stored name is neither a preset nor a Mac default, so it
+    /// was typed as a custom font (on the Mac or here).
+    static func isCustom(_ name: String, presets: [String]) -> Bool {
+        !name.isEmpty && !presets.contains(name) && !macDefaults.contains(name)
+    }
 }
 
 /// Andesite's warm grey, readable as text and controls on iOS: the light

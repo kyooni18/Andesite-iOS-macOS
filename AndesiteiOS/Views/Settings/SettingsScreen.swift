@@ -23,21 +23,13 @@ struct SettingsScreen: View {
                     AccentSettingRow()
                 }
                 Section {
-                    Picker("Font", selection: $fontName) {
-                        ForEach(fontChoices(EditorFonts.text, current: fontName), id: \.self) { name in
-                            Text(EditorFonts.title(name)).font(name.isEmpty ? .body : .custom(name, size: 17)).tag(name)
-                        }
-                    }
-                    Picker("Code Font", selection: $codeFontName) {
-                        ForEach(fontChoices(EditorFonts.code, current: codeFontName), id: \.self) { name in
-                            Text(EditorFonts.title(name)).font(name.isEmpty ? .body.monospaced() : .custom(name, size: 17)).tag(name)
-                        }
-                    }
+                    FontChoicePicker(title: "Font", name: $fontName, presets: installed(EditorFonts.text))
+                    FontChoicePicker(title: "Code Font", name: $codeFontName, presets: installed(EditorFonts.code), monospaced: true)
                     Stepper(value: $fontSize, in: 11...32, step: 1) {
                         LabeledContent("Size", value: "\(Int(fontSize)) pt")
                     }
                     Text("The quick brown fox jumps over the lazy dog. 다람쥐 헌 쳇바퀴에 타고파.")
-                        .font(fontName.isEmpty ? .system(size: fontSize) : .custom(fontName, size: fontSize))
+                        .font(EditorFonts.resolved(fontName).isEmpty ? .system(size: fontSize) : .custom(EditorFonts.resolved(fontName), size: fontSize))
                         .foregroundStyle(.secondary)
                 } header: {
                     Text("Editor")
@@ -69,11 +61,57 @@ struct SettingsScreen: View {
         }
     }
 
-    /// The offered fonts that are installed, plus the current one.
-    private func fontChoices(_ names: [String], current: String) -> [String] {
-        var result = names.filter { $0.isEmpty || UIFont(name: $0, size: 12) != nil }
-        if !result.contains(current) { result.append(current) }
-        return result
+    /// The offered fonts that are installed on this device (System always is).
+    private func installed(_ names: [String]) -> [String] {
+        names.filter { $0.isEmpty || UIFont(name: $0, size: 12) != nil }
+    }
+}
+
+/// A font picker with a Custom row. Choosing Custom shows a text field for any
+/// installed font name. A stored name that is not a preset (one set on the
+/// Mac, say) opens as Custom, so it is shown and can be edited.
+private struct FontChoicePicker: View {
+    let title: LocalizedStringKey
+    @Binding var name: String
+    let presets: [String]
+    var monospaced = false
+    @State private var pickingCustom = false
+
+    private static let customTag = "custom"
+
+    var body: some View {
+        let isCustom = pickingCustom || EditorFonts.isCustom(name, presets: presets)
+        Picker(title, selection: Binding(
+            get: { isCustom ? Self.customTag : EditorFonts.resolved(name) },
+            set: { choice in
+                if choice == Self.customTag {
+                    pickingCustom = true
+                    if EditorFonts.macDefaults.contains(name) { name = "" }
+                } else {
+                    pickingCustom = false
+                    name = choice
+                }
+            })) {
+            ForEach(presets, id: \.self) { preset in
+                Text(EditorFonts.title(preset)).font(preview(preset)).tag(preset)
+            }
+            Text("Custom").tag(Self.customTag)
+        }
+        if isCustom {
+            TextField("Font name", text: $name, prompt: Text("e.g. Times New Roman"))
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+            if !name.isEmpty, UIFont(name: name, size: 12) == nil {
+                Text("“\(name)” isn’t installed on this device, so the system font is used.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func preview(_ font: String) -> Font {
+        if font.isEmpty { return monospaced ? .body.monospaced() : .body }
+        return .custom(font, size: 17)
     }
 }
 

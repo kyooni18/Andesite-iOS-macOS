@@ -35,6 +35,8 @@ final class SyncController {
     @ObservationIgnored private var schedule: Task<Void, Never>?
     /// Told when a sync changed documents, so open editors can catch up.
     @ObservationIgnored var onApplied: (() -> Void)?
+    /// Flush debounced vault preferences before the backend scans for changes.
+    @ObservationIgnored var beforeSync: (() -> Void)?
 
     // MARK: Vault lifecycle
 
@@ -192,6 +194,7 @@ final class SyncController {
             let generation = self.generation
             let outcome: Outcome
             do {
+                beforeSync?()
                 outcome = .succeeded(.now, try await vault.sync(with: url, token: token, vault: configuration.vault))
             } catch {
                 outcome = .failed(.now, Self.describe(error, server: url))
