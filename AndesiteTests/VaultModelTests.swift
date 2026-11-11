@@ -334,6 +334,38 @@ struct VaultModelTests {
         #expect(local.nodes.map { data.nodes[Int($0)].name }.sorted() == ["Plans", "Welcome"])
     }
 
+    @Test func graphReusesAnEmptyTabAndSupersedesAQueuedDocumentOpen() async throws {
+        let model = VaultModel(remembersVault: false)
+        defer { cleanUp(model) }
+        model.requestOpenVault(vault)
+        try await until { model.indexState == .ready }
+
+        let firstTab = model.activeTabID
+        model.openGraph()
+        #expect(model.activeTabID == firstTab && model.tabs.count == 1)
+        #expect(model.activeTab?.graph?.mode == .global)
+
+        model.requestCloseTab()
+        try await until { model.activeTab?.graph == nil }
+        let replacementTab = model.activeTabID
+        let welcome = try #require(model.documents.first { $0.path == "Welcome.md" })
+        model.open(welcome.id)  // queued; must not replace the newer graph
+        model.openGraph()
+        #expect(model.activeTabID == replacementTab && model.tabs.count == 1)
+        _ = try await model.graph()  // let queued work on both actors run
+        await Task.yield()
+        #expect(model.openDocument == nil && model.activeTab?.graph?.mode == .global)
+        #expect(model.errorMessage == nil)
+
+        // Prefer an existing graph over creating a duplicate, even from a
+        // deliberately added empty tab. Do not remove that user's tab.
+        model.newTab()
+        let blank = model.activeTabID
+        model.openGraph()
+        #expect(model.activeTabID == replacementTab && model.tabs.count == 2)
+        #expect(model.tabs.first { $0.id == blank }?.graph == nil)
+    }
+
     // MARK: Helpers
 
     /// Saving a note keeps the embed fingerprint: a new one makes the

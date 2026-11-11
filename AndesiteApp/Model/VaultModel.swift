@@ -207,8 +207,8 @@ final class VaultModel {
 
     // MARK: Graph tabs
 
-    /// Shows the vault's graph, or the active note's neighbourhood, in a
-    /// tab of its own (the existing one if it is already open).
+    /// Shows the vault's graph, or the active note's neighbourhood. Prefer
+    /// its existing tab, then the active empty tab, otherwise a new tab.
     func openGraph(local: Bool = false) {
         let graph: GraphTab
         if local {
@@ -219,6 +219,12 @@ final class VaultModel {
         }
         if let existing = tabs.first(where: { $0.graph?.mode == graph.mode }) {
             activeTabID = existing.id
+            return
+        }
+        if let index = tabs.firstIndex(where: { $0.id == activeTabID }),
+           tabs[index].document == nil, tabs[index].graph == nil,
+           tabs[index].back.isEmpty, tabs[index].forward.isEmpty {
+            tabs[index].graph = graph
             return
         }
         var tab = EditorTab()
@@ -259,11 +265,15 @@ final class VaultModel {
     /// on the tab's back list; `history` changes that.
     private func load(_ id: Data, into tabID: UUID,
                       history: ((inout EditorTab, Data?) -> Void)? = nil) async {
-        guard let vault, let entry = documents.first(where: { $0.id == id }) else { return }
+        // Opening a graph can claim an empty tab while an earlier document
+        // request is still queued or reading. The newer graph must win.
+        guard let vault, let entry = documents.first(where: { $0.id == id }),
+              tabs.contains(where: { $0.id == tabID && $0.graph == nil }) else { return }
         let session = self.session
         do {
             let (document, content) = try await vault.read(entry.path)
-            guard self.session == session, let index = tabs.firstIndex(where: { $0.id == tabID }) else { return }
+            guard self.session == session,
+                  let index = tabs.firstIndex(where: { $0.id == tabID && $0.graph == nil }) else { return }
             let previous = tabs[index].document?.id
             if let history {
                 history(&tabs[index], previous)
@@ -274,6 +284,8 @@ final class VaultModel {
             tabs[index].document = OpenDocument(document, text: Self.text(content))
             tabs[index].graph = nil
         } catch {
+            guard self.session == session,
+                  tabs.contains(where: { $0.id == tabID && $0.graph == nil }) else { return }
             errorMessage = "“\(entry.displayTitle)” could not be opened. \(Self.describe(error))"
             await reloadDocuments()
         }

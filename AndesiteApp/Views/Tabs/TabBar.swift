@@ -3,9 +3,8 @@ import SwiftUI
 /// Persistent workspace chrome, level with the window controls: history,
 /// tabs, new-tab and graph actions, and the tab list and inspector controls.
 struct TabBar: View {
-    private static let newTabID = "new-tab"
-
     @Environment(VaultModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Set only while the sidebar is hidden, so it can be shown again.
     let showSidebar: (() -> Void)?
     /// Set only while the inspector is hidden.
@@ -28,10 +27,6 @@ struct TabBar: View {
                             TabItem(tab: tab, number: index + 1, isActive: tab.id == model.activeTabID)
                                 .id(tab.id)
                         }
-                        PlainIconButton(systemImage: "plus", help: "New Tab (⌘T)", action: model.newTab)
-                            .frame(height: TabItem.height)
-                            .padding(.leading, 2)
-                            .id(Self.newTabID)
                     }
                     .padding(.leading, 4)
                 }
@@ -40,6 +35,10 @@ struct TabBar: View {
                 .onChange(of: model.activeTabID, initial: true) { reveal(with: proxy) }
                 .onChange(of: model.tabs.count) { reveal(with: proxy) }
             }
+            // Workspace actions stay reachable even when the tabs overflow.
+            PlainIconButton(systemImage: "plus", help: "New Tab (⌘T)", action: model.newTab)
+                .frame(height: TabItem.height)
+                .padding(.leading, 2)
             PlainIconButton(systemImage: "point.3.connected.trianglepath.dotted", help: "Open Graph (⌥⌘G)") {
                 model.openGraph()
             }
@@ -66,13 +65,12 @@ struct TabBar: View {
 }
 
 extension TabBar {
-    /// Scrolls the strip just far enough to show the active tab (and "+",
-    /// after the last one), once the strip has laid out a tab just added.
+    /// Reveals the active tab once a newly added tab has been laid out.
+    /// The new-tab button is fixed outside this scroll region.
     private func reveal(with proxy: ScrollViewProxy) {
         DispatchQueue.main.async {
             guard let id = model.activeTabID else { return }
-            let target = id == model.tabs.last?.id ? AnyHashable(Self.newTabID) : AnyHashable(id)
-            withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(target) }
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { proxy.scrollTo(id) }
         }
     }
 }
