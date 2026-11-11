@@ -156,6 +156,10 @@ public final class NativeTextViewCoordinator: NSObject, NSTextViewDelegate {
     /// Display-text length after the previous textDidChange — yields the edit's
     /// length delta without retaining the previous text.
     var previousDisplayLength: Int = -1
+    /// The display text `previousDisplayLength` measured. An edit descriptor
+    /// is checked against it before a fast path trusts it (see
+    /// `editExplainsChange`).
+    var previousDisplayText: String?
     /// Storage form computed by the previous wiki sync, kept synchronously
     /// (unlike `lastSyncedText`, which updates via async dispatch and can lag a
     /// keystroke). This is the splice base for the incremental path.

@@ -63,6 +63,7 @@ extension NativeTextViewCoordinator {
         lastSyncedText = text
         lastComputedStorage = text
         previousDisplayLength = (displayText as NSString).length
+        previousDisplayText = displayText
         let nsDisplay = displayText as NSString
         // Fresh document baseline: drop the incremental parse state and reseed
         // the backtick census (a stale count from the previous document would

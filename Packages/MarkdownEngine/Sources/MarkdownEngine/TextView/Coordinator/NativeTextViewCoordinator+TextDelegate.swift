@@ -71,6 +71,20 @@ extension NativeTextViewCoordinator {
         return result
     }
 
+    /// Whether replacing `delta`-adjusted `editedRange` is the whole
+    /// difference between `old` and `new`: the text before and after it is
+    /// unchanged. Two literal compares, no per-character work in Swift.
+    static func editExplainsChange(_ editedRange: NSRange, delta: Int, from old: String?, to new: NSString) -> Bool {
+        guard let old = old as NSString?, editedRange.location != NSNotFound,
+              NSMaxRange(editedRange) <= new.length, editedRange.length - delta >= 0,
+              new.length - old.length == delta else { return false }
+        let tail = new.length - NSMaxRange(editedRange)
+        let head = NSRange(location: 0, length: editedRange.location)
+        return old.compare(new.substring(with: head), options: .literal, range: head) == .orderedSame
+            && old.compare(new.substring(from: NSMaxRange(editedRange)), options: .literal,
+                           range: NSRange(location: old.length - tail, length: tail)) == .orderedSame
+    }
+
     public func textDidChange(_ notification: Notification) {
         guard let tv = notification.object as? NSTextView else { return }
         PerfTrace.checkpoint("didIn")
@@ -128,13 +142,25 @@ extension NativeTextViewCoordinator {
         // Exactly one proposed edit since the last completed cycle means the
         // descriptor describes THIS transition; anything else (interceptor
         // substitutions, IME commits, WT batches) distrusts the fast paths.
-        let singleTrackedEdit = pendingEditCount == 1
+        var singleTrackedEdit = pendingEditCount == 1
         pendingEditCount = 0
 #if DEBUG
         debugLastEditWasTrusted = singleTrackedEdit
 #endif
-        let lengthDelta = previousDisplayLength >= 0 ? fullLength - previousDisplayLength : Int.min
+        var lengthDelta = previousDisplayLength >= 0 ? fullLength - previousDisplayLength : Int.min
+        // The descriptor is what shouldChangeTextIn was told, which is not
+        // always what happened: the iOS Korean keyboard announces the jamo
+        // typed, at the caret, and then rewrites the syllable before it
+        // (ㄴ → 나 → 낭). Splicing that claim into the storage form kept the
+        // first jamo and dropped the rest. An unexplained change takes the
+        // full paths, like any untracked edit.
+        if lengthDelta != Int.min,
+           !Self.editExplainsChange(editedRange, delta: lengthDelta, from: previousDisplayText, to: fullText) {
+            lengthDelta = Int.min
+            singleTrackedEdit = false
+        }
         previousDisplayLength = fullLength
+        previousDisplayText = docString
 
         // Parse-cache generation. shouldChangeTextIn already bumped for this
         // mutation and the selection-change re-parsed the post-edit text at
@@ -404,6 +430,7 @@ extension NativeTextViewCoordinator {
             guard let pending = pendingEditedRange, pendingEditCount == 1,
                   previousDisplayLength >= 0 else { return nil }
             let delta = nsText.length - previousDisplayLength
+            guard Self.editExplainsChange(pending, delta: delta, from: previousDisplayText, to: nsText) else { return nil }
             return ParseEditDescriptor(editedRange: pending, delta: delta)
         }()
         // The keystroke's FIRST post-edit parse happens here, not in

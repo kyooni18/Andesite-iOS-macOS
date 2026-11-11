@@ -125,17 +125,25 @@ import SwiftUI
 /// The Mac editor, hosted in an offscreen window.
 @MainActor
 final class EngineEditorMacTests: XCTestCase {
-    private final class Box { var text: String; init(_ text: String) { self.text = text } }
+    /// Observed, as the app's model is: every change to the note runs the
+    /// editor's update pass.
+    @Observable final class Box { var text: String; init(_ text: String) { self.text = text } }
+
+    private struct Host: View {
+        let box: Box
+        var body: some View {
+            SegnoMarkdownEditor(text: Binding(get: { box.text }, set: { box.text = $0 }))
+        }
+    }
 
     /// A pause mid-word must not leave the last Hangul syllable unsaved: it
     /// reaches the note while still being composed, and the composition
     /// carries on.
     func testKoreanCompositionReachesTheNoteWithoutEndingIt() throws {
         let box = Box("메모 ")
-        let editor = SegnoMarkdownEditor(text: Binding(get: { box.text }, set: { box.text = $0 }))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300),
                               styleMask: [.titled], backing: .buffered, defer: false)
-        window.contentView = NSHostingView(rootView: editor)
+        window.contentView = NSHostingView(rootView: Host(box: box))
         settle()
         let view = try XCTUnwrap(textView(in: window.contentView!))
         window.makeFirstResponder(view)
@@ -154,6 +162,35 @@ final class EngineEditorMacTests: XCTestCase {
         view.insertText("글", replacementRange: none)
         settle()
         XCTAssertEqual(box.text, "메모 글")
+    }
+
+    /// The iOS Korean keyboard announces the jamo typed, at the caret, then
+    /// rewrites the syllable before it. The note must get the text as shown,
+    /// not the announced edit (which left "ㄴ오느" of "나오는").
+    func testSyllablesRewrittenInPlaceReachTheNote() throws {
+        let box = Box("앞\n뒤")
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 300),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        window.contentView = NSHostingView(rootView: Host(box: box))
+        settle()
+        let view = try XCTUnwrap(textView(in: window.contentView!))
+        window.makeFirstResponder(view)
+        var caret = 1
+        // (jamo announced, range actually replaced back from the caret, text put there)
+        let keys: [(String, Int, String)] = [
+            ("ㄴ", 0, "ㄴ"), ("ㅏ", 1, "나"), ("ㅇ", 1, "낭"), ("ㅗ", 1, "나오"),
+            ("ㄴ", 1, "온"), ("ㅡ", 1, "오느"), ("ㄴ", 1, "는"),
+        ]
+        for (jamo, back, text) in keys {
+            XCTAssertTrue(view.shouldChangeText(in: NSRange(location: caret, length: 0), replacementString: jamo))
+            view.textStorage?.replaceCharacters(in: NSRange(location: caret - back, length: back), with: text)
+            caret += (text as NSString).length - back
+            view.setSelectedRange(NSRange(location: caret, length: 0))
+            view.didChangeText()
+            settle()
+        }
+        XCTAssertEqual(view.string, "앞나오는\n뒤")
+        XCTAssertEqual(box.text, "앞나오는\n뒤")
     }
 
     private func settle() { RunLoop.main.run(until: Date().addingTimeInterval(0.15)) }
