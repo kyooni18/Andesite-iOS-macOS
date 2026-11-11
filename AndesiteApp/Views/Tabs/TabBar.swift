@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// The tab strip across the top of the editor column, level with the
-/// window controls: the tabs sitting on the strip's bottom edge, a button
-/// for an empty tab, and at the right end a menu of all tabs.
+/// Persistent workspace chrome, level with the window controls: history,
+/// tabs, new-tab and graph actions, and the tab list and inspector controls.
 struct TabBar: View {
     private static let newTabID = "new-tab"
 
@@ -19,6 +18,9 @@ struct TabBar: View {
                     .frame(height: TabItem.height)
                     .padding(.leading, TitleRow.controlsWidth)
             }
+            HistoryButtons()
+                .frame(height: TabItem.height)
+                .padding(.horizontal, 4)
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .bottom, spacing: 0) {
@@ -50,6 +52,7 @@ struct TabBar: View {
                 PlainIconButton(systemImage: "loupe", help: "Show Inspector (⌥⌘I)", action: showInspector)
                     .frame(height: TabItem.height)
                     .padding(.trailing, 8)
+                    .disabled(model.activeTab?.graph != nil)
             }
         }
         .frame(height: TitleRow.height, alignment: .bottom)

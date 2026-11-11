@@ -14,6 +14,11 @@ struct ContentView: View {
     @AppStorage("inspectorVisible") private var isInspectorVisible = true
     @AppStorage("inspectorWidth") private var inspectorWidth: Double = 260
 
+    private var isInspectorAvailable: Bool { model.activeTab?.graph == nil }
+    // Graphs use the full work area without changing the user's preference
+    // for the inspector when they return to a document or empty tab.
+    private var showsInspector: Bool { isInspectorVisible && isInspectorAvailable }
+
     var body: some View {
         HStack(spacing: 0) {
             if isSidebarVisible {
@@ -25,10 +30,10 @@ struct ContentView: View {
             }
             DetailView(createDocument: createDocument,
                        toggleSidebar: isSidebarVisible ? nil : { toggleSidebar() },
-                       toggleInspector: isInspectorVisible ? nil : { toggleInspector() })
+                       toggleInspector: showsInspector ? nil : { toggleInspector() })
                 .background(Color(nsColor: .textBackgroundColor))
                 .frame(minWidth: 360)
-            if isInspectorVisible {
+            if showsInspector {
                 SidebarResizeHandle(width: $inspectorWidth, range: InspectorView.widthRange, resizesTrailingPane: true)
                 InspectorView(toggleInspector: toggleInspector)
                     .frame(width: inspectorWidth)
@@ -46,7 +51,7 @@ struct ContentView: View {
                                  leadingInset: TitleRow.controlsLeading))
         .navigationTitle(model.openDocument?.title ?? model.vaultName ?? "Andesite")
         .focusedSceneValue(\.newDocumentAction, newDocumentAction)
-        .focusedSceneValue(\.toggleInspectorAction, toggleInspector)
+        .focusedSceneValue(\.toggleInspectorAction, inspectorAction)
         // The previous vault's graph is of no use in the next one.
         .onChange(of: model.vaultURL) { graphs.reset() }
         .sheet(item: $sheet, content: sheetContent)
@@ -64,6 +69,10 @@ struct ContentView: View {
         model.vaultURL == nil ? nil : { createDocument() }
     }
 
+    private var inspectorAction: (() -> Void)? {
+        isInspectorAvailable ? { toggleInspector() } : nil
+    }
+
     private func createDocument() {
         model.beginNewItem(.document)
     }
@@ -73,6 +82,7 @@ struct ContentView: View {
     }
 
     private func toggleInspector() {
+        guard isInspectorAvailable else { return }
         withAnimation(.easeInOut(duration: 0.2)) { isInspectorVisible.toggle() }
     }
 }

@@ -1,14 +1,12 @@
 import SwiftUI
 
-/// Back and forward buttons, then the active document's location in the
-/// vault, as "Folder / Note".
+/// The active document's location in the vault, as "Folder / Note".
+/// History controls live in the persistent tab bar, not in document content.
 struct PathBar: View {
     let document: OpenDocument
 
     var body: some View {
         HStack(spacing: 6) {
-            HistoryButtons()
-                .padding(.trailing, 4)
             ForEach(Array(components.enumerated()), id: \.offset) { index, component in
                 if index > 0 {
                     Text("/").foregroundStyle(.tertiary)

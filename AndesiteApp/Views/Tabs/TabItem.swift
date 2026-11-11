@@ -15,7 +15,14 @@ struct TabItem: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            Text(tab.title)
+            Group {
+                if tab.graph != nil {
+                    Image(systemName: "point.3.connected.trianglepath.dotted")
+                        .accessibilityLabel(Text(tab.title))
+                } else {
+                    Text(tab.title)
+                }
+            }
                 .font(.system(size: 12.5))
                 .lineLimit(1)
                 .foregroundStyle(isActive ? .primary : .secondary)
@@ -24,7 +31,7 @@ struct TabItem: View {
         }
         .padding(.leading, TabShape.flare + 9)
         .padding(.trailing, TabShape.flare + 3)
-        .frame(width: 200, height: Self.height)
+        .frame(width: tab.graph == nil ? 200 : 64, height: Self.height)
         .background {
             if isActive {
                 TabShape().fill(Color(nsColor: .textBackgroundColor))

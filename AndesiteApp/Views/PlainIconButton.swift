@@ -5,7 +5,9 @@ struct PlainIconButton: View {
     let systemImage: String
     let help: LocalizedStringKey
     let action: () -> Void
+    @Environment(\.isEnabled) private var isEnabled
     @State private var isHovering = false
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         Button(action: action) {
@@ -13,11 +15,18 @@ struct PlainIconButton: View {
                 .font(.system(size: 13))
                 .foregroundStyle(.secondary)
                 .frame(width: 28, height: 24)
-                .background(RoundedRectangle(cornerRadius: 5).fill(Color.primary.opacity(isHovering ? 0.08 : 0)))
+                .background(RoundedRectangle(cornerRadius: 5).fill(Color.primary.opacity(isHovering && isEnabled ? 0.08 : 0)))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 5)
+                        .strokeBorder(isFocused && isEnabled ? Color.accentColor : .clear, lineWidth: 2)
+                }
+                .opacity(isEnabled ? 1 : 0.35)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .focused($isFocused)
         .onHover { isHovering = $0 }
+        .accessibilityLabel(Text(help))
         .help(help)
     }
 }

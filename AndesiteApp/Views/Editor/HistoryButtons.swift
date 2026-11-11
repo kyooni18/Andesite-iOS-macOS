@@ -8,10 +8,8 @@ struct HistoryButtons: View {
         HStack(spacing: 0) {
             PlainIconButton(systemImage: "chevron.left", help: "Back (⌘[)") { model.goBack() }
                 .disabled(!model.canGoBack)
-                .opacity(model.canGoBack ? 1 : 0.4)
             PlainIconButton(systemImage: "chevron.right", help: "Forward (⌘])") { model.goForward() }
                 .disabled(!model.canGoForward)
-                .opacity(model.canGoForward ? 1 : 0.4)
         }
     }
 }
