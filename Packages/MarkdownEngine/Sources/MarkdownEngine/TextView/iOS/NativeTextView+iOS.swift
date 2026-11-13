@@ -319,8 +319,21 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         PlatformInput.last = .leftMouseDown
         if let touch = touches.first { PlatformInput.location = touch.location(in: nil) }
-        if !isFirstResponder, isDragging || isDecelerating { touchStoppedScroll = true }
+        touchStoppedScroll = !isFirstResponder && (isDragging || isDecelerating)
+        touchStart = touches.first?.location(in: nil)
         super.touchesBegan(touches, with: event)
+    }
+
+    /// Where the current touch began, to tell a tap from a short drag.
+    private var touchStart: CGPoint?
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        // A drag too short to start scrolling is still a drag, not a tap.
+        if let start = touchStart, let now = touches.first?.location(in: nil),
+           hypot(now.x - start.x, now.y - start.y) > 3 {
+            touchStoppedScroll = true
+        }
+        super.touchesMoved(touches, with: event)
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
