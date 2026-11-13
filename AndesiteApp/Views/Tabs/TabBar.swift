@@ -39,11 +39,6 @@ struct TabBar: View {
             PlainIconButton(systemImage: "plus", help: "New Tab (⌘T)", action: model.newTab)
                 .frame(height: TabItem.height)
                 .padding(.leading, 2)
-            PlainIconButton(systemImage: "point.3.connected.trianglepath.dotted", help: "Open Graph (⌥⌘G)") {
-                model.openGraph()
-            }
-            .frame(height: TabItem.height)
-            .disabled(model.vaultURL == nil)
             TabListMenu()
                 .frame(height: TabItem.height)
                 .padding(.trailing, showInspector == nil ? 8 : 0)
