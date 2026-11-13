@@ -40,6 +40,13 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
         tap.delegate = self
         addGestureRecognizer(tap)
         tapRecognizer = tap
+
+        let watcher = UILongPressGestureRecognizer(target: self, action: #selector(watchTouch(_:)))
+        watcher.minimumPressDuration = 0
+        watcher.allowableMovement = .greatestFiniteMagnitude
+        watcher.cancelsTouchesInView = false
+        watcher.delegate = self
+        addGestureRecognizer(watcher)
     }
 
     @available(*, unavailable)
@@ -308,48 +315,43 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
         super.pressesBegan(presses, with: event)
     }
 
-    /// A touch that lands on a scrolling editor only stops it; its lift must
-    /// not read as a tap that focuses the text and raises the keyboard.
-    private var touchStoppedScroll = false
+    /// A touch that only stops a scroll, or drags too little to start one,
+    /// must not read as a tap that focuses the text and raises the keyboard.
+    private var touchIsNotATap = false
 
     override var canBecomeFirstResponder: Bool {
-        !touchStoppedScroll && super.canBecomeFirstResponder
+        !touchIsNotATap && super.canBecomeFirstResponder
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         PlatformInput.last = .leftMouseDown
         if let touch = touches.first { PlatformInput.location = touch.location(in: nil) }
-        touchStoppedScroll = !isFirstResponder && (isDragging || isDecelerating)
-        touchStart = touches.first?.location(in: nil)
         super.touchesBegan(touches, with: event)
     }
 
-    /// Where the current touch began, to tell a tap from a short drag.
     private var touchStart: CGPoint?
+    private var touchStartOffset: CGFloat = 0
 
-    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        // A drag too short to start scrolling is still a drag, not a tap.
-        if let start = touchStart, let now = touches.first?.location(in: nil),
-           hypot(now.x - start.x, now.y - start.y) > 3 {
-            touchStoppedScroll = true
+    /// Watches every touch without taking part (touches may never reach this
+    /// view's own touch methods once the scroll view claims them).
+    @objc private func watchTouch(_ recognizer: UILongPressGestureRecognizer) {
+        switch recognizer.state {
+        case .began:
+            touchStart = recognizer.location(in: nil)
+            touchStartOffset = contentOffset.y
+            touchIsNotATap = !isFirstResponder && (isDragging || isDecelerating)
+        case .changed:
+            if let start = touchStart {
+                let now = recognizer.location(in: nil)
+                if hypot(now.x - start.x, now.y - start.y) > 3 || abs(contentOffset.y - touchStartOffset) > 1 {
+                    touchIsNotATap = true
+                }
+            }
+        case .ended, .cancelled, .failed:
+            // Focus from the tap is decided during this run loop pass.
+            DispatchQueue.main.async { [weak self] in self?.touchIsNotATap = false }
+        default: break
         }
-        super.touchesMoved(touches, with: event)
-    }
-
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
-        super.touchesEnded(touches, with: event)
-        endScrollStoppingTouch()
-    }
-
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
-        super.touchesCancelled(touches, with: event)
-        endScrollStoppingTouch()
-    }
-
-    private func endScrollStoppingTouch() {
-        guard touchStoppedScroll else { return }
-        // Focus from the tap is decided during this run loop pass.
-        DispatchQueue.main.async { [weak self] in self?.touchStoppedScroll = false }
     }
 
     override func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
