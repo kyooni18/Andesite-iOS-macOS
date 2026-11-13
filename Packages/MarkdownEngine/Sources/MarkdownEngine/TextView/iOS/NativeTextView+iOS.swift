@@ -308,10 +308,35 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
         super.pressesBegan(presses, with: event)
     }
 
+    /// A touch that lands on a scrolling editor only stops it; its lift must
+    /// not read as a tap that focuses the text and raises the keyboard.
+    private var touchStoppedScroll = false
+
+    override var canBecomeFirstResponder: Bool {
+        !touchStoppedScroll && super.canBecomeFirstResponder
+    }
+
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         PlatformInput.last = .leftMouseDown
         if let touch = touches.first { PlatformInput.location = touch.location(in: nil) }
+        if !isFirstResponder, isDragging || isDecelerating { touchStoppedScroll = true }
         super.touchesBegan(touches, with: event)
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesEnded(touches, with: event)
+        endScrollStoppingTouch()
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesCancelled(touches, with: event)
+        endScrollStoppingTouch()
+    }
+
+    private func endScrollStoppingTouch() {
+        guard touchStoppedScroll else { return }
+        // Focus from the tap is decided during this run loop pass.
+        DispatchQueue.main.async { [weak self] in self?.touchStoppedScroll = false }
     }
 
     override func setMarkedText(_ markedText: String?, selectedRange: NSRange) {
