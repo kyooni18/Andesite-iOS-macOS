@@ -37,7 +37,13 @@ extension NativeTextView {
             super.mouseMoved(with: event)
             applyReadOnlyCursor(for: event)
             applyInvertedIBeamIfNeeded(for: event)
+            updateWikiLinkPreview(for: event)
         }
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        super.mouseExited(with: event)
+        hideWikiLinkPreview()
     }
 
     override func mouseEntered(with event: NSEvent) {
@@ -118,7 +124,7 @@ extension NativeTextView {
 
     /// Attributes of the character under `viewPoint`, or nil when the point is
     /// past the end of a line / outside any fragment.
-    private func attributes(at viewPoint: CGPoint) -> [NSAttributedString.Key: Any]? {
+    func attributes(at viewPoint: CGPoint) -> [NSAttributedString.Key: Any]? {
         guard let tlm = textLayoutManager,
               let textStorage = textStorage, textStorage.length > 0 else { return nil }
 

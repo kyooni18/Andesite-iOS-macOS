@@ -43,8 +43,9 @@ public struct SegnoMarkdownEditor: View {
     @StateObject private var codeBlockModel = CodeBlockPresentationModel()
     #elseif os(iOS)
     @State private var tagPills = TagPillControllerIOS()
-    @Environment(\.markdownAccentColor) private var accentColor
     #endif
+    @Environment(\.markdownAccentColor) private var accentColor
+    private let wikiLinkPreview: ((String) -> WikiLinkPreview?)?
 
     public init(
         _ prompt: String = "",
@@ -60,8 +61,10 @@ public struct SegnoMarkdownEditor: View {
         navigator: MarkdownEditorNavigator? = nil,
         header: AnyView? = nil,
         imageURLForEmbed: (@Sendable (String) -> URL?)? = nil,
-        imageFingerprint: AnyHashable = 0
+        imageFingerprint: AnyHashable = 0,
+        wikiLinkPreview: ((String) -> WikiLinkPreview?)? = nil
     ) {
+        self.wikiLinkPreview = wikiLinkPreview
         self.onOpenTag = onOpenTag
         self.navigator = navigator
         self.header = header
@@ -94,7 +97,8 @@ public struct SegnoMarkdownEditor: View {
         navigator: MarkdownEditorNavigator? = nil,
         header: AnyView? = nil,
         imageURLForEmbed: (@Sendable (String) -> URL?)? = nil,
-        imageFingerprint: AnyHashable = 0
+        imageFingerprint: AnyHashable = 0,
+        wikiLinkPreview: ((String) -> WikiLinkPreview?)? = nil
     ) {
         self.init(
             prompt, text: text, isEditable: isEditable,
@@ -106,7 +110,8 @@ public struct SegnoMarkdownEditor: View {
             navigator: navigator,
             header: header,
             imageURLForEmbed: imageURLForEmbed,
-            imageFingerprint: imageFingerprint
+            imageFingerprint: imageFingerprint,
+            wikiLinkPreview: wikiLinkPreview
         )
     }
     #endif
@@ -132,7 +137,8 @@ public struct SegnoMarkdownEditor: View {
                         ?? .systemFont(ofSize: fontSize)
                 ]
             ),
-            header: header
+            header: header,
+            wikiLinkPreview: wikiLinkPreview.map { _ in { previewController($0) } }
         )
         .overlay(alignment: .topLeading) {
             if !rawSourceMode {
@@ -204,7 +210,8 @@ public struct SegnoMarkdownEditor: View {
             onKeyCommand: { textView, command in
                 guard let raw = command.propertyList as? String, let format = MarkdownFormat(rawValue: raw) else { return }
                 EditorFormatting.apply(format, to: textView)
-            }
+            },
+            wikiLinkPreview: wikiLinkPreview.map { _ in { previewController($0) } }
         )
         .background(Color(uiColor: .systemBackground))
         .onChange(of: text) { tagPills.changed() }
@@ -229,6 +236,31 @@ public struct SegnoMarkdownEditor: View {
     }
 
     // Mirrors Segno's editor defaults without importing its document/window UI.
+    /// Links, wiki links included, follow the accent colour.
+    private var linkColor: NSColor {
+        #if os(macOS)
+        accentColor.map(NSColor.init) ?? .controlAccentColor
+        #else
+        accentColor.map(UIColor.init) ?? .tintColor
+        #endif
+    }
+
+    #if os(macOS)
+    private func previewController(_ target: String) -> NSViewController? {
+        guard let preview = wikiLinkPreview?(target) else { return nil }
+        let host = NSHostingController(rootView: WikiLinkPreviewView(preview: preview).environment(\.markdownAccentColor, accentColor))
+        host.preferredContentSize = NSSize(width: 380, height: 280)
+        return host
+    }
+    #else
+    private func previewController(_ target: String) -> UIViewController? {
+        guard let preview = wikiLinkPreview?(target) else { return nil }
+        let host = UIHostingController(rootView: WikiLinkPreviewView(preview: preview).environment(\.markdownAccentColor, accentColor))
+        host.preferredContentSize = CGSize(width: 340, height: 300)
+        return host
+    }
+    #endif
+
     private var editorConfiguration: MarkdownEditorConfiguration {
         var configuration = MarkdownEditorConfiguration.default
         configuration.headings.topSpacingEm = [0.30, 0.26, 0.22, 0.18, 0.14, 0.10]
@@ -250,6 +282,7 @@ public struct SegnoMarkdownEditor: View {
         }
         configuration.services.wikiLinks = AndesiteWikiLinks()
         configuration.rawSourceMode = rawSourceMode
+        configuration.theme.link = linkColor
         configuration.extensions = [HighlightExtension(), StrikethroughExtension()]
         return configuration
     }

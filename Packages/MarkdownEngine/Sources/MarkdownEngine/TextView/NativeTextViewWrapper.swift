@@ -79,6 +79,9 @@ public struct NativeTextViewWrapper: NSViewRepresentable {
     /// `"![[my-image]]"`) to insert at the caret, or `nil` to fall through
     /// to the system's default plain-text paste.
     public var onPasteImage: ((NSPasteboard) -> String?)?
+    /// The popover shown when the pointer rests on a `[[wiki link]]`: given
+    /// the link's target, the content to show, or nil for no preview.
+    public var wikiLinkPreview: ((String) -> NSViewController?)?
 
     /// Fires when the user clicks a `[[Name]]` link. The argument is the
     /// resolved opaque identifier (or the display name when no resolver
@@ -165,8 +168,10 @@ public struct NativeTextViewWrapper: NSViewRepresentable {
         retainedScrollDocumentIds: Set<String>? = nil,
         onPersistScrollOffset: ((String, CGFloat) -> Void)? = nil,
         restoreScrollOffset: ((String) -> CGFloat?)? = nil,
-        isCursorExcluded: ((CGPoint) -> Bool)? = nil
+        isCursorExcluded: ((CGPoint) -> Bool)? = nil,
+        wikiLinkPreview: ((String) -> NSViewController?)? = nil
     ) {
+        self.wikiLinkPreview = wikiLinkPreview
         self._text = text
         self._isWikiLinkActive = isWikiLinkActive
         self._pendingInlineReplacement = pendingInlineReplacement
@@ -288,6 +293,10 @@ public struct NativeTextViewWrapper: NSViewRepresentable {
         textView.isAutomaticDataDetectionEnabled = true
         textView.isAutomaticDashSubstitutionEnabled = false
         textView.onPasteImage = onPasteImage
+        textView.wikiLinkPreview = wikiLinkPreview
+        textView.linkTextAttributes = [.foregroundColor: configuration.theme.link,
+                                       .underlineStyle: NSUnderlineStyle.single.rawValue,
+                                       .cursor: NSCursor.pointingHand]
         if #available(macOS 15.1, *) {
             // `.limited` = the Writing Tools popover panel; `.complete` = the inline
             // experience that morphs the text with an animation. We use `.limited` so
@@ -452,6 +461,12 @@ public struct NativeTextViewWrapper: NSViewRepresentable {
         }
 
         textView.onPasteImage = onPasteImage
+        textView.wikiLinkPreview = wikiLinkPreview
+        if textView.linkTextAttributes?[.foregroundColor] as? NSColor != configuration.theme.link {
+            textView.linkTextAttributes = [.foregroundColor: configuration.theme.link,
+                                           .underlineStyle: NSUnderlineStyle.single.rawValue,
+                                           .cursor: NSCursor.pointingHand]
+        }
         textView.isCursorExcluded = isCursorExcluded
         textView.setPlaceholder(placeholder)
         // Sync heightBehavior across all three layers (scroll view, text view,

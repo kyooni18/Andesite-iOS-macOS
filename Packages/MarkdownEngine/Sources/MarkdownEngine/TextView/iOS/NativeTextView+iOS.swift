@@ -16,6 +16,8 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
     var linkClickDidNavigate = false
     var tableHorizontalScrollOffsets: [Int: CGFloat] = [:]
     var onPasteImage: ((UIPasteboard) -> String?)?
+    var wikiLinkPreview: ((String) -> UIViewController?)?
+    var wikiPreviewRange: NSRange?
     /// A tap on something that isn't a link, a checkbox or text the engine
     /// knows (a `#tag`, say): return true to take it.
     var onTap: ((Int) -> Bool)?
@@ -40,6 +42,7 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
         tap.delegate = self
         addGestureRecognizer(tap)
         tapRecognizer = tap
+        installWikiLinkPreview()
 
         let watcher = UILongPressGestureRecognizer(target: self, action: #selector(watchTouch(_:)))
         watcher.minimumPressDuration = 0

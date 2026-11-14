@@ -31,6 +31,9 @@ public struct NativeTextViewWrapper: UIViewRepresentable {
     public var onTextView: ((UITextView) -> Void)?
     /// A tap at a character the engine doesn't handle; return true to take it.
     public var onTap: ((UITextView, Int) -> Bool)?
+    /// The preview shown on long-press of a `[[wiki link]]`: given the link's
+    /// target, the content to show, or nil for no preview.
+    public var wikiLinkPreview: ((String) -> UIViewController?)?
     /// The text view scrolled.
     public var onScroll: ((UITextView) -> Void)?
     /// The edit menu for a range (the system's actions are passed in), as
@@ -65,7 +68,8 @@ public struct NativeTextViewWrapper: UIViewRepresentable {
         onScroll: ((UITextView) -> Void)? = nil,
         editMenu: ((UITextView, NSRange, [UIMenuElement]) -> UIMenu?)? = nil,
         keyCommands: [UIKeyCommand] = [],
-        onKeyCommand: ((UITextView, UIKeyCommand) -> Void)? = nil
+        onKeyCommand: ((UITextView, UIKeyCommand) -> Void)? = nil,
+        wikiLinkPreview: ((String) -> UIViewController?)? = nil
     ) {
         self._text = text
         self._isWikiLinkActive = isWikiLinkActive
@@ -91,9 +95,16 @@ public struct NativeTextViewWrapper: UIViewRepresentable {
         self.editMenu = editMenu
         self.keyCommands = keyCommands
         self.onKeyCommand = onKeyCommand
+        self.wikiLinkPreview = wikiLinkPreview
     }
 
     private func applyHooks(_ textView: NativeTextView, _ coordinator: Coordinator) {
+        textView.wikiLinkPreview = wikiLinkPreview
+        let linkColor = configuration.theme.link
+        if textView.linkTextAttributes[.foregroundColor] as? UIColor != linkColor {
+            textView.linkTextAttributes = [.foregroundColor: linkColor,
+                                           .underlineStyle: NSUnderlineStyle.single.rawValue]
+        }
         textView.onTap = onTap.map { tap in { [weak textView] index in textView.map { tap($0, index) } ?? false } }
         textView.embedderKeyCommands = keyCommands.map { command in
             let copy = UIKeyCommand(title: command.title, image: command.image,

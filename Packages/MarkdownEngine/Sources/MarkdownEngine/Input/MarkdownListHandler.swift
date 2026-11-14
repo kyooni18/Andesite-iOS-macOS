@@ -105,6 +105,20 @@ struct MarkdownLists {
     static func handleInsertion(textView: NSTextView, affectedCharRange: NSRange, replacementString: String?, isInsideCodeBlock: Bool? = nil) -> Bool {
         guard let replacementString = replacementString else { return true }
 
+        // Backspace between an auto-closed pair removes both halves.
+        if replacementString.isEmpty, affectedCharRange.length == 1, affectedCharRange.location + 2 <= (textView.string as NSString).length,
+           (textView.delegate as? NativeTextViewCoordinator)?.isProgrammaticEdit != true,
+           (textView as? NativeTextView)?.configuration.lists.autoClosePairsEnabled ?? true {
+            let nsText = textView.string as NSString
+            let open = nsText.substring(with: affectedCharRange)
+            let close = nsText.substring(with: NSRange(location: affectedCharRange.location + 1, length: 1))
+            if (open == "(" && close == ")") || (open == "[" && close == "]") || (open == "{" && close == "}") {
+                MarkdownLists.performEdit(textView, replace: NSRange(location: affectedCharRange.location, length: 2), with: "")
+                textView.setSelectedRange(NSRange(location: affectedCharRange.location, length: 0))
+                return false
+            }
+        }
+
         // Fast path: plain characters never trigger list/pair/arrow handling.
         if replacementString.count == 1,
            let ch = replacementString.first,

@@ -92,8 +92,28 @@ enum AndesiteTone {
 }
 #endif
 
+/// A colour dot as a plain image: menu pickers draw template symbols in one
+/// colour, which made every choice look the same.
+@MainActor
+enum Swatch {
+    static func image(for color: Color) -> Image {
+        let renderer = ImageRenderer(content: Circle().fill(color).frame(width: 12, height: 12))
+        renderer.scale = 3
+        #if os(macOS)
+        guard let image = renderer.nsImage else { return Image(systemName: "circle.fill") }
+        image.isTemplate = false
+        return Image(nsImage: image)
+        #else
+        guard let image = renderer.uiImage else { return Image(systemName: "circle.fill") }
+        return Image(uiImage: image.withRenderingMode(.alwaysOriginal))
+        #endif
+    }
+}
+
 /// The Settings controls for the accent colour.
 struct AccentSettingRow: View {
+    private var andesiteColor: Color { AndesiteTone.color }
+
     @AppStorage(AccentChoice.key) private var choice = AccentChoice.andesite
     @AppStorage(AccentChoice.customKey) private var custom = StoredColor(.gray)
 
@@ -103,8 +123,7 @@ struct AccentSettingRow: View {
                 Label {
                     Text(option.title)
                 } icon: {
-                    Image(systemName: "circle.fill")
-                        .foregroundStyle(option.color(custom: custom.color))
+                    Swatch.image(for: option == .andesite ? andesiteColor : option.color(custom: custom.color))
                 }
                 .tag(option)
             }
