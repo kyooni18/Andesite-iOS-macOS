@@ -109,6 +109,8 @@ struct EditorScreen: View {
                       label: isReading ? "Switch to Write Mode" : "Switch to Read Mode") {
                 switchMode()
             }
+            // Scoped to this button, so only its icon animates.
+            .animation(.snappy(duration: 0.25), value: isReading)
             .accessibilityValue(isReading ? Text("Read Mode") : Text("Write Mode"))
             NoteMenu()
         }
