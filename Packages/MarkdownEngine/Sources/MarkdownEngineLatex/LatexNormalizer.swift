@@ -20,6 +20,7 @@ enum LatexNormalizer {
         s = s.replacingOccurrences(of: "\\boldsymbol", with: "\\mathbf")
             .replacingOccurrences(of: "\\bm(?![A-Za-z])", with: "\\\\mathbf", options: .regularExpression)
         for box in ["\\boxed", "\\fbox"] { s = unwrap(box, in: s) }
+        s = strippingOuterGroup(s)
 
         let flat = { (t: String) in
             t.replacingOccurrences(of: "\r\n", with: " ").replacingOccurrences(of: "\n", with: " ")
@@ -29,6 +30,29 @@ enum LatexNormalizer {
         guard rows.count > 1 else { return flat(s) }
         let body = rows.map { $0.contains("&") ? $0 : "&" + $0 }.joined(separator: " \\\\ ")
         return "\\begin{aligned}" + body + "\\end{aligned}"
+    }
+
+    /// `{ … }` around the whole formula adds nothing, and a lone group typesets
+    /// to nothing on iOS; drop it.
+    private static func strippingOuterGroup(_ s: String) -> String {
+        var t = s.trimmingCharacters(in: .whitespacesAndNewlines)
+        while t.hasPrefix("{"), t.hasSuffix("}") {
+            var depth = 0
+            var closesAtEnd = true
+            let chars = Array(t)
+            var i = 0
+            while i < chars.count {
+                if chars[i] == "\\" { i += 2; continue }
+                if chars[i] == "{" { depth += 1 } else if chars[i] == "}" {
+                    depth -= 1
+                    if depth == 0 && i != chars.count - 1 { closesAtEnd = false; break }
+                }
+                i += 1
+            }
+            guard closesAtEnd else { break }
+            t = String(t.dropFirst().dropLast()).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return t
     }
 
     /// Splits on `\\` outside braces.
