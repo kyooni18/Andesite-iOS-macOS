@@ -10,6 +10,15 @@ import Foundation
 /// - `\boldsymbol` and `\bm` become `\mathbf`.
 /// - `\boxed{…}` and `\fbox{…}` (unsupported) keep their content.
 enum LatexNormalizer {
+    /// Commands SwiftMath rejects or draws without their effect (box, colour,
+    /// strike-through…); formulas using them go to KaTeX.
+    private static let katexOnly = ["\\boxed", "\\fbox", "\\color", "\\textcolor", "\\colorbox",
+                                   "\\cancel", "\\bcancel", "\\xcancel", "\\boldsymbol", "\\bm"]
+
+    static func needsFullLaTeX(_ latex: String) -> Bool {
+        katexOnly.contains { latex.contains($0) }
+    }
+
     static func normalize(_ latex: String) -> String {
         var s = latex.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !s.isEmpty else { return "" }

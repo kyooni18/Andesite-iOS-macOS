@@ -42,7 +42,9 @@ let package = Package(
             dependencies: [
                 "MarkdownEngine",
                 .product(name: "SwiftMath", package: "SwiftMath"),
-            ]
+            ],
+            // KaTeX (MIT) renders what SwiftMath cannot; see KaTeXBridge.
+            resources: [.copy("KaTeX")]
         )
     ]
 )

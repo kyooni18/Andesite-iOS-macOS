@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><meta charset="utf-8">
+<link rel="stylesheet" href="katex.min.css">
+<style>
+html,body{margin:0;padding:0;background:transparent}
+#root{position:absolute;left:0;top:0;padding:2px;white-space:nowrap}
+#f{display:inline-block}
+.katex-display{margin:0 !important;text-align:left !important}
+.katex-display>.katex{text-align:left !important}
+</style>
+<script src="katex.min.js"></script>
+<script>
+window.renderFormula = async function (latex, display, size, color) {
+  const root = document.getElementById('root');
+  root.style.fontSize = size + 'px';
+  root.style.color = color;
+  let html;
+  try {
+    html = katex.renderToString(latex, {displayMode: display, throwOnError: false, trust: true, strict: 'ignore', output: 'html'});
+  } catch (e) { return {error: String(e)}; }
+  root.innerHTML = '<span id="f">' + html + '<span id="b" style="display:inline-block;width:0;height:0;vertical-align:baseline"></span></span>';
+  void root.offsetWidth;
+  await document.fonts.ready;
+  await new Promise(function (r) { setTimeout(r, 30); });
+  const f = document.getElementById('f').getBoundingClientRect();
+  const b = document.getElementById('b').getBoundingClientRect();
+  return {x: f.left, y: f.top, w: f.width, h: f.height, baseline: f.bottom - b.bottom};
+};
+</script></head>
+<body><div id="root"></div></body></html>

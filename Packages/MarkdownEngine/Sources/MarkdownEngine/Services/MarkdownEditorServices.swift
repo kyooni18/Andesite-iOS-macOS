@@ -164,11 +164,15 @@ public protocol LatexRenderer: Sendable {
     /// - Returns: A rendered result, or `nil` if the renderer cannot produce
     ///   an image (unsupported syntax, missing dependency, …).
     func render(latex: String, fontSize: CGFloat, theme: MarkdownEditorTheme) -> LatexRenderResult?
+    /// Posted when a formula that `render` could not return yet (an asynchronous
+    /// renderer) is ready, so the editor restyles and asks again. nil: never.
+    var didUpdateNotification: Notification.Name? { get }
     /// A `$$ … $$` block: renderers that can should typeset it in display style.
     func renderBlock(latex: String, fontSize: CGFloat, theme: MarkdownEditorTheme) -> LatexRenderResult?
 }
 
 public extension LatexRenderer {
+    var didUpdateNotification: Notification.Name? { nil }
     func renderBlock(latex: String, fontSize: CGFloat, theme: MarkdownEditorTheme) -> LatexRenderResult? {
         render(latex: latex, fontSize: fontSize, theme: theme)
     }

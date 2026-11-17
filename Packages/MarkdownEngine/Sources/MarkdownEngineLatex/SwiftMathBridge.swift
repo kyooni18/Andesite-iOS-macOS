@@ -102,7 +102,23 @@ public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
         render(latex: latex, display: true, fontSize: fontSize, theme: theme)
     }
 
+    public var didUpdateNotification: Notification.Name? { KaTeXBridge.didRender }
+
+    /// SwiftMath first; KaTeX (asynchronously) for what it cannot do or would drop.
     private func render(latex: String, display: Bool, fontSize: CGFloat, theme: MarkdownEditorTheme) -> LatexRenderResult? {
+        let raw = latex.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !raw.isEmpty else { return nil }
+        let appearance = NSApp.keyWindow?.effectiveAppearance ?? NSApp.effectiveAppearance
+        let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let key = KaTeXBridge.Key(latex: raw, display: display, fontSize: fontSize,
+                                  color: KaTeXBridge.hex(isDark ? theme.latexDarkModeText : theme.latexLightModeText))
+        if let hit = onMainActor({ KaTeXBridge.cached(key) }) { return hit }
+        let base = renderWithSwiftMath(latex: latex, display: display, fontSize: fontSize, theme: theme)
+        if base == nil || LatexNormalizer.needsFullLaTeX(raw) { onMainActor { KaTeXBridge.request(key) } }
+        return base
+    }
+
+    private func renderWithSwiftMath(latex: String, display: Bool, fontSize: CGFloat, theme: MarkdownEditorTheme) -> LatexRenderResult? {
         let normalizedLatex = LatexNormalizer.normalize(latex)
         guard !normalizedLatex.isEmpty else { return nil }
 
@@ -360,7 +376,22 @@ public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
         render(latex: latex, display: true, fontSize: fontSize, theme: theme)
     }
 
+    public var didUpdateNotification: Notification.Name? { KaTeXBridge.didRender }
+
+    /// SwiftMath first; KaTeX (asynchronously) for what it cannot do or would drop.
     private func render(latex: String, display: Bool, fontSize: CGFloat, theme: MarkdownEditorTheme) -> LatexRenderResult? {
+        let raw = latex.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !raw.isEmpty else { return nil }
+        let isDark = UITraitCollection.current.userInterfaceStyle == .dark
+        let key = KaTeXBridge.Key(latex: raw, display: display, fontSize: fontSize,
+                                  color: KaTeXBridge.hex(isDark ? theme.latexDarkModeText : theme.latexLightModeText))
+        if let hit = onMainActor({ KaTeXBridge.cached(key) }) { return hit }
+        let base = renderWithSwiftMath(latex: latex, display: display, fontSize: fontSize, theme: theme)
+        if base == nil || LatexNormalizer.needsFullLaTeX(raw) { onMainActor { KaTeXBridge.request(key) } }
+        return base
+    }
+
+    private func renderWithSwiftMath(latex: String, display: Bool, fontSize: CGFloat, theme: MarkdownEditorTheme) -> LatexRenderResult? {
         let normalized = LatexNormalizer.normalize(latex)
         guard !normalized.isEmpty else { return nil }
         let isDark = UITraitCollection.current.userInterfaceStyle == .dark
