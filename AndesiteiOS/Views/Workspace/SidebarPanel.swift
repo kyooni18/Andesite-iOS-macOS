@@ -145,6 +145,16 @@ struct SidebarPanel: View {
                 }
             }
             .modifier(SearchInputSurface(focused: searchFocused))
+            Button { model.sidebar.searchCaseSensitive.toggle() } label: {
+                Text("Aa")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(model.sidebar.searchCaseSensitive ? Color.accentColor : .secondary)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Match Case")
+            .accessibilityValue(model.sidebar.searchCaseSensitive ? Text("On") : Text("Off"))
             if !text.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 searchBookmarkButton(text.wrappedValue)
             }

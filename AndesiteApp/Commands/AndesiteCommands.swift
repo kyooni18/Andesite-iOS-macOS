@@ -8,6 +8,7 @@ struct AndesiteCommands: Commands {
     let model: VaultModel
     @FocusedValue(\.newDocumentAction) private var newDocument
     @FocusedValue(\.toggleInspectorAction) private var toggleInspector
+    @FocusedValue(\.findInNoteAction) private var findInNote
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
@@ -34,6 +35,11 @@ struct AndesiteCommands: Commands {
             Button("Save") { Task { await model.save() } }
                 .keyboardShortcut("s")
                 .disabled(!model.hasUnsavedChanges && model.openDocument?.isMissing != true)
+        }
+        CommandGroup(after: .textEditing) {
+            Button("Find in Note") { findInNote?() }
+                .keyboardShortcut("f")
+                .disabled(findInNote == nil)
         }
         CommandGroup(after: .sidebar) {
             Button("Show/Hide Inspector") { toggleInspector?() }
@@ -63,6 +69,13 @@ struct AndesiteCommands: Commands {
         }
         #endif
         CommandGroup(before: .windowList) {
+            Button("Previous Tab") { model.cycleTab(by: -1) }
+                .keyboardShortcut(.leftArrow, modifiers: [.command, .option])
+                .disabled(model.tabs.count < 2)
+            Button("Next Tab") { model.cycleTab(by: 1) }
+                .keyboardShortcut(.rightArrow, modifiers: [.command, .option])
+                .disabled(model.tabs.count < 2)
+            Divider()
             ForEach(1...9, id: \.self) { number in
                 Button(number == 9 ? "Show Last Tab" : "Show Tab \(number)") { model.activateTab(number: number) }
                     .keyboardShortcut(KeyEquivalent(Character(String(number))))
@@ -73,9 +86,19 @@ struct AndesiteCommands: Commands {
     }
 }
 
+extension VaultModel {
+    /// ⌥⌘← / ⌥⌘→: the neighbouring tab, wrapping at the ends.
+    func cycleTab(by step: Int) {
+        guard tabs.count > 1, let index = tabs.firstIndex(where: { $0.id == activeTabID }) else { return }
+        activateTab(tabs[(index + step + tabs.count) % tabs.count].id)
+    }
+}
+
 extension FocusedValues {
     /// Shows the New Document sheet; published by the main window.
     @Entry var newDocumentAction: (() -> Void)?
     /// Shows or hides the inspector; published by the main window.
     @Entry var toggleInspectorAction: (() -> Void)?
+    /// Opens find-and-replace in the open note; published by the editor.
+    @Entry var findInNoteAction: (() -> Void)?
 }

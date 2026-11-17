@@ -176,6 +176,75 @@ public final class MarkdownEditorNavigator {
         }
         return low + 1
     }
+
+    // MARK: Find
+
+    private var currentFindRange: NSRange?
+    private var paintedFindRanges: [NSTextRange] = []
+
+    /// Selects a match without moving focus away from the find field.
+    public func find(_ query: String, step: Int = 0) -> (current: Int, total: Int) {
+        guard let textView else { return (0, 0) }
+        let matches = MarkdownFind.matches(in: textView.string, query: query)
+        guard let index = MarkdownFind.index(in: matches, selection: textView.selectedRange(), step: step) else {
+            currentFindRange = nil
+            paintFind([], current: nil)
+            return (0, 0)
+        }
+        textView.setSelectedRange(matches[index])
+        textView.scrollRangeToVisible(matches[index])
+        currentFindRange = matches[index]
+        paintFind(matches, current: matches[index])
+        return (index + 1, matches.count)
+    }
+
+    /// Replaces the selected match (or all) as one undoable edit.
+    public func replaceMatch(_ query: String, with replacement: String, all: Bool = false) -> (current: Int, total: Int) {
+        guard let textView, textView.isEditable, !textView.hasMarkedText() else { return find(query) }
+        let matches = MarkdownFind.matches(in: textView.string, query: query)
+        let targets: [NSRange]
+        if all {
+            targets = matches.reversed()
+        } else if let selected = matches.first(where: { $0 == textView.selectedRange() }) {
+            targets = [selected]
+        } else {
+            return find(query)
+        }
+        guard !targets.isEmpty else { return (0, 0) }
+        textView.undoManager?.beginUndoGrouping()
+        for range in targets {
+            EditorFormatting.perform(MarkdownEdit(range: range, replacement: replacement,
+                selection: NSRange(location: range.location + (replacement as NSString).length, length: 0)), on: textView)
+        }
+        textView.undoManager?.endUndoGrouping()
+        return find(query)
+    }
+
+    /// The floating panel overlays the page on the Mac; nothing to reserve.
+    public func reserveFindPanel(height: CGFloat) {}
+
+    public func closeFind() {
+        currentFindRange = nil
+        paintFind([], current: nil)
+        guard let textView else { return }
+        textView.setSelectedRange(NSRange(location: textView.selectedRange().location, length: 0))
+    }
+
+    /// Painted as rendering attributes, so search never touches the Markdown styling.
+    private func paintFind(_ matches: [NSRange], current: NSRange?) {
+        guard let layout = textView?.textLayoutManager, let content = layout.textContentManager else { return }
+        for range in paintedFindRanges { layout.removeRenderingAttribute(.backgroundColor, for: range) }
+        paintedFindRanges = []
+        let start = content.documentRange.location
+        for match in matches.prefix(1000) {
+            guard let from = content.location(start, offsetBy: match.location),
+                  let to = content.location(from, offsetBy: match.length),
+                  let range = NSTextRange(location: from, end: to) else { continue }
+            let alpha: CGFloat = match == current ? 0.6 : 0.28
+            layout.addRenderingAttribute(.backgroundColor, value: NSColor.systemYellow.withAlphaComponent(alpha), for: range)
+            paintedFindRanges.append(range)
+        }
+    }
     #elseif os(iOS)
     private weak var textView: UITextView?
     private var pendingLine: Int?

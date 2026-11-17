@@ -274,6 +274,7 @@ struct SearchResultsList: View {
     @State private var results: [TextSearchResult] = []
     @State private var tagged: [IndexedDocument] = []
     @State private var isSearching = true
+    @State private var expanded: Set<Data> = []
 
     var body: some View {
         let trimmed = query.trimmingCharacters(in: .whitespaces)
@@ -306,19 +307,42 @@ struct SearchResultsList: View {
                         // One row of the lazy stack per note: line numbers
                         // repeat across notes, and rows sharing an identity
                         // there come out blank.
-                        VStack(spacing: 0) {
-                            ForEach(result.lines.prefix(3), id: \.number) { line in
+                        let isExpanded = expanded.contains(result.entryID)
+                        let shown = isExpanded ? result.lines : Array(result.lines.prefix(3))
+                        VStack(alignment: .leading, spacing: 0) {
+                            Button { state.openDocument(result.entryID, line: result.lines.first?.number) } label: {
+                                HStack(spacing: 6) {
+                                    Text(NoteName.of(result.path)).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+                                    Spacer(minLength: 8)
+                                    Text("\(result.matchCount)").font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                                }
+                                .padding(.horizontal, 8)
+                                .padding(.top, 10)
+                                .padding(.bottom, 2)
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(RowButtonStyle())
+                            ForEach(shown, id: \.number) { line in
                                 Button { state.openDocument(result.entryID, line: line.number) } label: {
-                                    VStack(alignment: .leading, spacing: 5) {
-                                        Text(NoteName.of(result.path)).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
-                                        Text(Self.highlighted(line)).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
-                                    }
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 10)
-                                    .contentShape(Rectangle())
+                                    Text(Self.highlighted(line)).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .padding(.horizontal, 8)
+                                        .padding(.vertical, 6)
+                                        .contentShape(Rectangle())
                                 }
                                 .buttonStyle(RowButtonStyle())
+                            }
+                            if result.lines.count > 3 {
+                                Button {
+                                    if isExpanded { expanded.remove(result.entryID) } else { expanded.insert(result.entryID) }
+                                } label: {
+                                    Text(isExpanded ? String(localized: "Show Less") : String(localized: "Show \(result.lines.count - 3) More"))
+                                        .font(.footnote.weight(.medium))
+                                        .foregroundStyle(Color.accentColor)
+                                        .padding(.horizontal, 8)
+                                        .frame(minHeight: 36, alignment: .leading)
+                                }
+                                .buttonStyle(.plain)
                             }
                         }
                     }
@@ -328,7 +352,7 @@ struct SearchResultsList: View {
                 }
             }
         }
-        .task(id: "\(trimmed)|\(model.indexGeneration)") { await search(trimmed, isTag: isTag) }
+        .task(id: "\(trimmed)|\(model.indexGeneration)|\(model.sidebar.searchCaseSensitive)") { await search(trimmed, isTag: isTag) }
     }
 
     private func resultHeader(_ title: LocalizedStringKey, count: Int, loading: Bool = false) -> some View {
@@ -365,7 +389,7 @@ struct SearchResultsList: View {
             let found = await model.notes(taggedWith: String(query.dropFirst()))
             guard !Task.isCancelled else { return }
             tagged = found
-        } else if let found = try? await model.searchText(query, caseSensitive: false) {
+        } else if let found = try? await model.searchText(query, caseSensitive: model.sidebar.searchCaseSensitive) {
             guard !Task.isCancelled else { return }
             results = found
         }
