@@ -36,6 +36,9 @@ struct MarkdownLists {
         guard textView.shouldChangeText(in: safeRange, replacementString: string) else { return }
         textView.mdTextStorage?.replaceCharacters(in: safeRange, with: string)
         textView.didChangeText()
+        // UIKit leaves the caret before the inserted text after a storage edit
+        // (AppKit moves it); callers that need elsewhere set it afterwards.
+        textView.setSelectedRange(NSRange(location: loc + (string as NSString).length, length: 0))
     }
 
     // Markers: `-`/`*`/`+` (raw Markdown) + legacy `•` (rendered, never typed).
@@ -117,6 +120,16 @@ struct MarkdownLists {
                 textView.setSelectedRange(NSRange(location: affectedCharRange.location, length: 0))
                 return false
             }
+        }
+
+        // Typing a closer right before the same auto-closed closer steps over it.
+        if affectedCharRange.length == 0, replacementString == ")" || replacementString == "]" || replacementString == "}",
+           affectedCharRange.location < (textView.string as NSString).length,
+           (textView.string as NSString).substring(with: NSRange(location: affectedCharRange.location, length: 1)) == replacementString,
+           (textView.delegate as? NativeTextViewCoordinator)?.isProgrammaticEdit != true,
+           (textView as? NativeTextView)?.configuration.lists.autoClosePairsEnabled ?? true {
+            textView.setSelectedRange(NSRange(location: affectedCharRange.location + 1, length: 0))
+            return false
         }
 
         // Fast path: plain characters never trigger list/pair/arrow handling.
