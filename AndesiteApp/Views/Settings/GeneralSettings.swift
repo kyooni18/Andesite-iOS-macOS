@@ -16,6 +16,7 @@ struct GeneralSettings: View {
                     Text("Font size: \(Int(fontSize)) pt")
                 }
                 EditorMenuStyleSetting()
+                EditorPreferencesSettings()
             }
         }
         .formStyle(.grouped)

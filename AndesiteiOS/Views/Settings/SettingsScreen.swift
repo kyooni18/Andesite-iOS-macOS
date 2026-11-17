@@ -29,6 +29,7 @@ struct SettingsScreen: View {
                         LabeledContent("Size", value: "\(Int(fontSize)) pt")
                     }
                     EditorMenuStyleSetting()
+                    EditorPreferencesSettings()
                     Text("The quick brown fox jumps over the lazy dog. 다람쥐 헌 쳇바퀴에 타고파.")
                         .font(EditorFonts.resolved(fontName).isEmpty ? .system(size: fontSize) : .custom(EditorFonts.resolved(fontName), size: fontSize))
                         .foregroundStyle(.secondary)

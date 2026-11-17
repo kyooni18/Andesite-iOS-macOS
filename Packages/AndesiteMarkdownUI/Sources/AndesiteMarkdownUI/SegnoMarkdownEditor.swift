@@ -270,9 +270,17 @@ public struct SegnoMarkdownEditor: View {
         configuration.codeBlock.horizontalIndent = 12
         configuration.inlineCode.fontSizeScale = 0.85
         configuration.lists.indentPerLevel = 27.5
-        configuration.lists.extraLineHeight = 2
+        let spacing = EditorPreferences.lineSpacing.extra
+        configuration.lists.extraLineHeight = spacing
         configuration.paragraph.spacingFactor = 0.25
-        configuration.paragraph.lineHeightExtraSpacing = 2
+        configuration.paragraph.lineHeightExtraSpacing = spacing
+        configuration.readingWidth = EditorPreferences.pageWidth.points
+        configuration.lists.autoClosePairsEnabled = EditorPreferences.flag(EditorPreferences.autoClosePairsKey, default: true)
+        configuration.lists.helpersEnabled = EditorPreferences.flag(EditorPreferences.listShortcutsKey, default: true)
+        if !EditorPreferences.flag(EditorPreferences.spellCheckKey, default: true) {
+            configuration.spellChecking = SpellCheckingPolicy(continuousSpellChecking: false, grammarChecking: false,
+                                                              automaticSpellingCorrection: false)
+        }
         configuration.services.syntaxHighlighter = SharedSyntaxHighlighters.highlighter(
             codeFontName: codeFontName
         )
