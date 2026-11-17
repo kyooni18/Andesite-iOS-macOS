@@ -154,8 +154,9 @@ struct MainColumn: View {
                 TabStrip(isSidebarPersistent: isSidebarPersistent)
                 ZStack {
                     TabContent()
-                        .opacity(state.showsTabOverview ? 0 : 1)
+                        .blur(radius: state.showsTabOverview ? 5 : 0)
                         .allowsHitTesting(!state.showsTabOverview)
+                        .accessibilityHidden(state.showsTabOverview)
                     if state.showsTabOverview {
                         TabOverview()
                             .transition(.opacity.combined(with: .scale(scale: 1.04)))

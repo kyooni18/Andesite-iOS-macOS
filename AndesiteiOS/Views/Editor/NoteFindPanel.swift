@@ -100,14 +100,10 @@ struct NoteFindPanel: View {
                 .modifier(SearchInputSurface(focused: field == .replace))
                 HStack(spacing: 8) {
                     Spacer(minLength: 0)
-                    Button { replace(all: false) } label: {
-                        Text("Replace").frame(minHeight: 32).padding(.horizontal, 4)
-                    }
-                    .buttonStyle(.bordered)
-                    Button { replace(all: true) } label: {
-                        Text("Replace All").frame(minHeight: 32).padding(.horizontal, 4)
-                    }
-                    .buttonStyle(.borderedProminent)
+                    Button("Replace") { replace(all: false) }
+                        .buttonStyle(ReplaceButtonStyle(prominent: false))
+                    Button("Replace All") { replace(all: true) }
+                        .buttonStyle(ReplaceButtonStyle(prominent: true))
                 }
                 .font(.subheadline.weight(.medium))
                 .controlSize(.regular)
@@ -149,5 +145,25 @@ struct NoteFindPanel: View {
         let result = navigator.replaceMatch(query, with: replacement, all: all)
         current = result.current
         total = result.total
+    }
+}
+
+/// Replace buttons that stay legible when there is nothing to replace: the
+/// system's bordered styles fade to near-invisible when disabled.
+private struct ReplaceButtonStyle: ButtonStyle {
+    let prominent: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(isEnabled ? (prominent ? Color.white : Color.primary) : Color.secondary)
+            .padding(.horizontal, 14)
+            .frame(minHeight: 36)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(isEnabled && prominent ? Color.accentColor : Color(uiColor: .tertiarySystemFill))
+            )
+            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }

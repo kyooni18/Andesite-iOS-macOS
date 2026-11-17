@@ -28,7 +28,8 @@ struct TabOverview: View {
                 if let id = model.activeTabID { proxy.scrollTo(id, anchor: .center) }
             }
         }
-        .background(Color(uiColor: .secondarySystemBackground))
+        // A light tint of the page colour; the note behind is blurred, not hidden.
+        .background(Color(uiColor: .systemBackground).opacity(0.55))
     }
 }
 
