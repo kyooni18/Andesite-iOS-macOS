@@ -1,30 +1,73 @@
 import Foundation
 
-/// SwiftMath only breaks lines inside an environment, so multi-line source
-/// (newlines or a bare `\\`) is wrapped in `aligned`, left-aligned per row.
+/// Rewrites LaTeX into what SwiftMath can typeset, so a formula that is
+/// valid TeX does not fall back to showing its source.
+///
+/// - Newlines are whitespace, as in TeX; only `\\` starts a new row, and a
+///   top-level `\\` wraps the formula in `aligned` (SwiftMath only breaks
+///   lines inside an environment).
+/// - `align`/`gather`/`split` become `aligned`.
+/// - `\boldsymbol` and `\bm` become `\mathbf`.
+/// - `\boxed{…}` and `\fbox{…}` (unsupported) keep their content.
 enum LatexNormalizer {
     static func normalize(_ latex: String) -> String {
-        var trimmed = latex.trimmingCharacters(in: .whitespacesAndNewlines)
-        // SwiftMath knows `aligned`, not the amsmath `align`/`align*`/`gather` family.
+        var s = latex.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !s.isEmpty else { return "" }
         for name in ["align*", "align", "gather*", "gather", "split"] {
-            trimmed = trimmed.replacingOccurrences(of: "\\begin{\(name)}", with: "\\begin{aligned}")
+            s = s.replacingOccurrences(of: "\\begin{\(name)}", with: "\\begin{aligned}")
                 .replacingOccurrences(of: "\\end{\(name)}", with: "\\end{aligned}")
         }
-        guard !trimmed.isEmpty else { return "" }
-        if trimmed.contains("\\begin{") {
-            // Already structured: stray newlines are just whitespace.
-            return trimmed.replacingOccurrences(of: "\r\n", with: " ")
-                .replacingOccurrences(of: "\n", with: " ")
+        s = s.replacingOccurrences(of: "\\boldsymbol", with: "\\mathbf")
+            .replacingOccurrences(of: "\\bm(?![A-Za-z])", with: "\\\\mathbf", options: .regularExpression)
+        for box in ["\\boxed", "\\fbox"] { s = unwrap(box, in: s) }
+
+        let flat = { (t: String) in
+            t.replacingOccurrences(of: "\r\n", with: " ").replacingOccurrences(of: "\n", with: " ")
         }
-        let unified = trimmed.replacingOccurrences(of: "\r\n", with: "\n")
-        guard unified.contains("\n") || unified.contains("\\\\") else { return trimmed }
-        // `\\` and newlines both end a row; a `\\` followed by a newline is one break.
-        let marked = unified.replacingOccurrences(of: "\\\\", with: "\n")
-        let rows = marked.split(separator: "\n", omittingEmptySubsequences: true)
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { !$0.isEmpty }
-        guard rows.count > 1 else { return rows.first ?? trimmed }
+        if s.contains("\\begin{") { return flat(s) }
+        let rows = splitRows(s).map { flat($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard rows.count > 1 else { return flat(s) }
         let body = rows.map { $0.contains("&") ? $0 : "&" + $0 }.joined(separator: " \\\\ ")
         return "\\begin{aligned}" + body + "\\end{aligned}"
+    }
+
+    /// Splits on `\\` outside braces.
+    private static func splitRows(_ s: String) -> [String] {
+        var rows: [String] = []
+        var current = ""
+        var depth = 0
+        let chars = Array(s)
+        var i = 0
+        while i < chars.count {
+            let c = chars[i]
+            if c == "\\", i + 1 < chars.count {
+                if chars[i + 1] == "\\", depth == 0 {
+                    rows.append(current); current = ""; i += 2; continue
+                }
+                current.append(c); current.append(chars[i + 1]); i += 2; continue
+            }
+            if c == "{" { depth += 1 } else if c == "}" { depth = max(0, depth - 1) }
+            current.append(c)
+            i += 1
+        }
+        rows.append(current)
+        return rows
+    }
+
+    /// `\cmd{content}` → `{content}` (kept braced so it stays one group).
+    private static func unwrap(_ command: String, in s: String) -> String {
+        var result = s
+        while let range = result.range(of: command + "{") {
+            var depth = 1
+            var index = range.upperBound
+            while index < result.endIndex, depth > 0 {
+                if result[index] == "{" { depth += 1 } else if result[index] == "}" { depth -= 1 }
+                index = result.index(after: index)
+            }
+            guard depth == 0 else { break }
+            let inner = result[range.upperBound..<result.index(before: index)]
+            result.replaceSubrange(range.lowerBound..<index, with: "{" + inner + "}")
+        }
+        return result
     }
 }
