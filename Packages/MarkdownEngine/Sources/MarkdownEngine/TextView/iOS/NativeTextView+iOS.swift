@@ -15,6 +15,8 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
     var linkClickDidFire = false
     var linkClickDidNavigate = false
     var tableHorizontalScrollOffsets: [Int: CGFloat] = [:]
+    /// Live horizontal scroller per block wider than the column (a long formula, a wide table).
+    var wideTableOverlays: [Int: WideBlockOverlay] = [:]
     var onPasteImage: ((UIPasteboard) -> String?)?
     var wikiLinkPreview: ((String) -> UIViewController?)?
     var wikiPreviewRange: NSRange?
@@ -181,9 +183,64 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
 
     // MARK: Layout
 
-    // The Mac scrolls wide tables sideways in an overlay; here they wrap.
-    func updateWideTableOverlays() {}
-    func removeAllWideTableOverlays() {}
+    /// Blocks wider than the column (a long formula) scroll sideways in an overlay, as on the Mac.
+    func updateWideTableOverlays() {
+        let storage = textStorage
+        guard let bridge = layoutBridge,
+              let container = bridge.firstTextContainer,
+              let tlm = textLayoutManager,
+              let tcs = tlm.textContentManager as? NSTextContentStorage else {
+            removeAllWideTableOverlays()
+            return
+        }
+        var found: [(id: Int, range: NSRange, image: UIImage)] = []
+        storage.enumerateAttribute(.scrollableBlockSourceID, in: NSRange(location: 0, length: storage.length), options: []) { value, range, _ in
+            guard let id = value as? Int,
+                  let image = storage.attribute(.latexImage, at: range.location, effectiveRange: nil) as? UIImage else { return }
+            found.append((id, range, image))
+        }
+        guard !found.isEmpty else { removeAllWideTableOverlays(); return }
+
+        var seen: Set<Int> = []
+        for item in found {
+            seen.insert(item.id)
+            if let start = tcs.location(tcs.documentRange.location, offsetBy: item.range.location),
+               let end = tcs.location(start, offsetBy: item.range.length),
+               let textRange = NSTextRange(location: start, end: end) {
+                tlm.ensureLayout(for: textRange)
+            }
+            let anchor = bridge.boundingRect(forCharacterRange: item.range, in: container)
+            guard !anchor.isEmpty else { continue }
+            let height = (storage.attribute(.scrollableBlockTotalHeight, at: item.range.location, effectiveRange: nil) as? CGFloat) ?? item.image.size.height
+            let frame = CGRect(x: textContainerInset.left + anchor.minX,
+                               y: textContainerInset.top + anchor.minY,
+                               width: container.size.width, height: height)
+            let overlay: WideBlockOverlay
+            if let existing = wideTableOverlays[item.id] {
+                overlay = existing
+            } else {
+                overlay = WideBlockOverlay(ownerTextView: self)
+                addSubview(overlay)
+                wideTableOverlays[item.id] = overlay
+                overlay.onScroll = { [weak self] x in self?.tableHorizontalScrollOffsets[item.id] = x }
+                overlay.frame = frame
+                overlay.setImage(item.image)
+                overlay.contentOffset.x = tableHorizontalScrollOffsets[item.id] ?? 0
+            }
+            if overlay.frame != frame { overlay.frame = frame }
+            overlay.setImage(item.image)
+            overlay.anchorTextLocation = item.range.location
+        }
+        for (id, overlay) in wideTableOverlays where !seen.contains(id) {
+            overlay.removeFromSuperview()
+            wideTableOverlays.removeValue(forKey: id)
+        }
+    }
+
+    func removeAllWideTableOverlays() {
+        for (_, overlay) in wideTableOverlays { overlay.removeFromSuperview() }
+        wideTableOverlays.removeAll()
+    }
 
     func ensureVisibleLayout() {
         textLayoutManager?.textViewportLayoutController.layoutViewport()

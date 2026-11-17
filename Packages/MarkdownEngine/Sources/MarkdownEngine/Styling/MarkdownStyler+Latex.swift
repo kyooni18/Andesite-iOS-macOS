@@ -20,6 +20,8 @@ extension MarkdownStyler {
 
     static func styleBlockLatex(_ ctx: StylingContext) -> [StyledRange] {
         var attrs: [StyledRange] = []
+        var occurrences: [Int: Int] = [:]
+        let containerWidth = effectiveContainerWidth(for: ctx)
         for (idx, token) in ctx.scoped(ctx.blockLatexIndexed) {
             if MarkdownDetection.isInsideCodeBlock(range: token.range, codeTokens: ctx.codeTokens) { continue }
             let isActive = ctx.activeTokenIndices.contains(idx)
@@ -36,6 +38,11 @@ extension MarkdownStyler {
                 appendSecondaryMarkers(for: token, to: &attrs, theme: ctx.configuration.theme)
             } else if !latexContent.isEmpty,
                       let entry = ctx.services.latex.renderBlock(latex: latexContent, fontSize: latexFontSize, theme: ctx.configuration.theme) {
+                // A formula wider than the column scrolls sideways instead of overflowing.
+                let isWide = entry.size.width > containerWidth + 0.5
+                let contentHash = latexContent.hashValue
+                let occurrence = occurrences[contentHash, default: 0]
+                occurrences[contentHash] = occurrence + 1
                 _ = appendRenderedStandaloneBlock(
                     for: token,
                     rawContent: rawLatexContent,
@@ -48,8 +55,12 @@ extension MarkdownStyler {
                     ),
                     paragraphSpacingBefore: ctx.configuration.blockLatex.paragraphSpacingBefore,
                     paragraphSpacing: ctx.configuration.blockLatex.paragraphSpacing,
-                    alignment: .center,
-                    mode: .collapsedSource(markerTexts: ["$$", "$$"]),
+                    alignment: isWide ? .left : .center,
+                    mode: isWide
+                        ? .collapsedSourceScrollable(markerTexts: ["$$", "$$"], displayWidth: containerWidth,
+                                                     sourceID: contentHash &* 31 &+ occurrence)
+                        : .collapsedSource(markerTexts: ["$$", "$$"]),
+                    restyleOnWidthChange: true,
                     ctx: ctx,
                     attrs: &attrs
                 )
