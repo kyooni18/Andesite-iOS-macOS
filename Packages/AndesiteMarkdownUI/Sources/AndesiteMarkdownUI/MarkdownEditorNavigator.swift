@@ -1,6 +1,7 @@
 import Foundation
 #if os(macOS)
 import AppKit
+import MarkdownEngine
 #elseif os(iOS)
 import UIKit
 #endif
@@ -22,6 +23,9 @@ public final class MarkdownEditorNavigator {
     public var onScrollOffsetChange: ((CGFloat) -> Void)?
     /// A remembered offset to scroll to once the editor is on screen and laid out.
     public var restoreOffset: CGFloat?
+
+    /// Edit ▸ Find (⌘F) reached the editor; show the find bar.
+    public var onFindRequested: (() -> Void)?
 
     public init() {}
 
@@ -117,6 +121,9 @@ public final class MarkdownEditorNavigator {
         self.textView = textView
         guard let textView else { return }
         let center = NotificationCenter.default
+        observers.append(center.addObserver(forName: .markdownEditorFindRequested, object: textView, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.onFindRequested?() }
+        })
         if let clip = textView.enclosingScrollView?.contentView {
             clip.postsBoundsChangedNotifications = true
             observers.append(center.addObserver(forName: NSView.boundsDidChangeNotification, object: clip, queue: .main) { [weak self] _ in

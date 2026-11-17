@@ -41,6 +41,7 @@ struct DocumentEditorView: View {
             .background(Color(nsColor: .textBackgroundColor))
             .focusedSceneValue(\.findInNoteAction, { showsFind = true })
             .onChange(of: document.id) { showsFind = false }
+            .onAppear { navigator.onFindRequested = { showsFind = true } }
         }
     }
 

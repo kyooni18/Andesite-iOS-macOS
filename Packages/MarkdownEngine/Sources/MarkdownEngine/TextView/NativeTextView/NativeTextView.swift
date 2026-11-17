@@ -21,6 +21,11 @@ import UIKit
 #endif
 import UniformTypeIdentifiers
 
+public extension Notification.Name {
+    /// Posted (object: the text view) when the user asks to find in the note from the Edit menu.
+    static let markdownEditorFindRequested = Notification.Name("MarkdownEngine.findRequested")
+}
+
 final class NativeTextView: NSTextView {
     // MARK: Frame & overscroll state
     var baseContentHeight: CGFloat = 0
@@ -118,6 +123,17 @@ final class NativeTextView: NSTextView {
         let nsText = self.string as NSString
         let paragraph = nsText.paragraphRange(for: marked)
         coord.restyleParagraphs([paragraph], in: self)
+    }
+
+    /// Edit ▸ Find (⌘F and its siblings) reaches the text view as a responder
+    /// action. The embedder shows its own find bar, so hand the request over
+    /// instead of opening AppKit's floating panel.
+    override func performFindPanelAction(_ sender: Any?) {
+        NotificationCenter.default.post(name: .markdownEditorFindRequested, object: self)
+    }
+
+    override func performTextFinderAction(_ sender: Any?) {
+        NotificationCenter.default.post(name: .markdownEditorFindRequested, object: self)
     }
 
     deinit { caretIndicatorObservation?.invalidate() }
