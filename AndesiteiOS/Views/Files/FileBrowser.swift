@@ -265,6 +265,16 @@ struct MoveSheet: View {
 
 // MARK: Search
 
+private struct ResultRow: Identifiable {
+    let id: String
+    let result: TextSearchResult
+}
+
+private struct LineRow: Identifiable {
+    let id: String
+    let line: TextSearchLine
+}
+
 /// Notes matching `query`: by name at once, then by content (through the
 /// index) once typing pauses. "#tag" lists the notes with that tag.
 struct SearchResultsList: View {
@@ -303,7 +313,10 @@ struct SearchResultsList: View {
                     }
                 }
                 Section {
-                    ForEach(results, id: \.entryID) { result in
+                    // Not `\.entryID`: the Names section above is keyed by the same
+                    // ids, and rows sharing an identity in the stack come out blank.
+                    ForEach(results.map { ResultRow(id: "content-" + $0.entryID.base64EncodedString(), result: $0) }) { row in
+                        let result = row.result
                         // One row of the lazy stack per note: line numbers
                         // repeat across notes, and rows sharing an identity
                         // there come out blank.
@@ -322,7 +335,9 @@ struct SearchResultsList: View {
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(RowButtonStyle())
-                            ForEach(shown, id: \.number) { line in
+                            // Unique across notes: line numbers repeat, and rows sharing an identity come out blank.
+                            ForEach(shown.map { LineRow(id: "\(result.path)#\($0.number)", line: $0) }) { row in
+                                let line = row.line
                                 Button { state.openDocument(result.entryID, line: line.number) } label: {
                                     Text(Self.highlighted(line)).font(.footnote).foregroundStyle(.secondary).lineLimit(2)
                                         .frame(maxWidth: .infinity, alignment: .leading)
