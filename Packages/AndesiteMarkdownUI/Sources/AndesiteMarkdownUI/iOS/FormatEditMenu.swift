@@ -8,22 +8,40 @@ import UIKit
 enum FormatEditMenu {
     static func menu(for textView: UITextView, suggested: [UIMenuElement]) -> UIMenu? {
         guard textView.isEditable else { return nil }
-        let groups = MarkdownFormat.menuGroups.enumerated().map { index, formats in
-            UIMenu(options: index == 0 ? [.displayInline, .displayAsPalette] : .displayInline,
-                   children: formats.map { format in
-                UIAction(title: format.title, image: UIImage(systemName: format.systemImage)) { [weak textView] _ in
-                    guard let textView else { return }
-                    EditorFormatting.apply(format, to: textView)
-                }
-            })
+        func action(_ format: MarkdownFormat) -> UIAction {
+            UIAction(title: format.title, image: UIImage(systemName: format.systemImage)) { [weak textView] _ in
+                guard let textView else { return }
+                EditorFormatting.apply(format, to: textView)
+            }
         }
-        let format = UIMenu(title: MarkdownFormat.menuTitle, image: UIImage(systemName: "textformat"), children: groups)
+        let groups = MarkdownFormat.menuGroups
         // The system's rich-text Format menu would apply fonts, not Markdown.
         let actions = suggested.filter {
             let id = ($0 as? UIMenu)?.identifier
             return id != .format && id != .textStyle
         }
-        return UIMenu(children: actions + [format])
+        switch EditorMenuStyle.current {
+        case .flat:
+            return UIMenu(children: actions + groups.map { UIMenu(options: .displayInline, children: $0.map(action)) })
+        case .iconRow:
+            let clipboard: [UIAction] = [
+                UIAction(title: String(localized: "Cut", bundle: .module), image: UIImage(systemName: "scissors")) { [weak textView] _ in textView?.cut(nil) },
+                UIAction(title: String(localized: "Copy", bundle: .module), image: UIImage(systemName: "doc.on.doc")) { [weak textView] _ in textView?.copy(nil) },
+                UIAction(title: String(localized: "Paste", bundle: .module), image: UIImage(systemName: "doc.on.clipboard")) { [weak textView] _ in textView?.paste(nil) },
+            ]
+            let row = UIMenu(options: [.displayInline, .displayAsPalette], children: clipboard + (groups.first ?? []).map(action))
+            let rest = UIMenu(title: MarkdownFormat.menuTitle, image: UIImage(systemName: "textformat"),
+                              children: groups.dropFirst().map { UIMenu(options: .displayInline, children: $0.map(action)) })
+            // The row carries Cut, Copy and Paste; keep the system's other actions.
+            let others = actions.filter { ($0 as? UIMenu)?.identifier != .standardEdit }
+            return UIMenu(children: [row] + others + [rest])
+        case .submenu:
+            let menus = groups.enumerated().map { index, formats in
+                UIMenu(options: index == 0 ? [.displayInline, .displayAsPalette] : .displayInline, children: formats.map(action))
+            }
+            let format = UIMenu(title: MarkdownFormat.menuTitle, image: UIImage(systemName: "textformat"), children: menus)
+            return UIMenu(children: actions + [format])
+        }
     }
 
     static let keyCommands: [UIKeyCommand] = {

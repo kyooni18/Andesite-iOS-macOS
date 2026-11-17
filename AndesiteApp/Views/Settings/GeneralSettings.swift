@@ -15,6 +15,7 @@ struct GeneralSettings: View {
                 Stepper(value: $fontSize, in: 10...28, step: 1) {
                     Text("Font size: \(Int(fontSize)) pt")
                 }
+                EditorMenuStyleSetting()
             }
         }
         .formStyle(.grouped)
