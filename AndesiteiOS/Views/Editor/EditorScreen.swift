@@ -16,6 +16,8 @@ struct EditorScreen: View {
     @State private var replacesText = false
     @State private var findQuery = ""
     @State private var replacement = ""
+    @State private var modeDim = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
@@ -40,6 +42,7 @@ struct EditorScreen: View {
                                    embeds: model.embedResolver(from: document.path))
                         // A fresh editor per note: undo history never crosses notes.
                         .id(document.id)
+                        .opacity(modeDim ? 0 : 1)
                         .overlay(alignment: .bottomTrailing) {
                             if showsFind {
                                 NoteFindPanel(navigator: navigator, query: $findQuery, replacement: $replacement,
@@ -77,6 +80,19 @@ struct EditorScreen: View {
         return AnyView(TitleField(document: document).environment(model))
     }
 
+    /// Read/write: the page dips out, flips while hidden, and fades back in.
+    private func switchMode() {
+        showsFind = false
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        guard !reduceMotion else { isReading.toggle(); return }
+        withAnimation(.easeOut(duration: 0.12)) { modeDim = true }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(130))
+            isReading.toggle()
+            withAnimation(.easeInOut(duration: 0.24)) { modeDim = false }
+        }
+    }
+
     private var noteToolbar: some View {
         HStack(spacing: 0) {
             BarButton(systemImage: "chevron.backward", label: "Back") { model.goBack() }
@@ -91,9 +107,7 @@ struct EditorScreen: View {
             .accessibilityAddTraits(showsFind ? .isSelected : [])
             BarButton(systemImage: isReading ? "square.and.pencil" : "book",
                       label: isReading ? "Switch to Write Mode" : "Switch to Read Mode") {
-                showsFind = false
-                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                isReading.toggle()
+                switchMode()
             }
             .accessibilityValue(isReading ? Text("Read Mode") : Text("Write Mode"))
             NoteMenu()

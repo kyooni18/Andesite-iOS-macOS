@@ -220,6 +220,7 @@ struct BarButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
+                .contentTransition(.symbolEffect(.replace))
                 .font(.system(size: 17))
                 .frame(width: 44, height: TabStrip.height)
                 .contentShape(Rectangle())
