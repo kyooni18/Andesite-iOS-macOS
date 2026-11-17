@@ -98,7 +98,7 @@ public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
         fontSize: CGFloat,
         theme: MarkdownEditorTheme
     ) -> LatexRenderResult? {
-        let normalizedLatex = latex.trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalizedLatex = LatexNormalizer.normalize(latex)
         guard !normalizedLatex.isEmpty else { return nil }
 
         let appearance = NSApp.keyWindow?.effectiveAppearance ?? NSApp.effectiveAppearance
@@ -346,7 +346,7 @@ public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
     }
 
     public func render(latex: String, fontSize: CGFloat, theme: MarkdownEditorTheme) -> LatexRenderResult? {
-        let normalized = latex.trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalized = LatexNormalizer.normalize(latex)
         guard !normalized.isEmpty else { return nil }
         let isDark = UITraitCollection.current.userInterfaceStyle == .dark
         let key = CacheKey(latex: normalized, fontSize: fontSize, isDarkMode: isDark)
