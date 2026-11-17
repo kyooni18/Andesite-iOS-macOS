@@ -205,6 +205,19 @@ struct MarkdownLists {
             return insertAutoPair(open: replacementString, close: closeChar)
         }
 
+        // Tables: Tab walks the cells, Return starts the next row.
+        if (replacementString == "\t" || replacementString == "\n"), affectedCharRange.length == 0, !isInCodeBlock,
+           let edit = MarkdownTableEditing.edit(replacementString == "\t" ? .tab : .newline,
+                                                in: textView.string, at: affectedCharRange.location) {
+            if edit.replacement.isEmpty && edit.range.length == 0 {
+                textView.setSelectedRange(edit.selection)
+            } else {
+                MarkdownLists.performEdit(textView, replace: edit.range, with: edit.replacement)
+                textView.setSelectedRange(edit.selection)
+            }
+            return false
+        }
+
         // TAB: indent list items (skip in code blocks)
         if replacementString == "\t" && !isInCodeBlock {
             guard listsEnabled else { return true }
