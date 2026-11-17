@@ -15,6 +15,7 @@ struct NoteFindBar: View {
     @State private var current = 0
     @State private var total = 0
     @FocusState private var field: Field?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private enum Field { case find, replace }
 
     var body: some View {
@@ -37,6 +38,8 @@ struct NoteFindBar: View {
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
+                            .contentTransition(.numericText())
+                            .animation(reduceMotion ? nil : .snappy(duration: 0.15), value: current)
                     }
                 }
                 .padding(.horizontal, 8)
@@ -71,6 +74,7 @@ struct NoteFindBar: View {
         .font(.system(size: 12))
         .padding(8)
         .frame(width: replaces ? 400 : 330)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: replaces)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay { RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.5) }
         .shadow(color: .black.opacity(0.12), radius: 10, y: 3)

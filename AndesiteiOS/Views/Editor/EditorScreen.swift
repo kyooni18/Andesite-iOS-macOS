@@ -16,6 +16,7 @@ struct EditorScreen: View {
     @State private var replacesText = false
     @State private var findQuery = ""
     @State private var replacement = ""
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var modeDim = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -48,8 +49,10 @@ struct EditorScreen: View {
                                 NoteFindPanel(navigator: navigator, query: $findQuery, replacement: $replacement,
                                               replacesText: $replacesText, isReading: isReading,
                                               noteText: document.text, close: { showsFind = false })
+                                    .transition(.move(edge: .bottom).combined(with: .opacity))
                             }
                         }
+                        .animation(reduceMotion ? nil : .snappy(duration: 0.24), value: showsFind)
                 }
                 .background(Color(uiColor: .systemBackground))
             } else {

@@ -349,7 +349,9 @@ struct SearchResultsList: View {
                             }
                             if result.lines.count > 3 {
                                 Button {
-                                    if isExpanded { expanded.remove(result.entryID) } else { expanded.insert(result.entryID) }
+                                    withAnimation(.snappy(duration: 0.22)) {
+                                        if isExpanded { expanded.remove(result.entryID) } else { expanded.insert(result.entryID) }
+                                    }
                                 } label: {
                                     Text(isExpanded ? String(localized: "Show Less") : String(localized: "Show \(result.lines.count - 3) More"))
                                         .font(.footnote.weight(.medium))

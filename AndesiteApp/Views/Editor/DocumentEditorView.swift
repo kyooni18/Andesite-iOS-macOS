@@ -8,6 +8,7 @@ struct DocumentEditorView: View {
     @Environment(InspectorModel.self) private var inspector
     @State private var navigator = MarkdownEditorNavigator()
     @State private var showsFind = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         if let document = model.openDocument {
@@ -32,8 +33,10 @@ struct DocumentEditorView: View {
                         if showsFind {
                             NoteFindBar(navigator: navigator, noteText: document.text, isEditable: true,
                                         close: { showsFind = false })
+                                .transition(.move(edge: .top).combined(with: .opacity))
                         }
                     }
+                    .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: showsFind)
             }
             .background(Color(nsColor: .textBackgroundColor))
             .focusedSceneValue(\.findInNoteAction, { showsFind = true })

@@ -13,6 +13,7 @@ struct NoteFindPanel: View {
     @State private var current = 0
     @State private var total = 0
     @FocusState private var field: Field?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private enum Field { case find, replace }
 
     var body: some View {
@@ -61,6 +62,8 @@ struct NoteFindPanel: View {
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                    .contentTransition(.numericText())
+                    .animation(reduceMotion ? nil : .snappy(duration: 0.18), value: current)
                     .accessibilityLabel("Search Results")
                     .accessibilityValue(query.isEmpty ? "" : total == 0 ? String(localized: "No matches") : "\(current) / \(total)")
                 HStack(spacing: 0) {
@@ -78,7 +81,7 @@ struct NoteFindPanel: View {
                 .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             }
             if replacesText && !isReading {
-                Divider().padding(.vertical, 2)
+                Divider().padding(.vertical, 2).transition(.opacity)
                 HStack(spacing: 8) {
                     Image(systemName: "arrow.turn.down.right").foregroundStyle(.secondary)
                     TextField("Replace With", text: $replacement)
@@ -111,6 +114,7 @@ struct NoteFindPanel: View {
                 .disabled(total == 0 || query.isEmpty)
             }
         }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: replacesText)
         .textInputAutocapitalization(.never)
         .autocorrectionDisabled()
         .buttonStyle(.plain)
