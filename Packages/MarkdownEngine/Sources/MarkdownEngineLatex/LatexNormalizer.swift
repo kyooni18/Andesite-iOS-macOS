@@ -4,7 +4,12 @@ import Foundation
 /// (newlines or a bare `\\`) is wrapped in `aligned`, left-aligned per row.
 enum LatexNormalizer {
     static func normalize(_ latex: String) -> String {
-        let trimmed = latex.trimmingCharacters(in: .whitespacesAndNewlines)
+        var trimmed = latex.trimmingCharacters(in: .whitespacesAndNewlines)
+        // SwiftMath knows `aligned`, not the amsmath `align`/`align*`/`gather` family.
+        for name in ["align*", "align", "gather*", "gather", "split"] {
+            trimmed = trimmed.replacingOccurrences(of: "\\begin{\(name)}", with: "\\begin{aligned}")
+                .replacingOccurrences(of: "\\end{\(name)}", with: "\\end{aligned}")
+        }
         guard !trimmed.isEmpty else { return "" }
         if trimmed.contains("\\begin{") {
             // Already structured: stray newlines are just whitespace.

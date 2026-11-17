@@ -403,7 +403,11 @@ public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
         let size = CGSize(width: width, height: height)
         label.frame = CGRect(origin: .zero, size: size)
         label.layoutIfNeeded()
-        let image = UIGraphicsImageRenderer(size: size).image { _ in
+        // SwiftMath typesets y-up; UIKit's renderer is y-down, so flip.
+        let image = UIGraphicsImageRenderer(size: size).image { renderer in
+            let context = renderer.cgContext
+            context.translateBy(x: 0, y: size.height)
+            context.scaleBy(x: 1, y: -1)
             label.draw(label.bounds)
         }
         return LatexRenderResult(image: image, size: size, baselineOffset: displayList.descent)
