@@ -1002,6 +1002,7 @@ extension NativeTextViewCoordinator {
     }
 
     func handleBacktab(_ textView: NSTextView) -> Bool {
+        if MarkdownTableEditing.applyBacktab(to: textView) { return true }
         let nsText = textView.string as NSString
         let caretLoc = textView.selectedRange().location
         let lineRange = nsText.lineRange(for: NSRange(location: caretLoc, length: 0))

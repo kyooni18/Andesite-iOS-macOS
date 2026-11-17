@@ -1,9 +1,14 @@
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 import Foundation
 
 /// Keyboard editing inside GFM table source: Tab walks the cells (adding a
 /// row after the last one) and Return starts the next row.
 enum MarkdownTableEditing {
-    enum Key { case tab, newline }
+    enum Key { case tab, backtab, newline }
 
     struct Edit: Equatable {
         var range: NSRange
@@ -29,6 +34,15 @@ enum MarkdownTableEditing {
                 return select(cellBetween: pipes[end], pipes[end + 1], ns)
             }
             return moveToRow(after: lineRange, ns, columns: columns, createAt: lineRange)
+        case .backtab:
+            if isSeparator(ns, lineRange, pipes) { return nil }
+            let current = (pipes.firstIndex(where: { $0 >= location }) ?? pipes.count) - 1
+            if current >= 1 { return select(cellBetween: pipes[current - 1], pipes[current], ns) }
+            // First cell: the last cell of the row above (skipping the separator).
+            var row = previousLine(before: lineRange, ns)
+            if let r = row, let p = pipePositions(ns, r), isSeparator(ns, r, p) { row = previousLine(before: r, ns) }
+            guard let r = row, let p = pipePositions(ns, r), p.count >= 2 else { return nil }
+            return select(cellBetween: p[p.count - 2], p[p.count - 1], ns)
         case .newline:
             if isSeparator(ns, lineRange, pipes) { return nil }
             let cells = cellTexts(ns, pipes)
@@ -58,6 +72,21 @@ enum MarkdownTableEditing {
         while start < ns.length, [0x0A, 0x0D].contains(ns.character(at: start)) { start += 1 }
         guard start < ns.length, start > NSMaxRange(line) else { return nil }
         return contentRange(ns.lineRange(for: NSRange(location: start, length: 0)), ns)
+    }
+
+    private static func previousLine(before line: NSRange, _ ns: NSString) -> NSRange? {
+        guard line.location > 0 else { return nil }
+        return contentRange(ns.lineRange(for: NSRange(location: line.location - 1, length: 0)), ns)
+    }
+
+    /// ⇧⇥ in table source: back one cell. False when the caret isn't in a table.
+    static func applyBacktab(to textView: NSTextView) -> Bool {
+        let selection = textView.selectedRange()
+        guard let edit = edit(.backtab, in: textView.string, at: selection.location),
+              !MarkdownDetection.isInsideCodeBlock(location: selection.location, in: textView.string) else { return false }
+        textView.setSelectedRange(edit.selection)
+        textView.scrollRangeToVisible(edit.selection)
+        return true
     }
 
     /// Absolute positions of the row's unescaped pipes; nil unless the row

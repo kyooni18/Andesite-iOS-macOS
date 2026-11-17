@@ -272,8 +272,28 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
     var embedderKeyCommands: [UIKeyCommand] = []
     var onKeyCommand: ((UIKeyCommand) -> Void)?
 
+    /// ⇧⇥ steps back a table cell; disabled elsewhere, so the key keeps its usual meaning.
+    private lazy var tableBacktab: UIKeyCommand = {
+        let command = UIKeyCommand(title: "Previous Table Cell", action: #selector(backtabTableCell(_:)),
+                                   input: "\t", modifierFlags: .shift)
+        command.wantsPriorityOverSystemBehavior = true
+        return command
+    }()
+
     override var keyCommands: [UIKeyCommand]? {
-        (super.keyCommands ?? []) + embedderKeyCommands
+        (super.keyCommands ?? []) + embedderKeyCommands + [tableBacktab]
+    }
+
+    @objc private func backtabTableCell(_ command: UIKeyCommand) {
+        _ = MarkdownTableEditing.applyBacktab(to: self)
+    }
+
+    override func validate(_ command: UICommand) {
+        super.validate(command)
+        guard command.action == #selector(backtabTableCell(_:)) else { return }
+        let location = selectedRange.location
+        let inTable = isEditable && MarkdownTableEditing.edit(.backtab, in: text ?? "", at: location) != nil
+        command.attributes = inTable ? [] : .disabled
     }
 
     @objc func runEmbedderKeyCommand(_ command: UIKeyCommand) {

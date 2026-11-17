@@ -29,4 +29,11 @@ final class TableEditingTests: XCTestCase {
     func testNonTableLinesAreLeftAlone() {
         XCTAssertNil(MarkdownTableEditing.edit(.tab, in: "plain text", at: 3))
     }
+
+    func testBacktabGoesToPreviousCellAndAcrossRows() {
+        // "B" -> "A"
+        XCTAssertEqual(MarkdownTableEditing.edit(.backtab, in: table, at: 7)?.selection, NSRange(location: 2, length: 1))
+        // First body cell "1" -> header's last cell "B", skipping the separator.
+        XCTAssertEqual(MarkdownTableEditing.edit(.backtab, in: table, at: 26)?.selection, NSRange(location: 6, length: 1))
+    }
 }
