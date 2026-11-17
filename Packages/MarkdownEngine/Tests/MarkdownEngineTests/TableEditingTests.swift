@@ -22,7 +22,7 @@ final class TableEditingTests: XCTestCase {
 
     func testNewlineOnHeaderInsertsRowAfterSeparator() {
         let edit = MarkdownTableEditing.edit(.newline, in: "| A | B |\n| --- | --- |\n", at: 3)
-        XCTAssertEqual(edit?.range.location, 21)
+        XCTAssertEqual(edit?.range.location, 23)
         XCTAssertEqual(edit?.replacement, "\n|  |  |")
     }
 
