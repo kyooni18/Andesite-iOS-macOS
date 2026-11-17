@@ -32,6 +32,7 @@ import MarkdownEngine
 public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
     private struct CacheKey: Hashable {
         let latex: String
+        let display: Bool
         let fontSize: CGFloat
         let isDarkMode: Bool
         let lightColorRGB: UInt32
@@ -93,11 +94,15 @@ public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
 
     // MARK: - LatexRenderer
 
-    public func render(
-        latex: String,
-        fontSize: CGFloat,
-        theme: MarkdownEditorTheme
-    ) -> LatexRenderResult? {
+    public func render(latex: String, fontSize: CGFloat, theme: MarkdownEditorTheme) -> LatexRenderResult? {
+        render(latex: latex, display: false, fontSize: fontSize, theme: theme)
+    }
+
+    public func renderBlock(latex: String, fontSize: CGFloat, theme: MarkdownEditorTheme) -> LatexRenderResult? {
+        render(latex: latex, display: true, fontSize: fontSize, theme: theme)
+    }
+
+    private func render(latex: String, display: Bool, fontSize: CGFloat, theme: MarkdownEditorTheme) -> LatexRenderResult? {
         let normalizedLatex = LatexNormalizer.normalize(latex)
         guard !normalizedLatex.isEmpty else { return nil }
 
@@ -106,6 +111,7 @@ public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
         let textColor = isDarkMode ? theme.latexDarkModeText : theme.latexLightModeText
         let key = CacheKey(
             latex: normalizedLatex,
+            display: display,
             fontSize: fontSize,
             isDarkMode: isDarkMode,
             lightColorRGB: Self.colorFingerprint(theme.latexLightModeText),
@@ -132,7 +138,7 @@ public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
                                      baselineOffset: entry.baselineOffset)
         }
 
-        guard let entry = renderLatex(normalizedLatex, fontSize: fontSize, textColor: textColor) else {
+        guard let entry = renderLatex(normalizedLatex, display: display, fontSize: fontSize, textColor: textColor) else {
             return nil
         }
 
@@ -152,7 +158,7 @@ public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
 
     /// Stable filename for a cache key: SHA-256 of the fingerprinting fields, hex.
     private func diskFilename(for key: CacheKey) -> String {
-        let composite = "\(key.latex)|\(key.fontSize)|\(key.isDarkMode)|\(key.lightColorRGB)|\(key.darkColorRGB)"
+        let composite = "\(key.display)|\(key.latex)|\(key.fontSize)|\(key.isDarkMode)|\(key.lightColorRGB)|\(key.darkColorRGB)"
         let digest = SHA256.hash(data: Data(composite.utf8))
         return digest.map { String(format: "%02x", $0) }.joined() + ".mathcache"
     }
@@ -203,7 +209,7 @@ public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
         return (r << 16) | (g << 8) | b
     }
 
-    private func renderLatex(_ latex: String, fontSize: CGFloat, textColor: NSColor) -> CacheEntry? {
+    private func renderLatex(_ latex: String, display: Bool, fontSize: CGFloat, textColor: NSColor) -> CacheEntry? {
         // Reused instance (see `reusableLabel`); every property is set below so no
         // stale state carries between formulas.
         let mathLabel = reusableLabel
@@ -211,7 +217,7 @@ public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
         mathLabel.fontSize = fontSize
         mathLabel.textColor = textColor
         mathLabel.textAlignment = .left
-        mathLabel.labelMode = .text
+        mathLabel.labelMode = display ? .display : .text
 
         // Latin Modern Math gives the cleanest LaTeX glyphs at typical sizes.
         if let mathFont = MTFontManager().font(withName: "latinmodern-math", size: fontSize) {
@@ -329,6 +335,7 @@ import MarkdownEngine
 public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
     private struct CacheKey: Hashable {
         let latex: String
+        let display: Bool
         let fontSize: CGFloat
         let isDarkMode: Bool
     }
@@ -346,10 +353,18 @@ public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
     }
 
     public func render(latex: String, fontSize: CGFloat, theme: MarkdownEditorTheme) -> LatexRenderResult? {
+        render(latex: latex, display: false, fontSize: fontSize, theme: theme)
+    }
+
+    public func renderBlock(latex: String, fontSize: CGFloat, theme: MarkdownEditorTheme) -> LatexRenderResult? {
+        render(latex: latex, display: true, fontSize: fontSize, theme: theme)
+    }
+
+    private func render(latex: String, display: Bool, fontSize: CGFloat, theme: MarkdownEditorTheme) -> LatexRenderResult? {
         let normalized = LatexNormalizer.normalize(latex)
         guard !normalized.isEmpty else { return nil }
         let isDark = UITraitCollection.current.userInterfaceStyle == .dark
-        let key = CacheKey(latex: normalized, fontSize: fontSize, isDarkMode: isDark)
+        let key = CacheKey(latex: normalized, display: display, fontSize: fontSize, isDarkMode: isDark)
         cacheLock.lock()
         if let cached = cache[key] { cacheLock.unlock(); return cached }
         cacheLock.unlock()
@@ -357,9 +372,9 @@ public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
         let color = isDark ? theme.latexDarkModeText : theme.latexLightModeText
         let result: LatexRenderResult? = {
             if Thread.isMainThread {
-                return MainActor.assumeIsolated { draw(normalized, fontSize: fontSize, color: color) }
+                return MainActor.assumeIsolated { draw(normalized, display: display, fontSize: fontSize, color: color) }
             }
-            return DispatchQueue.main.sync { MainActor.assumeIsolated { draw(normalized, fontSize: fontSize, color: color) } }
+            return DispatchQueue.main.sync { MainActor.assumeIsolated { draw(normalized, display: display, fontSize: fontSize, color: color) } }
         }()
         if let result {
             cacheLock.lock(); cache[key] = result; cacheLock.unlock()
@@ -368,13 +383,13 @@ public final class SwiftMathBridge: LatexRenderer, @unchecked Sendable {
     }
 
     @MainActor
-    private func draw(_ latex: String, fontSize: CGFloat, color: UIColor) -> LatexRenderResult? {
+    private func draw(_ latex: String, display: Bool, fontSize: CGFloat, color: UIColor) -> LatexRenderResult? {
         let label = MTMathUILabel()
         label.latex = latex
         label.fontSize = fontSize
         label.textColor = color
         label.textAlignment = .left
-        label.labelMode = .text
+        label.labelMode = display ? .display : .text
         if let font = MTFontManager().font(withName: "latinmodern-math", size: fontSize) { label.font = font }
         label.backgroundColor = .clear
         let fitting = label.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude))
