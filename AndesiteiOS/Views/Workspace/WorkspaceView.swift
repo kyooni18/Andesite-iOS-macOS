@@ -155,6 +155,7 @@ struct MainColumn: View {
                 ZStack {
                     TabContent()
                         .blur(radius: state.showsTabOverview ? 5 : 0)
+                        .scaleEffect(state.showsTabOverview ? 0.94 : 1)
                         .allowsHitTesting(!state.showsTabOverview)
                         .accessibilityHidden(state.showsTabOverview)
                     if state.showsTabOverview {
@@ -185,12 +186,21 @@ struct MainColumn: View {
 struct TabContent: View {
     @Environment(VaultModel.self) private var model
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
-        if let tab = model.activeTab, let graph = tab.graph {
-            GraphScreen(tabID: tab.id, mode: graph.mode)
-                .id(tab.id)
-        } else {
-            EditorScreen()
+        // Switching tabs scales the incoming page up from slightly smaller.
+        ZStack {
+            if let tab = model.activeTab, let graph = tab.graph {
+                GraphScreen(tabID: tab.id, mode: graph.mode)
+                    .id(tab.id)
+                    .transition(.scale(scale: 0.96).combined(with: .opacity))
+            } else {
+                EditorScreen()
+                    .id(model.activeTabID)
+                    .transition(.scale(scale: 0.96).combined(with: .opacity))
+            }
         }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.22), value: model.activeTabID)
     }
 }

@@ -75,6 +75,8 @@ struct EditorScreen: View {
         if isReading {
             return AnyView(Text(document.title)
                 .font(.system(size: 26, weight: .bold))
+                .lineLimit(1)
+                .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16)
                 .padding(.top, 20)
