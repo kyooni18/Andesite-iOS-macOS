@@ -61,12 +61,32 @@
         }
       }
     },
+    "Copy": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복사"
+          }
+        }
+      }
+    },
     "Copy Code": {
       "localizations": {
         "ko": {
           "stringUnit": {
             "state": "translated",
             "value": "코드 복사"
+          }
+        }
+      }
+    },
+    "Cut": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잘라내기"
           }
         }
       }
@@ -191,6 +211,16 @@
         }
       }
     },
+    "Paste": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "붙여넣기"
+          }
+        }
+      }
+    },
     "Quote": {
       "localizations": {
         "ko": {
@@ -217,6 +247,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "취소선"
+          }
+        }
+      }
+    },
+    "Table": {
+      "localizations": {
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "표"
           }
         }
       }
