@@ -29,7 +29,7 @@ struct TabOverview: View {
             }
         }
         // A light tint of the page colour; the note behind is blurred, not hidden.
-        .background(Color(uiColor: .systemBackground).opacity(0.55))
+        .background(Color(uiColor: .systemBackground).opacity(0.15))
     }
 }
 

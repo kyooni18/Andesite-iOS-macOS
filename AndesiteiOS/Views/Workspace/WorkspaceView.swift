@@ -44,7 +44,7 @@ struct WorkspaceView: View {
                     .background {
                         RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous)
                             .fill(Color(uiColor: .systemBackground))
-                            .shadow(color: .black.opacity(0.16 * Double(drawer)), radius: 48, x: -16)
+                            .shadow(color: .black.opacity(0.16 * Double(drawer)), radius: 24, x: -16)
                     }
                     .overlay {
                         RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous)
@@ -154,7 +154,10 @@ struct MainColumn: View {
                 TabStrip(isSidebarPersistent: isSidebarPersistent)
                 ZStack {
                     TabContent()
+                        // The blur snaps (animating it re-blurs the whole editor every
+                        // frame); the overview fades in over it.
                         .blur(radius: state.showsTabOverview ? 5 : 0)
+                        .transaction(value: state.showsTabOverview) { $0.animation = nil }
                         .scaleEffect(state.showsTabOverview ? 0.94 : 1)
                         .allowsHitTesting(!state.showsTabOverview)
                         .accessibilityHidden(state.showsTabOverview)
@@ -194,11 +197,11 @@ struct TabContent: View {
             if let tab = model.activeTab, let graph = tab.graph {
                 GraphScreen(tabID: tab.id, mode: graph.mode)
                     .id(tab.id)
-                    .transition(.scale(scale: 0.96).combined(with: .opacity))
+                    .transition(.asymmetric(insertion: .scale(scale: 0.97), removal: .identity))
             } else {
                 EditorScreen()
                     .id(model.activeTabID)
-                    .transition(.scale(scale: 0.96).combined(with: .opacity))
+                    .transition(.asymmetric(insertion: .scale(scale: 0.97), removal: .identity))
             }
         }
         .animation(reduceMotion ? nil : .smooth(duration: 0.22), value: model.activeTabID)

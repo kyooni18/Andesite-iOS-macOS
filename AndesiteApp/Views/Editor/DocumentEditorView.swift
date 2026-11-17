@@ -22,13 +22,16 @@ struct DocumentEditorView: View {
                 }
                 // The title is part of the scrolling page, above the text.
                 MarkdownEditor(header: AnyView(TitleField(document: document).environment(model)),
-                               text: text, navigator: navigator, openWikiLink: openWikiLink, openTag: { model.tagFilter = $0 },
+                               text: text, navigator: navigator, openWikiLink: openWikiLink,
+                               previewWikiLink: { [path = document.path] in model.wikiLinkPreview($0, from: path) }, openTag: { model.tagFilter = $0 },
                                reveal: model.revealRequest?.documentID == document.id ? model.revealRequest : nil,
                                didReveal: { model.revealRequest = nil },
                                onTopLineChange: { inspector.visibleLine = $0 },
+                               initialScrollOffset: model.scrollOffsets[model.scrollKey(document: document)],
+                               onScrollOffsetChange: { [key = model.scrollKey(document: document)] in model.scrollOffsets[key] = $0 },
                                embeds: model.embedResolver(from: document.path))
                     // A fresh editor per document: undo history never crosses documents.
-                    .id(document.id)
+                    .id(model.scrollKey(document: document))
                     .overlay(alignment: .topTrailing) {
                         if showsFind {
                             NoteFindBar(navigator: navigator, noteText: document.text, isEditable: true,

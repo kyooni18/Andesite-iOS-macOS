@@ -66,6 +66,13 @@ final class VaultModel {
     /// A line to scroll the editor to once it shows the document.
     var revealRequest: RevealRequest?
 
+    /// Each tab's editor scroll offset, per document ("tab/document"), so
+    /// switching tabs or navigating back returns to where the reader was.
+    @ObservationIgnored var scrollOffsets: [String: CGFloat] = [:]
+    func scrollKey(document: OpenDocument) -> String {
+        "\(activeTabID?.uuidString ?? "")/\(document.id.base64EncodedString())"
+    }
+
     @ObservationIgnored private(set) var vault: Vault?
     /// Syncing the open vault with a server (Settings → Sync).
     let sync = SyncController()
@@ -197,6 +204,23 @@ final class VaultModel {
         } catch {
             errorMessage = "“\(name)” could not be created. \(Self.describe(error))"
         }
+    }
+
+    /// The start of the note a `[[wiki link]]` points to, for hovering or
+    /// long-pressing the link; nil when it points to no note yet.
+    func wikiLinkPreview(_ target: String, from sourcePath: String?) -> WikiLinkPreview? {
+        guard let root = vaultURL,
+              let path = WikiLinkResolver.resolve(target, in: documents.map(\.path), from: sourcePath),
+              let entry = documents.first(where: { $0.path == path }),
+              let handle = try? FileHandle(forReadingFrom: root.appending(path: path)) else { return nil }
+        defer { try? handle.close() }
+        guard let data = try? handle.read(upToCount: 6000) else { return nil }
+        var text = String(decoding: data, as: UTF8.self)
+        // Skip the front matter.
+        if text.hasPrefix("---\n"), let end = text.range(of: "\n---\n", range: text.index(text.startIndex, offsetBy: 3)..<text.endIndex) {
+            text = String(text[end.upperBound...])
+        }
+        return WikiLinkPreview(title: entry.displayTitle, text: text.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     /// Opens a document scrolled to `line` (1-based).

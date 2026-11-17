@@ -17,8 +17,6 @@ struct EditorScreen: View {
     @State private var findQuery = ""
     @State private var replacement = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var modeDim = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
@@ -36,14 +34,16 @@ struct EditorScreen: View {
                     MarkdownEditor(header: title(document),
                                    text: text, isEditable: !isReading, allowsReadOnlyTaskCheckboxToggling: true,
                                    navigator: navigator,
-                                   openWikiLink: openWikiLink, openTag: { state.tagSheet = $0 },
+                                   openWikiLink: openWikiLink,
+                                   previewWikiLink: { [path = document.path] in model.wikiLinkPreview($0, from: path) }, openTag: { state.tagSheet = $0 },
                                    reveal: model.revealRequest?.documentID == document.id ? model.revealRequest : nil,
                                    didReveal: { model.revealRequest = nil },
                                    onTopLineChange: { inspector.visibleLine = $0 },
+                                   initialScrollOffset: model.scrollOffsets[model.scrollKey(document: document)],
+                                   onScrollOffsetChange: { [key = model.scrollKey(document: document)] in model.scrollOffsets[key] = $0 },
                                    embeds: model.embedResolver(from: document.path))
                         // A fresh editor per note: undo history never crosses notes.
-                        .id(document.id)
-                        .opacity(modeDim ? 0 : 1)
+                        .id(model.scrollKey(document: document))
                         .overlay(alignment: .bottomTrailing) {
                             if showsFind {
                                 NoteFindPanel(navigator: navigator, query: $findQuery, replacement: $replacement,
@@ -85,17 +85,11 @@ struct EditorScreen: View {
         return AnyView(TitleField(document: document).environment(model))
     }
 
-    /// Read/write: the page dips out, flips while hidden, and fades back in.
+    /// Read/write: only the toolbar icon animates; the page switches at once.
     private func switchMode() {
         showsFind = false
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        guard !reduceMotion else { isReading.toggle(); return }
-        withAnimation(.easeOut(duration: 0.12)) { modeDim = true }
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(130))
-            isReading.toggle()
-            withAnimation(.easeInOut(duration: 0.24)) { modeDim = false }
-        }
+        isReading.toggle()
     }
 
     private var noteToolbar: some View {
