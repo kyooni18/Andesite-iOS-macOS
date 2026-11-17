@@ -22,6 +22,7 @@ final class MarkdownKeyboardBar: UIInputView {
         (.code, "chevron.left.forwardslash.chevron.right", "", "Code"),
         (.tag, "tag", "", "Tag"),
         (.quote, "text.quote", "", "Quote"),
+        (.table, "tablecells", "", "Table"),
         (.strikethrough, "strikethrough", "", "Strikethrough"),
         (.highlight, "highlighter", "", "Highlight"),
         (.outdent, "decrease.indent", "", "Outdent"),

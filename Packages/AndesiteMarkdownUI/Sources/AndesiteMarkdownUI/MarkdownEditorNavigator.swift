@@ -17,8 +17,40 @@ import UIKit
 public final class MarkdownEditorNavigator {
     /// Called with the first visible line whenever scrolling or editing changes it.
     public var onTopLineChange: ((Int) -> Void)?
+    /// Called with the vertical scroll offset whenever it changes (not while
+    /// a remembered offset is being restored).
+    public var onScrollOffsetChange: ((CGFloat) -> Void)?
+    /// A remembered offset to scroll to once the editor is on screen and laid out.
+    public var restoreOffset: CGFloat?
 
     public init() {}
+
+    private var isRestoring = false
+
+    /// Applies `restoreOffset`, retrying while the text is still being laid out.
+    private func beginRestore() {
+        guard let target = restoreOffset, pendingLine == nil else { return }
+        restoreOffset = nil
+        isRestoring = true
+        let delays: [Double] = [0, 0.05, 0.15, 0.3]
+        for (index, delay) in delays.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                guard let self, self.isRestoring else { return }
+                let landed = self.applyOffset(target)
+                if landed || index == delays.count - 1 {
+                    self.isRestoring = false
+                    self.reportOffset()
+                    self.lastTopLine = nil
+                    self.scheduleReport()
+                }
+            }
+        }
+    }
+
+    private func reportOffset() {
+        guard !isRestoring, let offset = currentOffset else { return }
+        onScrollOffsetChange?(offset)
+    }
 
     #if os(macOS)
     private weak var textView: NSTextView?
@@ -27,6 +59,19 @@ public final class MarkdownEditorNavigator {
     private var pendingLine: Int?
     private var lastTopLine: Int?
     private var updateScheduled = false
+
+    private var currentOffset: CGFloat? { textView?.enclosingScrollView?.contentView.bounds.origin.y }
+
+    private func scheduleReport() { scheduleUpdate() }
+
+    /// Returns whether the offset was reached.
+    private func applyOffset(_ target: CGFloat) -> Bool {
+        guard let scroll = textView?.enclosingScrollView, scroll.frame.width > 0 else { return false }
+        let clip = scroll.contentView
+        clip.scroll(to: NSPoint(x: clip.bounds.origin.x, y: target))
+        scroll.reflectScrolledClipView(clip)
+        return abs(clip.bounds.origin.y - target) < 1
+    }
 
     /// Scrolls `line` to the top of the editor and puts the caret at its
     /// start. Before the editor is on screen, it happens once it is.
@@ -89,7 +134,7 @@ public final class MarkdownEditorNavigator {
         // Let the editor lay out its text first.
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
-            if let line = self.pendingLine { self.reveal(line: line) } else { self.scheduleUpdate() }
+            if let line = self.pendingLine { self.reveal(line: line) } else { self.beginRestore(); self.scheduleUpdate() }
         }
     }
 
@@ -100,7 +145,8 @@ public final class MarkdownEditorNavigator {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.updateScheduled = false
-            guard let line = self.topLine, line != self.lastTopLine else { return }
+            self.reportOffset()
+            guard !self.isRestoring, let line = self.topLine, line != self.lastTopLine else { return }
             self.lastTopLine = line
             self.onTopLineChange?(line)
         }
@@ -135,6 +181,21 @@ public final class MarkdownEditorNavigator {
     private var pendingLine: Int?
     private var lastTopLine: Int?
     private var updateScheduled = false
+
+    private var currentOffset: CGFloat? { textView?.contentOffset.y }
+
+    private func scheduleReport() { scrolled() }
+
+    /// Returns whether the offset was reached.
+    private func applyOffset(_ target: CGFloat) -> Bool {
+        guard let textView, textView.window != nil, textView.bounds.height > 0 else { return false }
+        textView.layoutIfNeeded()
+        let maxY = max(-textView.adjustedContentInset.top,
+                       textView.contentSize.height - textView.bounds.height + textView.adjustedContentInset.bottom)
+        let y = min(max(target, -textView.adjustedContentInset.top), maxY)
+        textView.setContentOffset(CGPoint(x: 0, y: y), animated: false)
+        return abs(y - target) < 1
+    }
 
     private var findPanelHeight: CGFloat = 0
     private var currentFindRange: NSRange?
@@ -263,7 +324,8 @@ public final class MarkdownEditorNavigator {
         findPanelHeight = 0
         lastTopLine = nil
         DispatchQueue.main.async { [weak self] in
-            guard let self, let line = self.pendingLine else { return }
+            guard let self else { return }
+            guard let line = self.pendingLine else { self.beginRestore(); return }
             self.reveal(line: line)
         }
     }
@@ -276,7 +338,8 @@ public final class MarkdownEditorNavigator {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.updateScheduled = false
-            guard let line = self.topLine, line != self.lastTopLine else { return }
+            self.reportOffset()
+            guard !self.isRestoring, let line = self.topLine, line != self.lastTopLine else { return }
             self.lastTopLine = line
             self.onTopLineChange?(line)
         }

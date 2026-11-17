@@ -26,7 +26,7 @@ public struct MarkdownEdit: Equatable, Sendable {
 public enum MarkdownFormat: String, CaseIterable, Sendable {
     case bold, italic, strikethrough, highlight, code
     case link, wikiLink, tag
-    case heading, bulletList, numberedList, checklist, quote
+    case heading, bulletList, numberedList, checklist, quote, table
     case indent, outdent
 }
 
@@ -79,6 +79,7 @@ public enum MarkdownFormatting {
         case .quote: return toggleLinePrefix(ns, selection, matches: { $0.hasPrefix(">") },
                                              remove: { String($0.dropFirst($0.hasPrefix("> ") ? 2 : 1)) },
                                              add: { line, _ in "> " + line })
+        case .table: return table(ns, selection)
         case .indent: return lines(ns, selection, indentOnly: true) { "\t" + $0 }
         case .outdent: return lines(ns, selection, indentOnly: true) { line in
             if line.hasPrefix("\t") { return String(line.dropFirst()) }
@@ -128,6 +129,20 @@ public enum MarkdownFormatting {
         let insert = "\n" + indent + next
         return MarkdownEdit(range: NSRange(location: location, length: 0), replacement: insert,
                             selection: NSRange(location: location + (insert as NSString).length, length: 0))
+    }
+
+    /// A starter 2-column table on its own paragraph; the first header
+    /// cell is selected so typing replaces it.
+    private static func table(_ ns: NSString, _ selection: NSRange) -> MarkdownEdit {
+        let lineStart = ns.lineRange(for: NSRange(location: selection.location, length: 0)).location
+        let before = ns.substring(with: NSRange(location: lineStart, length: selection.location - lineStart))
+        let lead = before.trimmingCharacters(in: .whitespaces).isEmpty ? "" : "\n\n"
+        let header = "| Column 1 | Column 2 |"
+        let block = lead + header + "\n| --- | --- |\n|  |  |\n"
+        let cell = ("| " as NSString).length
+        return MarkdownEdit(range: selection, replacement: block,
+                            selection: NSRange(location: selection.location + (lead as NSString).length + cell,
+                                               length: ("Column 1" as NSString).length))
     }
 
     // MARK: Inline
@@ -315,6 +330,7 @@ extension MarkdownFormat {
         case .numberedList: String(localized: "Numbered List", bundle: .module)
         case .checklist: String(localized: "Checklist", bundle: .module)
         case .quote: String(localized: "Quote", bundle: .module)
+        case .table: String(localized: "Table", bundle: .module)
         case .indent: String(localized: "Indent", bundle: .module)
         case .outdent: String(localized: "Outdent", bundle: .module)
         }
@@ -335,6 +351,7 @@ extension MarkdownFormat {
         case .numberedList: "list.number"
         case .checklist: "checklist"
         case .quote: "text.quote"
+        case .table: "tablecells"
         case .indent: "increase.indent"
         case .outdent: "decrease.indent"
         }
@@ -344,7 +361,7 @@ extension MarkdownFormat {
     /// styles, links, then indentation.
     public static let menuGroups: [[MarkdownFormat]] = [
         [.bold, .italic, .strikethrough, .highlight, .code],
-        [.heading, .bulletList, .numberedList, .checklist, .quote],
+        [.heading, .bulletList, .numberedList, .checklist, .quote, .table],
         [.link, .wikiLink, .tag],
         [.indent, .outdent],
     ]
