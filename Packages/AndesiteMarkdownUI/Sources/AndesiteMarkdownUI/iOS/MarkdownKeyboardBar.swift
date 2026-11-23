@@ -286,15 +286,10 @@ final class MarkdownKeyboardBar: UIInputView {
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 9, bottom: 6, trailing: 9)
         configuration.background.cornerRadius = 8
         let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in action() })
-        // Colors follow state: disabled (nothing to undo) dims; an open popup's
-        // glyph is tinted and shaded; pinned shortcuts are shaded only.
+        // Disabled (nothing to undo) dims; an open popup and pinned shortcuts are shaded.
         button.configurationUpdateHandler = { button in
             var updated = button.configuration
-            if !button.isEnabled {
-                updated?.baseForegroundColor = .tertiaryLabel
-            } else {
-                updated?.baseForegroundColor = button.isSelected ? .tintColor : .label
-            }
+            updated?.baseForegroundColor = button.isEnabled ? .label : .tertiaryLabel
             updated?.background.backgroundColor = button.isSelected || button.tag == Self.shortcutTag ? .tertiarySystemFill : nil
             button.configuration = updated
         }
