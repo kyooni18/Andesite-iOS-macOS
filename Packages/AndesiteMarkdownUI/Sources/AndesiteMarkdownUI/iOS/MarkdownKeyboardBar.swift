@@ -100,6 +100,8 @@ final class MarkdownKeyboardBar: UIInputView {
         trailing.axis = .horizontal
         trailing.spacing = 2
         trailing.translatesAutoresizingMaskIntoConstraints = false
+        // Same height as the scrolling row, so all targets line up.
+        trailing.heightAnchor.constraint(equalTo: mainContainer.heightAnchor).isActive = true
 
         mainContainer.addSubview(scroll)
         mainContainer.addSubview(trailing)
@@ -133,7 +135,7 @@ final class MarkdownKeyboardBar: UIInputView {
             scroll.bottomAnchor.constraint(equalTo: mainContainer.bottomAnchor),
             scroll.trailingAnchor.constraint(equalTo: trailing.leadingAnchor),
             trailing.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -4),
-            trailing.centerYAnchor.constraint(equalTo: mainContainer.centerYAnchor),
+            trailing.topAnchor.constraint(equalTo: mainContainer.topAnchor),
             mainRow.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
             mainRow.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
             mainRow.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
@@ -197,7 +199,7 @@ final class MarkdownKeyboardBar: UIInputView {
         button.accessibilityHint = String(localized: "Opens more formatting options", bundle: .module)
         // A small chevron marks it as a popup.
         let chevron = UIImageView(image: UIImage(systemName: "chevron.up",
-                                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 6, weight: .heavy)))
+                                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 8, weight: .heavy)))
         chevron.tintColor = .secondaryLabel
         chevron.isUserInteractionEnabled = false
         chevron.translatesAutoresizingMaskIntoConstraints = false
@@ -281,13 +283,18 @@ final class MarkdownKeyboardBar: UIInputView {
             attributed.font = .monospacedSystemFont(ofSize: 15, weight: .semibold)
             configuration.attributedTitle = attributed
         }
-        configuration.baseForegroundColor = .label
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 9, bottom: 6, trailing: 9)
         configuration.background.cornerRadius = 8
         let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in action() })
-        // A popup's button stays shaded while its secondary row is open.
+        // Colors follow state: disabled (nothing to undo) dims; an open popup's
+        // glyph is tinted and shaded; pinned shortcuts are shaded only.
         button.configurationUpdateHandler = { button in
             var updated = button.configuration
+            if !button.isEnabled {
+                updated?.baseForegroundColor = .tertiaryLabel
+            } else {
+                updated?.baseForegroundColor = button.isSelected ? .tintColor : .label
+            }
             updated?.background.backgroundColor = button.isSelected || button.tag == Self.shortcutTag ? .tertiarySystemFill : nil
             button.configuration = updated
         }
