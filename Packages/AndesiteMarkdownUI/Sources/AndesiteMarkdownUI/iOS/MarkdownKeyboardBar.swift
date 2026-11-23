@@ -6,11 +6,14 @@ import UIKit
 /// The main row scrolls: first the actions used most recently (shortcuts),
 /// then popup buttons (text style, headings, insert, table) and individual
 /// buttons (lists, quote, indentation), then undo, redo and hide-keyboard.
-/// A popup button opens a secondary row of its actions above the main row;
-/// tapping it again, or another popup button, toggles it. Holding it opens
-/// it too. What is on the bar is set in Settings (`KeyboardToolbarLayout`).
+/// A popup button opens a secondary row of its actions above the main row,
+/// titled with the popup's name and closed by an ✕; tapping the popup button
+/// again, or another popup button, toggles it. Holding it opens it too.
+/// What is on the bar is set in Settings (`KeyboardToolbarLayout`).
 ///
-/// Buttons don't take focus, so the caret and any composition stay put.
+/// Buttons are plain glyphs with no fill; open state shows as a flipped
+/// chevron, not a tint. Buttons don't take focus, so the caret and any
+/// composition stay put.
 final class MarkdownKeyboardBar: UIInputView {
     private weak var textView: UITextView?
     private var layout = KeyboardToolbarStore.load()
@@ -18,9 +21,11 @@ final class MarkdownKeyboardBar: UIInputView {
     private var undoButton: UIButton?
     private var redoButton: UIButton?
     private var groupButtons: [ToolbarGroup: UIButton] = [:]
+    private var chevrons: [ToolbarGroup: UIImageView] = [:]
 
     private let mainContainer = UIView()
     private let popupContainer = UIView()
+    private let popupTitle = UILabel()
     private let popupScroll = UIScrollView()
     private let popupRow = UIStackView()
     private let mainRow = UIStackView()
@@ -28,8 +33,6 @@ final class MarkdownKeyboardBar: UIInputView {
 
     private static let mainHeight: CGFloat = 44
     private static let popupRowHeight: CGFloat = 42
-    /// Marks a shortcut button, which is shaded.
-    private static let shortcutTag = 1
 
     init(textView: UITextView) {
         self.textView = textView
@@ -70,6 +73,17 @@ final class MarkdownKeyboardBar: UIInputView {
         popupRow.translatesAutoresizingMaskIntoConstraints = false
         popupScroll.addSubview(popupRow)
         popupContainer.addSubview(popupScroll)
+        popupTitle.font = .preferredFont(forTextStyle: .caption1)
+        popupTitle.adjustsFontForContentSizeCategory = true
+        popupTitle.textColor = .secondaryLabel
+        popupTitle.translatesAutoresizingMaskIntoConstraints = false
+        popupTitle.setContentHuggingPriority(.required, for: .horizontal)
+        popupContainer.addSubview(popupTitle)
+        let close = makeButton(symbol: "xmark", title: "", label: String(localized: "Close Options", bundle: .module)) { [weak self] in
+            self?.setPopup(nil, animated: true)
+        }
+        close.translatesAutoresizingMaskIntoConstraints = false
+        popupContainer.addSubview(close)
         let hairline = UIView()
         hairline.backgroundColor = .separator
         hairline.translatesAutoresizingMaskIntoConstraints = false
@@ -116,10 +130,14 @@ final class MarkdownKeyboardBar: UIInputView {
             mainContainer.heightAnchor.constraint(equalToConstant: Self.mainHeight),
             mainContainer.bottomAnchor.constraint(equalTo: bottomAnchor),
 
-            popupScroll.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 4),
-            popupScroll.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -4),
+            popupTitle.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 12),
+            popupTitle.centerYAnchor.constraint(equalTo: popupScroll.centerYAnchor),
+            popupScroll.leadingAnchor.constraint(equalTo: popupTitle.trailingAnchor, constant: 8),
+            popupScroll.trailingAnchor.constraint(equalTo: close.leadingAnchor, constant: -4),
             popupScroll.topAnchor.constraint(equalTo: popupContainer.topAnchor),
             popupScroll.heightAnchor.constraint(equalToConstant: Self.popupRowHeight),
+            close.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -4),
+            close.centerYAnchor.constraint(equalTo: popupScroll.centerYAnchor),
             popupRow.leadingAnchor.constraint(equalTo: popupScroll.contentLayoutGuide.leadingAnchor),
             popupRow.trailingAnchor.constraint(equalTo: popupScroll.contentLayoutGuide.trailingAnchor),
             popupRow.topAnchor.constraint(equalTo: popupScroll.contentLayoutGuide.topAnchor),
@@ -153,37 +171,33 @@ final class MarkdownKeyboardBar: UIInputView {
         groupButtons = [:]
         let shortcuts = layout.shortcuts
         for action in shortcuts {
-            mainRow.addArrangedSubview(actionButton(action, isShortcut: true))
+            mainRow.addArrangedSubview(actionButton(action))
         }
         if !shortcuts.isEmpty, !layout.entries.isEmpty { mainRow.addArrangedSubview(separator()) }
         for entry in layout.entries {
             switch entry {
             case .group(let group): mainRow.addArrangedSubview(groupButton(group))
-            case .action(let action): mainRow.addArrangedSubview(actionButton(action, isShortcut: false))
+            case .action(let action): mainRow.addArrangedSubview(actionButton(action))
             }
         }
         updateGroupSelection()
     }
 
     private func reloadPopupRow(_ group: ToolbarGroup) {
+        popupTitle.text = group.title
         popupRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
         for action in layout.actions(in: group) {
-            popupRow.addArrangedSubview(actionButton(action, isShortcut: false))
+            popupRow.addArrangedSubview(actionButton(action))
         }
         popupScroll.setContentOffset(.zero, animated: false)
     }
 
     // MARK: Buttons
 
-    private func actionButton(_ action: ToolbarAction, isShortcut: Bool) -> UIButton {
-        let button = makeButton(symbol: action.symbol, title: action.label, label: action.title) { [weak self] in
+    private func actionButton(_ action: ToolbarAction) -> UIButton {
+        makeButton(symbol: action.symbol, title: action.label, label: action.title) { [weak self] in
             self?.perform(action)
         }
-        if isShortcut {
-            button.tag = Self.shortcutTag
-            button.setNeedsUpdateConfiguration()
-        }
-        return button
     }
 
     private func groupButton(_ group: ToolbarGroup) -> UIButton {
@@ -197,17 +211,22 @@ final class MarkdownKeyboardBar: UIInputView {
         hold.minimumPressDuration = 0.3
         button.addGestureRecognizer(hold)
         button.accessibilityHint = String(localized: "Opens more formatting options", bundle: .module)
-        // A small chevron marks it as a popup.
-        let chevron = UIImageView(image: UIImage(systemName: "chevron.up",
-                                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 8, weight: .heavy)))
+        // A small chevron marks it as a popup; it flips while the popup is open.
+        let chevron = UIImageView(image: chevronImage(open: false))
         chevron.tintColor = .secondaryLabel
         chevron.isUserInteractionEnabled = false
         chevron.translatesAutoresizingMaskIntoConstraints = false
         button.addSubview(chevron)
         NSLayoutConstraint.activate([chevron.trailingAnchor.constraint(equalTo: button.trailingAnchor, constant: -5),
                                      chevron.bottomAnchor.constraint(equalTo: button.bottomAnchor, constant: -5)])
+        chevrons[group] = chevron
         groupButtons[group] = button
         return button
+    }
+
+    private func chevronImage(open: Bool) -> UIImage? {
+        UIImage(systemName: open ? "chevron.down" : "chevron.up",
+                withConfiguration: UIImage.SymbolConfiguration(pointSize: 8, weight: .heavy))
     }
 
     @objc private func groupHeld(_ gesture: UILongPressGestureRecognizer) {
@@ -219,8 +238,10 @@ final class MarkdownKeyboardBar: UIInputView {
 
     private func updateGroupSelection() {
         for (group, button) in groupButtons {
-            button.isSelected = group == openGroup
-            button.accessibilityValue = group == openGroup ? String(localized: "Open", bundle: .module) : nil
+            let open = group == openGroup
+            button.isSelected = open
+            chevrons[group]?.image = chevronImage(open: open)
+            button.accessibilityValue = open ? String(localized: "Open", bundle: .module) : nil
         }
     }
 
@@ -284,13 +305,11 @@ final class MarkdownKeyboardBar: UIInputView {
             configuration.attributedTitle = attributed
         }
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 9, bottom: 6, trailing: 9)
-        configuration.background.cornerRadius = 8
         let button = UIButton(configuration: configuration, primaryAction: UIAction { _ in action() })
-        // Disabled (nothing to undo) dims; an open popup and pinned shortcuts are shaded.
+        // Plain: no fill in any state. Disabled (nothing to undo) only dims.
         button.configurationUpdateHandler = { button in
             var updated = button.configuration
             updated?.baseForegroundColor = button.isEnabled ? .label : .tertiaryLabel
-            updated?.background.backgroundColor = button.isSelected || button.tag == Self.shortcutTag ? .tertiarySystemFill : nil
             button.configuration = updated
         }
         button.accessibilityLabel = label
