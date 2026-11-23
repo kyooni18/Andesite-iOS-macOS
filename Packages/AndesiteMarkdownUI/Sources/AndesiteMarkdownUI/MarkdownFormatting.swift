@@ -131,18 +131,77 @@ public enum MarkdownFormatting {
                             selection: NSRange(location: location + (insert as NSString).length, length: 0))
     }
 
-    /// A starter 2-column table on its own paragraph; the first header
-    /// cell is selected so typing replaces it.
-    private static func table(_ ns: NSString, _ selection: NSRange) -> MarkdownEdit {
+    /// A starter table on its own paragraph: `columns` columns and `rows`
+    /// empty body rows. The first header cell is selected so typing
+    /// replaces it.
+    private static func table(_ ns: NSString, _ selection: NSRange, columns: Int = 2, rows: Int = 1) -> MarkdownEdit {
+        let columns = max(1, columns), rows = max(1, rows)
         let lineStart = ns.lineRange(for: NSRange(location: selection.location, length: 0)).location
         let before = ns.substring(with: NSRange(location: lineStart, length: selection.location - lineStart))
         let lead = before.trimmingCharacters(in: .whitespaces).isEmpty ? "" : "\n\n"
-        let header = "| Column 1 | Column 2 |"
-        let block = lead + header + "\n| --- | --- |\n|  |  |\n"
+        let header = "| " + (1...columns).map { "Column \($0)" }.joined(separator: " | ") + " |"
+        let divider = "|" + String(repeating: " --- |", count: columns)
+        let body = "|" + String(repeating: "  |", count: columns)
+        let block = lead + ([header, divider] + Array(repeating: body, count: rows)).joined(separator: "\n") + "\n"
         let cell = ("| " as NSString).length
         return MarkdownEdit(range: selection, replacement: block,
                             selection: NSRange(location: selection.location + (lead as NSString).length + cell,
                                                length: ("Column 1" as NSString).length))
+    }
+
+    /// A table with `columns` columns and `rows` body rows.
+    public static func table(columns: Int, rows: Int, in text: String, selection: NSRange) -> MarkdownEdit {
+        let ns = text as NSString
+        return table(ns, clamp(selection, ns.length), columns: columns, rows: rows)
+    }
+
+    /// Sets the selected lines to heading `level` (1...6), or back to plain
+    /// text when they already are at that level.
+    public static func heading(level: Int, in text: String, selection: NSRange) -> MarkdownEdit {
+        let ns = text as NSString
+        let level = min(max(level, 1), 6)
+        return lines(ns, clamp(selection, ns.length)) { line in
+            let (indent, rest) = splitIndent(line)
+            let hashes = rest.prefix { $0 == "#" }.count
+            let isHeading = hashes > 0 && hashes <= 6 && (rest.count == hashes || rest.dropFirst(hashes).first == " ")
+            let body = isHeading ? String(rest.dropFirst(hashes).dropFirst(rest.count > hashes ? 1 : 0)) : rest
+            if isHeading && hashes == level { return indent + body }
+            return indent + String(repeating: "#", count: level) + " " + body
+        }
+    }
+
+    /// `![[selection]]`: embeds a note or file.
+    public static func embed(in text: String, selection: NSRange) -> MarkdownEdit {
+        let ns = text as NSString
+        let selection = clamp(selection, ns.length)
+        let selected = ns.substring(with: selection)
+        return MarkdownEdit(range: selection, replacement: "![[\(selected)]]",
+                            selection: NSRange(location: selection.location + 3 + (selected as NSString).length, length: 0))
+    }
+
+    /// `![selection](url)`: an image from a web address; "url" is selected.
+    public static func image(in text: String, selection: NSRange) -> MarkdownEdit {
+        let ns = text as NSString
+        let selection = clamp(selection, ns.length)
+        let selected = ns.substring(with: selection)
+        let urlStart = selection.location + 2 + (selected as NSString).length + 2
+        return MarkdownEdit(range: selection, replacement: "![\(selected)](url)",
+                            selection: NSRange(location: urlStart, length: 3))
+    }
+
+    /// A fenced code block on its own lines around the selection; the caret
+    /// goes after the opening fence when nothing is selected.
+    public static func codeBlock(in text: String, selection: NSRange) -> MarkdownEdit {
+        let ns = text as NSString
+        let selection = clamp(selection, ns.length)
+        let lineStart = ns.lineRange(for: NSRange(location: selection.location, length: 0)).location
+        let before = ns.substring(with: NSRange(location: lineStart, length: selection.location - lineStart))
+        let lead = before.isEmpty ? "" : "\n"
+        let selected = ns.substring(with: selection)
+        let open = lead + "```\n"
+        return MarkdownEdit(range: selection, replacement: open + selected + "\n```\n",
+                            selection: NSRange(location: selection.location + (open as NSString).length,
+                                               length: (selected as NSString).length))
     }
 
     // MARK: Inline

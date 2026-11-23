@@ -39,6 +39,21 @@ enum EditorFormatting {
         perform(MarkdownFormatting.edit(format, in: text, selection: textView.selectedRange()), on: textView)
     }
 
+    /// A keyboard-toolbar action: the same commands, plus the ones only the
+    /// toolbar has (heading levels, embeds, code blocks, table presets).
+    static func apply(_ action: ToolbarAction, to textView: NSTextView) {
+        if let format = action.markdownFormat {
+            apply(format, to: textView)
+            return
+        }
+        guard textView.isEditable else { return }
+        #if !os(macOS)
+        if textView.markedTextRange != nil { textView.unmarkText() }
+        #endif
+        guard let edit = action.edit(in: textView.string, selection: textView.selectedRange()) else { return }
+        perform(edit, on: textView)
+    }
+
     /// Applies `edit` as its smallest difference (common ends kept).
     static func perform(_ edit: MarkdownEdit, on textView: NSTextView) {
         let old = textView.string as NSString

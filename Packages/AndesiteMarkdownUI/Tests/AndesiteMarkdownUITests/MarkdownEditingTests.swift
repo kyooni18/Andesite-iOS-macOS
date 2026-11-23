@@ -201,3 +201,55 @@ final class EngineEditorMacTests: XCTestCase {
     }
 }
 #endif
+
+/// The keyboard toolbar's layout and the edits only it has.
+final class KeyboardToolbarLayoutTests: XCTestCase {
+    func testHeadingLevelSetsAndTogglesOff() {
+        let text = "Title"
+        let h2 = MarkdownFormatting.heading(level: 2, in: text, selection: NSRange(location: 0, length: 0))
+        XCTAssertEqual(h2.applied(to: text), "## Title")
+        XCTAssertEqual(MarkdownFormatting.heading(level: 3, in: "## Title", selection: NSRange(location: 0, length: 0)).applied(to: "## Title"), "### Title")
+        XCTAssertEqual(MarkdownFormatting.heading(level: 2, in: "## Title", selection: NSRange(location: 0, length: 0)).applied(to: "## Title"), "Title")
+    }
+
+    func testTablePresetsHaveTheRightShape() {
+        let edit = ToolbarAction.table3x3.edit(in: "", selection: NSRange(location: 0, length: 0))
+        XCTAssertEqual(edit?.applied(to: ""),
+                       "| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |\n|  |  |  |\n|  |  |  |\n|  |  |  |\n")
+        // The 2 × 1 starter the Format menu inserts is unchanged.
+        XCTAssertEqual(MarkdownFormatting.edit(.table, in: "", selection: NSRange(location: 0, length: 0)).applied(to: ""),
+                       "| Column 1 | Column 2 |\n| --- | --- |\n|  |  |\n")
+    }
+
+    func testRecentActionBecomesAShortcutAndFollowsTheLayout() {
+        var layout = KeyboardToolbarLayout.standard
+        XCTAssertEqual(layout.shortcuts, [.bold])
+        layout.recordUse(.italic)
+        layout.recordUse(.bulletList)   // individual buttons aren't remembered
+        XCTAssertEqual(layout.shortcuts, [.italic])
+        layout.shortcutCount = 2
+        XCTAssertEqual(layout.shortcuts, [.italic, .bold])
+        // Hidden from its popup, or its popup off the bar: no shortcut.
+        layout.hide(.italic)
+        XCTAssertEqual(layout.shortcuts, [.bold])
+        layout.hide(.group(.format))
+        XCTAssertEqual(layout.shortcuts, [])
+        layout.shortcutCount = 0
+        layout.show(.group(.format))
+        XCTAssertEqual(layout.shortcuts, [])
+    }
+
+    func testLayoutSurvivesSavingAndIgnoresUnknownIds() throws {
+        var layout = KeyboardToolbarLayout.standard
+        layout.hide(.table2x2)
+        layout.recordUse(.heading2)
+        layout.popupStaysOpen = false
+        let data = try JSONEncoder().encode(layout)
+        XCTAssertEqual(try JSONDecoder().decode(KeyboardToolbarLayout.self, from: data), layout)
+
+        let future = #"{"entries":["group.format","group.hologram","action.bulletList","action.bold","group.format"],"recents":["bold","nope"]}"#
+        let decoded = try JSONDecoder().decode(KeyboardToolbarLayout.self, from: Data(future.utf8))
+        XCTAssertEqual(decoded.entries, [.group(.format), .action(.bulletList)])
+        XCTAssertEqual(decoded.recents, [.bold])
+    }
+}
