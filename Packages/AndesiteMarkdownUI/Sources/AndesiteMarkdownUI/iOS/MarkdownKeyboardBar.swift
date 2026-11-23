@@ -114,8 +114,6 @@ final class MarkdownKeyboardBar: UIInputView {
         trailing.axis = .horizontal
         trailing.spacing = 2
         trailing.translatesAutoresizingMaskIntoConstraints = false
-        // Same height as the scrolling row, so all targets line up.
-        trailing.heightAnchor.constraint(equalTo: mainContainer.heightAnchor).isActive = true
 
         mainContainer.addSubview(scroll)
         mainContainer.addSubview(trailing)
@@ -154,6 +152,8 @@ final class MarkdownKeyboardBar: UIInputView {
             scroll.trailingAnchor.constraint(equalTo: trailing.leadingAnchor),
             trailing.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -4),
             trailing.topAnchor.constraint(equalTo: mainContainer.topAnchor),
+            // Same height as the scrolling row, so all targets line up.
+            trailing.heightAnchor.constraint(equalTo: mainContainer.heightAnchor),
             mainRow.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
             mainRow.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
             mainRow.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
