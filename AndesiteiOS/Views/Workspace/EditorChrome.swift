@@ -80,8 +80,8 @@ struct EditorTopBar: View {
 }
 
 /// Bottom, left to right: back and forward (each only while it can go
-/// somewhere), the tabs, a new tab, find in note, the inspector. The
-/// buttons share the width evenly, so they spread out as navigation comes
+/// somewhere), the tabs, a new tab, find in note, the inspector, packed
+/// together and centred, so the row grows and shrinks as navigation comes
 /// and goes.
 struct EditorBottomBar: View {
     @Environment(AppState.self) private var state
@@ -94,24 +94,20 @@ struct EditorBottomBar: View {
         let overview = state.showsTabOverview
         let canGoBack = model.canGoBack && !overview
         let canGoForward = model.canGoForward && !overview
-        HStack(spacing: 0) {
+        HStack(spacing: 2) {
             if canGoBack {
                 BarButton(systemImage: "chevron.backward", label: "Back") { model.goBack() }
                     .keyboardShortcut("[")
-                    .frame(maxWidth: .infinity)
                     .transition(.opacity.combined(with: .scale(scale: 0.6)))
             }
             if canGoForward {
                 BarButton(systemImage: "chevron.forward", label: "Forward") { model.goForward() }
                     .keyboardShortcut("]")
-                    .frame(maxWidth: .infinity)
                     .transition(.opacity.combined(with: .scale(scale: 0.6)))
             }
             TabCountButton()
-                .frame(maxWidth: .infinity)
             BarButton(systemImage: "plus", label: "New Tab") { state.newTab() }
                 .disabled(model.vaultURL == nil)
-                .frame(maxWidth: .infinity)
             if !overview {
                 BarButton(systemImage: "magnifyingglass", label: "Find in Note") {
                     chrome.showsFind.toggle()
@@ -119,15 +115,12 @@ struct EditorBottomBar: View {
                 .keyboardShortcut("f")
                 .accessibilityAddTraits(chrome.showsFind ? .isSelected : [])
                 .disabled(model.openDocument == nil || model.activeTab?.graph != nil)
-                .frame(maxWidth: .infinity)
                 BarButton(systemImage: "loupe", label: state.showsInspector ? "Hide Inspector" : "Show Inspector") {
                     state.showsInspector.toggle()
                 }
                 .disabled(sizeClass == .compact && model.openDocument == nil)
-                .frame(maxWidth: .infinity)
             }
         }
-        .frame(maxWidth: sizeClass == .compact ? .infinity : 520)
         .padding(.horizontal, 6)
         .frame(height: EditorChrome.barHeight)
         .frame(maxWidth: .infinity)

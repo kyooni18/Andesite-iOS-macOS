@@ -39,8 +39,6 @@ struct EditorTitleLayer: View {
     @State private var draft = ""
     @FocusState private var isFocused: Bool
     @State private var titleWidth: CGFloat = 0
-    @State private var prefixWidth: CGFloat = 0
-    @State private var suffixWidth: CGFloat = 0
 
     private typealias M = EditorTitleMetrics
 
@@ -56,47 +54,21 @@ struct EditorTitleLayer: View {
         let scale = 1 + (M.smallScale - 1) * progress
 
         // Widths at full size. The collapsed label must fit between the
-        // bar's buttons; the path gives way first.
+        // bar's buttons.
         let collapsedLimit = max(0, (width - 2 * M.sideReserve) / M.smallScale)
-        let slot = max(60, min(width - 32, collapsedLimit - suffixWidth))
+        let slot = max(60, min(width - 32, collapsedLimit))
         let shownTitle = min(titleWidth, slot)
-        let shownPrefix = min(prefixWidth, max(0, collapsedLimit - shownTitle - suffixWidth))
-        let collapsedWidth = (shownPrefix + shownTitle + suffixWidth) * M.smallScale
-        let collapsedX = (width - collapsedWidth) / 2 + shownPrefix * M.smallScale
+        let collapsedWidth = shownTitle * M.smallScale
+        let collapsedX = (width - collapsedWidth) / 2
         let x = 16 + (collapsedX - 16) * progress
-        // The path and extension appear over the last part of the travel.
-        let extras = Self.smoothstep(0.35, 1, progress)
 
         ZStack(alignment: .topLeading) {
             Color.clear
-
-            if shownPrefix > 12 {
-                Text(verbatim: prefix)
-                    .font(M.font)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .truncationMode(.head)
-                    .frame(width: shownPrefix, height: M.lineHeight, alignment: .trailing)
-                    .scaleEffect(scale, anchor: .topLeading)
-                    .offset(x: x - shownPrefix * scale, y: y)
-                    .opacity(extras)
-                    .accessibilityHidden(true)
-            }
 
             title
                 .frame(width: slot, height: M.lineHeight, alignment: .leading)
                 .scaleEffect(scale, anchor: .topLeading)
                 .offset(x: x, y: y)
-
-            Text(verbatim: suffix)
-                .font(M.font)
-                .foregroundStyle(.secondary)
-                .fixedSize()
-                .frame(height: M.lineHeight)
-                .scaleEffect(scale, anchor: .topLeading)
-                .offset(x: x + shownTitle * scale, y: y)
-                .opacity(extras)
-                .accessibilityHidden(true)
 
             // Once it's a label, tapping it goes back to the top.
             if progress > 0.6 {
@@ -105,7 +77,7 @@ struct EditorTitleLayer: View {
                     .frame(width: collapsedWidth + 24, height: EditorChrome.barHeight)
                     .offset(x: (width - collapsedWidth - 24) / 2, y: safeTop)
                     .onTapGesture { chrome.scrollToTop?() }
-                    .accessibilityLabel(Text(verbatim: prefix + displayedTitle + suffix))
+                    .accessibilityLabel(Text(verbatim: displayedTitle))
                     .accessibilityHint("Scrolls to the top")
                     .accessibilityAddTraits(.isButton)
             }
@@ -153,36 +125,12 @@ struct EditorTitleLayer: View {
             Text(verbatim: displayedTitle.isEmpty ? VaultModel.untitledName : displayedTitle)
                 .font(M.font).fixedSize()
                 .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { titleWidth = $0 }
-            Text(verbatim: prefix)
-                .font(M.font).fixedSize()
-                .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { prefixWidth = $0 }
-            Text(verbatim: suffix)
-                .font(M.font).fixedSize()
-                .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { suffixWidth = $0 }
         }
         .hidden()
         .accessibilityHidden(true)
     }
 
     private var displayedTitle: String { isReading ? document.title : draft }
-
-    /// "Folder / Sub / ", or nothing for a note at the vault's root.
-    private var prefix: String {
-        let folders = document.path.split(separator: "/").dropLast()
-        return folders.isEmpty ? "" : folders.joined(separator: " / ") + " / "
-    }
-
-    /// The file's extension, ".md" for a note.
-    private var suffix: String {
-        let name = document.path.split(separator: "/").last.map(String.init) ?? document.path
-        guard let dot = name.lastIndex(of: "."), dot != name.startIndex else { return "" }
-        return String(name[dot...])
-    }
-
-    private static func smoothstep(_ edge0: CGFloat, _ edge1: CGFloat, _ x: CGFloat) -> CGFloat {
-        let t = min(1, max(0, (x - edge0) / (edge1 - edge0)))
-        return t * t * (3 - 2 * t)
-    }
 
     private func focusIfRequested() {
         guard model.titleFocusRequest == document.id, !isReading else { return }
