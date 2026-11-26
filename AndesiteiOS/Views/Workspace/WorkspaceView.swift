@@ -139,19 +139,31 @@ struct WorkspaceView: View {
     }
 }
 
-/// The note side: the tab strip on top, then the open tab, or every tab
-/// as a card. The inspector is a column beside it on iPad, a sheet on iPhone.
+/// The note side: the open tab, or every tab as a card, edge to edge under
+/// two floating bars with no background of their own. A progressive blur
+/// at the top and bottom keeps their buttons legible over the text, and
+/// the note's title floats over the top one as it collapses. The inspector
+/// is a column beside it on iPad, a sheet on iPhone.
 struct MainColumn: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @State private var chrome = EditorChrome()
+    @State private var screen = ScreenGeometry()
     let isSidebarPersistent: Bool
+
+    private nonisolated struct ScreenGeometry: Equatable, Sendable {
+        var width: CGFloat = 0
+        var insets = EdgeInsets()
+    }
+
+    /// How far each blur reaches past its bar, fading out.
+    private static let blurFade: CGFloat = 22
 
     var body: some View {
         @Bindable var state = state
         NavigationStack {
-            VStack(spacing: 0) {
-                TabStrip(isSidebarPersistent: isSidebarPersistent)
+            ZStack {
                 ZStack {
                     TabContent()
                         // The blur snaps (animating it re-blurs the whole editor every
@@ -167,9 +179,53 @@ struct MainColumn: View {
                     }
                 }
                 .animation(.smooth(duration: 0.25), value: state.showsTabOverview)
+                // Pages keep clear of the bars; the editor ignores this and
+                // scrolls underneath, insetting its text instead.
+                .safeAreaPadding(.top, EditorChrome.barHeight)
+                .safeAreaPadding(.bottom, chrome.isKeyboardVisible ? 0 : EditorChrome.barHeight)
+
+                ProgressiveBlur(edge: .top)
+                    .frame(height: screen.insets.top + EditorChrome.barHeight + Self.blurFade)
+                    .frame(maxHeight: .infinity, alignment: .top)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                ProgressiveBlur(edge: .bottom)
+                    .frame(height: screen.insets.bottom + EditorChrome.barHeight + Self.blurFade)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+                    .ignoresSafeArea()
+                    .opacity(chrome.isKeyboardVisible ? 0 : 1)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+
+                if let document = model.openDocument, model.activeTab?.graph == nil, !state.showsTabOverview {
+                    EditorTitleLayer(document: document, width: screen.width, safeTop: screen.insets.top)
+                        .id(document.id)
+                        .ignoresSafeArea()
+                        .transition(.opacity)
+                }
+
+                VStack(spacing: 0) {
+                    EditorTopBar(isSidebarPersistent: isSidebarPersistent)
+                    Spacer(minLength: 0)
+                    EditorBottomBar()
+                        .opacity(chrome.isKeyboardVisible ? 0 : 1)
+                        .allowsHitTesting(!chrome.isKeyboardVisible)
+                        .accessibilityHidden(chrome.isKeyboardVisible)
+                }
+                // The bottom bar fades where it is rather than riding up on the keyboard.
+                .ignoresSafeArea(.keyboard)
+            }
+            .background {
+                Color.clear
+                    .ignoresSafeArea()
+                    .onGeometryChange(for: ScreenGeometry.self, of: {
+                        ScreenGeometry(width: $0.size.width, insets: $0.safeAreaInsets)
+                    }) { screen = $0 }
             }
             .toolbar(.hidden, for: .navigationBar)
         }
+        .environment(chrome)
         .inspector(isPresented: Binding(get: { state.showsInspector && sizeClass != .compact },
                                         set: { state.showsInspector = $0 })) {
             InspectorScreen()

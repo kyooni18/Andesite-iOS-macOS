@@ -262,6 +262,46 @@ public final class MarkdownEditorNavigator {
 
     private func scheduleReport() { scrolled() }
 
+    /// Called synchronously on every scroll frame with how far the text is
+    /// scrolled below its resting top (0 at rest, negative while pulled
+    /// down), for chrome that tracks the scroll position frame by frame.
+    public var onLiveScroll: ((CGFloat) -> Void)?
+
+    /// Space the embedder's floating bars cover, kept clear of the text at rest.
+    private var chromeInsets: (top: CGFloat, bottom: CGFloat) = (0, 0)
+
+    /// Reserves `top` and `bottom` for floating bars drawn over a full-bleed
+    /// editor. The text scrolls under them; the scroll view's own safe-area
+    /// adjustment is turned off, so these are the only outer insets.
+    public func setChromeInsets(top: CGFloat, bottom: CGFloat) {
+        let old = chromeInsets
+        chromeInsets = (top, bottom)
+        guard let textView else { return }
+        applyChromeInsets(to: textView, old: old)
+    }
+
+    private func applyChromeInsets(to textView: UITextView, old: (top: CGFloat, bottom: CGFloat)) {
+        let wasAtTop = textView.contentOffset.y <= -textView.adjustedContentInset.top + 0.5
+        textView.contentInsetAdjustmentBehavior = .never
+        textView.contentInset.top = chromeInsets.top
+        textView.contentInset.bottom += chromeInsets.bottom - old.bottom
+        textView.verticalScrollIndicatorInsets.top = chromeInsets.top
+        textView.verticalScrollIndicatorInsets.bottom += chromeInsets.bottom - old.bottom
+        if wasAtTop { textView.contentOffset.y = -chromeInsets.top }
+        reportLiveScroll()
+    }
+
+    private func reportLiveScroll() {
+        guard let textView else { return }
+        onLiveScroll?(textView.contentOffset.y + textView.adjustedContentInset.top)
+    }
+
+    /// Scrolls back to the top of the note.
+    public func scrollToTop() {
+        guard let textView else { return }
+        textView.setContentOffset(CGPoint(x: 0, y: -textView.adjustedContentInset.top), animated: true)
+    }
+
     /// Returns whether the offset was reached.
     private func applyOffset(_ target: CGFloat) -> Bool {
         guard let textView, textView.window != nil, textView.bounds.height > 0 else { return false }
@@ -399,6 +439,7 @@ public final class MarkdownEditorNavigator {
         currentFindRange = nil
         findPanelHeight = 0
         lastTopLine = nil
+        applyChromeInsets(to: textView, old: (0, 0))
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             guard let line = self.pendingLine else { self.beginRestore(); return }
@@ -408,6 +449,7 @@ public final class MarkdownEditorNavigator {
 
     /// Called as the editor scrolls; reports the top line once per burst.
     func scrolled() {
+        reportLiveScroll()
         paintFindMatch()
         guard !updateScheduled else { return }
         updateScheduled = true

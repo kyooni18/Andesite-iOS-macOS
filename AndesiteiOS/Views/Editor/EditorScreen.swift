@@ -2,36 +2,29 @@ import SwiftUI
 import AndesiteCore
 import AndesiteMarkdownUI
 
-/// The active tab's note: a conflict or missing-file notice when needed,
-/// then the Mac's Markdown editor with the title scrolling above the text
-/// (and a formatting bar above the keyboard). An empty tab shows a start
-/// page.
+/// The active tab's note, edge to edge: the text scrolls under the main
+/// column's floating bars (see `EditorChrome`), with room kept at the top
+/// for the title, which floats above it (`EditorTitleLayer`). A conflict
+/// or missing-file notice scrolls with the text, under the title. An
+/// empty tab shows a start page.
 struct EditorScreen: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
     @Environment(InspectorModel.self) private var inspector
+    @Environment(EditorChrome.self) private var chrome
     @AppStorage("ios.readingMode") private var isReading = false
     @State private var navigator = MarkdownEditorNavigator()
-    @State private var showsFind = false
     @State private var replacesText = false
     @State private var findQuery = ""
     @State private var replacement = ""
+    @State private var safeArea = EdgeInsets()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
             if let document = model.openDocument {
-                VStack(spacing: 0) {
-                    noteToolbar
-                    NotePathBar(path: document.path)
-                    if document.hasConflict {
-                        ConflictBanner()
-                    } else if document.isMissing {
-                        MissingDocumentBanner()
-                    }
-                    // The title is part of the scrolling page, above the
-                    // text, as on the Mac.
-                    MarkdownEditor(header: title(document),
+                ZStack {
+                    MarkdownEditor(header: header(document),
                                    text: text, isEditable: !isReading, allowsReadOnlyTaskCheckboxToggling: true,
                                    navigator: navigator,
                                    openWikiLink: openWikiLink,
@@ -44,23 +37,49 @@ struct EditorScreen: View {
                                    embeds: model.embedResolver(from: document.path))
                         // A fresh editor per note: undo history never crosses notes.
                         .id(model.scrollKey(document: document))
-                        .overlay(alignment: .bottomTrailing) {
-                            if showsFind {
-                                NoteFindPanel(navigator: navigator, query: $findQuery, replacement: $replacement,
-                                              replacesText: $replacesText, isReading: isReading,
-                                              noteText: document.text, close: { showsFind = false })
-                                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                            }
-                        }
-                        .animation(reduceMotion ? nil : .snappy(duration: 0.24), value: showsFind)
+                        // Under the bars; the insets below keep the text clear of them at rest.
+                        .ignoresSafeArea(.container, edges: .vertical)
+                        .onGeometryChange(for: EdgeInsets.self, of: { $0.safeAreaInsets }) { safeArea = $0 }
                 }
+                .overlay(alignment: .bottomTrailing) {
+                    if chrome.showsFind {
+                        NoteFindPanel(navigator: navigator, query: $findQuery, replacement: $replacement,
+                                      replacesText: $replacesText, isReading: isReading,
+                                      noteText: document.text, close: { chrome.showsFind = false })
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                }
+                .animation(reduceMotion ? nil : .snappy(duration: 0.24), value: chrome.showsFind)
                 .background(Color(uiColor: .systemBackground))
+                .onAppear { attachChrome(document) }
+                .onChange(of: chromeInsets, initial: true) { _, insets in
+                    navigator.setChromeInsets(top: insets.top, bottom: insets.bottom)
+                }
             } else {
                 StartPage()
             }
         }
         .background(InspectorUpdater())
-        .onChange(of: model.openDocument?.id) { showsFind = false }
+        .onChange(of: model.openDocument?.id) {
+            chrome.showsFind = false
+            if let document = model.openDocument { attachChrome(document) }
+        }
+        .onChange(of: isReading) { chrome.showsFind = false }
+    }
+
+    /// What the bars cover: the safe area (which includes their rows); at
+    /// the bottom nothing while the keyboard is up, since the bar steps aside.
+    private var chromeInsets: EdgeInsets {
+        EdgeInsets(top: safeArea.top, leading: 0, bottom: chrome.isKeyboardVisible ? 0 : safeArea.bottom, trailing: 0)
+    }
+
+    /// Hands the scroll position to the floating title as it changes, frame
+    /// by frame, starting from where this note was left.
+    private func attachChrome(_ document: OpenDocument) {
+        let stored = model.scrollOffsets[model.scrollKey(document: document)]
+        chrome.scroll = stored.map { $0 + safeArea.top } ?? 0
+        navigator.onLiveScroll = { [weak chrome] in chrome?.scroll = $0 }
+        chrome.scrollToTop = { [weak navigator] in navigator?.scrollToTop() }
     }
 
     private var text: Binding<String> {
@@ -71,53 +90,23 @@ struct EditorScreen: View {
         Task { await model.openWikiLink(target) }
     }
 
-    private func title(_ document: OpenDocument) -> AnyView {
-        if isReading {
-            return AnyView(Text(document.title)
-                .font(.system(size: 26, weight: .bold))
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 16)
-                .padding(.top, 20)
-                .accessibilityAddTraits(.isHeader))
-        }
-        return AnyView(TitleField(document: document).environment(model))
-    }
-
-    /// Read/write: only the toolbar icon animates; the page switches at once.
-    private func switchMode() {
-        showsFind = false
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        isReading.toggle()
-    }
-
-    private var noteToolbar: some View {
-        HStack(spacing: 0) {
-            BarButton(systemImage: "chevron.backward", label: "Back") { model.goBack() }
-                .disabled(!model.canGoBack)
-            BarButton(systemImage: "chevron.forward", label: "Forward") { model.goForward() }
-                .disabled(!model.canGoForward)
-            Spacer(minLength: 0)
-            BarButton(systemImage: "magnifyingglass", label: "Find in Note") {
-                showsFind.toggle()
+    /// Blank space the floating title sits over at rest (a tap there edits
+    /// the title), then any notice about the file.
+    private func header(_ document: OpenDocument) -> AnyView {
+        AnyView(VStack(spacing: 0) {
+            Color.clear
+                .frame(height: EditorTitleMetrics.headerHeight)
+                .contentShape(Rectangle())
+                .onTapGesture { [chrome, isReading] in if !isReading { chrome.titleFocusRequest += 1 } }
+                .accessibilityHidden(true)
+            if document.hasConflict {
+                ConflictBanner()
+            } else if document.isMissing {
+                MissingDocumentBanner()
             }
-            .keyboardShortcut("f")
-            .accessibilityAddTraits(showsFind ? .isSelected : [])
-            BarButton(systemImage: isReading ? "square.and.pencil" : "book",
-                      label: isReading ? "Switch to Write Mode" : "Switch to Read Mode") {
-                switchMode()
-            }
-            // Scoped to this button, so only its icon animates.
-            .animation(.snappy(duration: 0.25), value: isReading)
-            .accessibilityValue(isReading ? Text("Read Mode") : Text("Write Mode"))
-            NoteMenu()
         }
-        .padding(.horizontal, 8)
-        .background(.background)
-        .overlay(alignment: .bottom) { Divider() }
+        .environment(model))
     }
-
 }
 
 /// An empty tab: recent notes to pick up, or a new one.
