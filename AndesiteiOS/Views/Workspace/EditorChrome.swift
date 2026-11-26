@@ -80,52 +80,106 @@ struct EditorTopBar: View {
 }
 
 /// Bottom, left to right: back and forward (each only while it can go
-/// somewhere), the tabs, a new tab, find in note, the inspector, packed
-/// together and centred, so the row grows and shrinks as navigation comes
-/// and goes.
+/// somewhere), the tabs, a new tab, find in note, the inspector, grouped
+/// and centred, so the row grows and shrinks as navigation comes and goes.
+/// Under it, in the space above the home indicator, the note's counts.
 struct EditorBottomBar: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
     @Environment(EditorChrome.self) private var chrome
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The screen's bottom inset; the counts sit inside it when it's tall enough.
+    let bottomInset: CGFloat
+
+    static let statsHeight: CGFloat = 14
+    /// How far the counts reach down into the bottom safe area, clear of the home indicator.
+    static func statsOverlap(bottomInset: CGFloat) -> CGFloat {
+        max(0, min(statsHeight + 2, bottomInset - 16))
+    }
 
     var body: some View {
         let overview = state.showsTabOverview
+        let showsStats = !overview && model.openDocument != nil && model.activeTab?.graph == nil
         let canGoBack = model.canGoBack && !overview
         let canGoForward = model.canGoForward && !overview
-        HStack(spacing: 2) {
-            if canGoBack {
-                BarButton(systemImage: "chevron.backward", label: "Back") { model.goBack() }
-                    .keyboardShortcut("[")
-                    .transition(.opacity.combined(with: .scale(scale: 0.6)))
-            }
-            if canGoForward {
-                BarButton(systemImage: "chevron.forward", label: "Forward") { model.goForward() }
-                    .keyboardShortcut("]")
-                    .transition(.opacity.combined(with: .scale(scale: 0.6)))
-            }
-            TabCountButton()
-            BarButton(systemImage: "plus", label: "New Tab") { state.newTab() }
-                .disabled(model.vaultURL == nil)
-            if !overview {
-                BarButton(systemImage: "magnifyingglass", label: "Find in Note") {
-                    chrome.showsFind.toggle()
+        VStack(spacing: 0) {
+            HStack(spacing: 14) {
+                if canGoBack {
+                    BarButton(systemImage: "chevron.backward", label: "Back") { model.goBack() }
+                        .keyboardShortcut("[")
+                        .transition(.opacity.combined(with: .scale(scale: 0.6)))
                 }
-                .keyboardShortcut("f")
-                .accessibilityAddTraits(chrome.showsFind ? .isSelected : [])
-                .disabled(model.openDocument == nil || model.activeTab?.graph != nil)
-                BarButton(systemImage: "loupe", label: state.showsInspector ? "Hide Inspector" : "Show Inspector") {
-                    state.showsInspector.toggle()
+                if canGoForward {
+                    BarButton(systemImage: "chevron.forward", label: "Forward") { model.goForward() }
+                        .keyboardShortcut("]")
+                        .transition(.opacity.combined(with: .scale(scale: 0.6)))
                 }
-                .disabled(sizeClass == .compact && model.openDocument == nil)
+                TabCountButton()
+                BarButton(systemImage: "plus", label: "New Tab") { state.newTab() }
+                    .disabled(model.vaultURL == nil)
+                if !overview {
+                    BarButton(systemImage: "magnifyingglass", label: "Find in Note") {
+                        chrome.showsFind.toggle()
+                    }
+                    .keyboardShortcut("f")
+                    .accessibilityAddTraits(chrome.showsFind ? .isSelected : [])
+                    .disabled(model.openDocument == nil || model.activeTab?.graph != nil)
+                    BarButton(systemImage: "loupe", label: state.showsInspector ? "Hide Inspector" : "Show Inspector") {
+                        state.showsInspector.toggle()
+                    }
+                    .disabled(sizeClass == .compact && model.openDocument == nil)
+                }
+            }
+            .padding(.horizontal, 6)
+            .frame(height: EditorChrome.barHeight)
+            .frame(maxWidth: .infinity)
+            if showsStats {
+                // Not read while typing (the bar is hidden then), so counting
+                // never runs per keystroke.
+                NoteStats(text: chrome.isKeyboardVisible ? nil : model.openDocument?.text)
+                    .frame(height: Self.statsHeight)
+                    .transition(.opacity)
             }
         }
-        .padding(.horizontal, 6)
-        .frame(height: EditorChrome.barHeight)
-        .frame(maxWidth: .infinity)
+        .padding(.bottom, showsStats ? -Self.statsOverlap(bottomInset: bottomInset) : 0)
         .modifier(ChromeHalo())
         .animation(reduceMotion ? nil : .snappy(duration: 0.28), value: [canGoBack, canGoForward, overview])
+    }
+}
+
+/// "1,204 words · 6,880 characters" for the open note.
+private struct NoteStats: View {
+    let text: String?
+
+    var body: some View {
+        Group {
+            if let text {
+                let counts = Self.counts(text)
+                Text("\(counts.words) words · \(counts.characters) characters")
+            } else {
+                Text(verbatim: " ")
+            }
+        }
+        .font(.caption2.monospacedDigit())
+        .foregroundStyle(.secondary)
+        .lineLimit(1)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Words are runs of non-whitespace; characters are what the reader sees
+    /// (grapheme clusters), spaces and line breaks excluded. One pass.
+    static func counts(_ text: String) -> (words: Int, characters: Int) {
+        var words = 0, characters = 0, inWord = false
+        for character in text {
+            if character.isWhitespace {
+                inWord = false
+            } else {
+                characters += 1
+                if !inWord { words += 1; inWord = true }
+            }
+        }
+        return (words, characters)
     }
 }
 

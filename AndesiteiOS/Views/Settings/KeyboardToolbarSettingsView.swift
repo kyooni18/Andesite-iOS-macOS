@@ -49,7 +49,7 @@ struct KeyboardToolbarSettingsView: View {
             } header: {
                 Text("Behavior")
             } footer: {
-                Text("The most recently used options from the second rows are pinned at the left of the toolbar, so a repeat is one tap. With the second row kept open, tap its button again to close it; otherwise it closes after each choice. Holding a button opens its second row too.")
+                Text("The most recently used options in each second row are pinned at its left, so a repeat is one tap. With the second row kept open, tap its button again to close it; otherwise it closes after each choice. Holding a button opens its second row too.")
             }
 
             Section {
@@ -87,7 +87,7 @@ private struct ToolbarGroupSettingsView: View {
             } header: {
                 Text("Second Row")
             } footer: {
-                Text("Drag to reorder. The most recently used option is also pinned to the toolbar.")
+                Text("Drag to reorder. The most recently used options are also pinned at the left of this row.")
             }
             if !layout.hiddenActions(in: group).isEmpty {
                 Section("Not in the Second Row") {

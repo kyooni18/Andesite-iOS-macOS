@@ -159,6 +159,7 @@ struct MainColumn: View {
 
     /// How far each blur reaches past its bar, fading out.
     private static let blurFade: CGFloat = 22
+    private static let bottomBlurFade: CGFloat = 6
 
     var body: some View {
         @Bindable var state = state
@@ -190,8 +191,10 @@ struct MainColumn: View {
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
-                ProgressiveBlur(edge: .bottom)
-                    .frame(height: screen.insets.bottom + EditorChrome.barHeight + Self.blurFade)
+                // Just the bar and the strip under it: the text stays sharp
+                // right down to the buttons.
+                ProgressiveBlur(edge: .bottom, maxRadius: 10)
+                    .frame(height: screen.insets.bottom + EditorChrome.barHeight * 0.75 + Self.bottomBlurFade)
                     .frame(maxHeight: .infinity, alignment: .bottom)
                     .ignoresSafeArea()
                     .opacity(chrome.isKeyboardVisible ? 0 : 1)
@@ -208,7 +211,7 @@ struct MainColumn: View {
                 VStack(spacing: 0) {
                     EditorTopBar(isSidebarPersistent: isSidebarPersistent)
                     Spacer(minLength: 0)
-                    EditorBottomBar()
+                    EditorBottomBar(bottomInset: screen.insets.bottom)
                         .opacity(chrome.isKeyboardVisible ? 0 : 1)
                         .allowsHitTesting(!chrome.isKeyboardVisible)
                         .accessibilityHidden(chrome.isKeyboardVisible)

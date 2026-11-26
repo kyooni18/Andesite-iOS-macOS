@@ -4051,12 +4051,12 @@
         }
       }
     },
-    "The most recently used options from the second rows are pinned at the left of the toolbar, so a repeat is one tap. With the second row kept open, tap its button again to close it; otherwise it closes after each choice. Holding a button opens its second row too." : {
+    "The most recently used options in each second row are pinned at its left, so a repeat is one tap. With the second row kept open, tap its button again to close it; otherwise it closes after each choice. Holding a button opens its second row too." : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "보조 줄에서 가장 최근에 쓴 항목이 툴바 왼쪽에 고정되어 한 번에 반복할 수 있습니다. 보조 줄을 열어 두면 버튼을 다시 눌러 닫고, 그렇지 않으면 항목을 고를 때마다 닫힙니다. 버튼을 길게 눌러도 보조 줄이 열립니다."
+            "value" : "각 보조 줄에서 가장 최근에 쓴 항목이 그 줄 왼쪽에 고정되어 한 번에 반복할 수 있습니다. 보조 줄을 열어 두면 버튼을 다시 눌러 닫고, 그렇지 않으면 항목을 고를 때마다 닫힙니다. 버튼을 길게 눌러도 보조 줄이 열립니다."
           }
         }
       }
@@ -4091,12 +4091,32 @@
         }
       }
     },
-    "Drag to reorder. The most recently used option is also pinned to the toolbar." : {
+    "Drag to reorder. The most recently used options are also pinned at the left of this row." : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "끌어서 순서를 바꿉니다. 가장 최근에 쓴 항목은 툴바에도 고정됩니다."
+            "value" : "끌어서 순서를 바꿉니다. 가장 최근에 쓴 항목은 이 줄 왼쪽에도 고정됩니다."
+          }
+        }
+      }
+    },
+    "Scrolls to the top" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맨 위로 스크롤합니다"
+          }
+        }
+      }
+    },
+    "%lld words · %lld characters" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld단어 · %2$lld자"
           }
         }
       }

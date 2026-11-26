@@ -202,7 +202,7 @@ public struct KeyboardToolbarLayout: Equatable, Sendable {
     public var groupActions: [ToolbarGroup: [ToolbarAction]]
     /// Recently used popup actions, newest first.
     public var recents: [ToolbarAction]
-    /// How many recent actions are pinned at the left of the main row (0...3).
+    /// How many recent actions are pinned at the left of each popup row (0...3).
     public var shortcutCount: Int
     /// Whether a popup stays open after choosing in it (otherwise it closes).
     public var popupStaysOpen: Bool
@@ -241,15 +241,12 @@ public struct KeyboardToolbarLayout: Equatable, Sendable {
         return group.actions.filter { !shown.contains($0) }
     }
 
-    /// The recent actions pinned at the left of the main row: the newest
-    /// ones whose popup is on the bar and still holds them.
-    public var shortcuts: [ToolbarAction] {
+    /// The recent actions pinned at the left of `group`'s popup row: its
+    /// newest ones that the popup still holds. The main row has none.
+    public func shortcuts(in group: ToolbarGroup) -> [ToolbarAction] {
         let count = min(max(shortcutCount, 0), Self.maxShortcuts)
-        let usable = recents.filter { action in
-            guard let group = action.group, entries.contains(.group(group)) else { return false }
-            return actions(in: group).contains(action)
-        }
-        return Array(usable.prefix(count))
+        let shown = actions(in: group)
+        return Array(recents.filter { $0.group == group && shown.contains($0) }.prefix(count))
     }
 
     // MARK: Changing

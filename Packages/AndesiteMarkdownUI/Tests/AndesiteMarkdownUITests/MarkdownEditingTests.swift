@@ -221,22 +221,21 @@ final class KeyboardToolbarLayoutTests: XCTestCase {
                        "| Column 1 | Column 2 |\n| --- | --- |\n|  |  |\n")
     }
 
-    func testRecentActionBecomesAShortcutAndFollowsTheLayout() {
+    func testRecentActionsArePinnedInTheirOwnPopupRow() {
         var layout = KeyboardToolbarLayout.standard
-        XCTAssertEqual(layout.shortcuts, [.bold])
+        XCTAssertEqual(layout.shortcuts(in: .format), [.bold])
         layout.recordUse(.italic)
+        layout.recordUse(.heading2)     // another popup's: pinned there, not here
         layout.recordUse(.bulletList)   // individual buttons aren't remembered
-        XCTAssertEqual(layout.shortcuts, [.italic])
+        XCTAssertEqual(layout.shortcuts(in: .format), [.italic])
+        XCTAssertEqual(layout.shortcuts(in: .heading), [.heading2])
         layout.shortcutCount = 2
-        XCTAssertEqual(layout.shortcuts, [.italic, .bold])
-        // Hidden from its popup, or its popup off the bar: no shortcut.
+        XCTAssertEqual(layout.shortcuts(in: .format), [.italic, .bold])
+        // Hidden from its popup: no shortcut.
         layout.hide(.italic)
-        XCTAssertEqual(layout.shortcuts, [.bold])
-        layout.hide(.group(.format))
-        XCTAssertEqual(layout.shortcuts, [])
+        XCTAssertEqual(layout.shortcuts(in: .format), [.bold])
         layout.shortcutCount = 0
-        layout.show(.group(.format))
-        XCTAssertEqual(layout.shortcuts, [])
+        XCTAssertEqual(layout.shortcuts(in: .format), [])
     }
 
     func testLayoutSurvivesSavingAndIgnoresUnknownIds() throws {
