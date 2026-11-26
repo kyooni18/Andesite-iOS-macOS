@@ -37,8 +37,10 @@ struct EditorScreen: View {
                                    embeds: model.embedResolver(from: document.path))
                         // A fresh editor per note: undo history never crosses notes.
                         .id(model.scrollKey(document: document))
-                        // Under the bars; the insets below keep the text clear of them at rest.
-                        .ignoresSafeArea(.container, edges: .vertical)
+                        // Under the bars, and under the keyboard's toolbar while
+                        // typing (so its blur has text to blur); the insets below
+                        // keep the text clear of both.
+                        .ignoresSafeArea(edges: .vertical)
                         .onGeometryChange(for: EdgeInsets.self, of: { $0.safeAreaInsets }) { safeArea = $0 }
                 }
                 .overlay(alignment: .bottomTrailing) {
@@ -67,10 +69,11 @@ struct EditorScreen: View {
         .onChange(of: isReading) { chrome.showsFind = false }
     }
 
-    /// What the bars cover: the safe area (which includes their rows); at
-    /// the bottom nothing while the keyboard is up, since the bar steps aside.
+    /// What covers the text: the safe area, which includes the bars' rows,
+    /// and while typing the keyboard with its toolbar (the bottom bar steps
+    /// aside then).
     private var chromeInsets: EdgeInsets {
-        EdgeInsets(top: safeArea.top, leading: 0, bottom: chrome.isKeyboardVisible ? 0 : safeArea.bottom, trailing: 0)
+        EdgeInsets(top: safeArea.top, leading: 0, bottom: safeArea.bottom, trailing: 0)
     }
 
     /// Hands the scroll position to the floating title as it changes, frame

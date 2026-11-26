@@ -3,18 +3,20 @@ import UIKit
 
 /// Markdown controls above the software keyboard, in two layers.
 ///
-/// The main row scrolls: popup buttons (text style, headings, insert,
-/// table) and individual buttons (lists, quote, indentation), then undo,
-/// redo and hide-keyboard. A popup button opens a secondary row of its
+/// Undo and redo sit on their own short row at the top left, over the
+/// note. Below them, the main row scrolls: popup buttons (text style, headings, insert,
+/// table) and individual buttons (lists, quote, indentation), with
+/// hide-keyboard at the right. A popup button opens a secondary row of its
 /// actions above the main row, titled with the popup's name and closed by
 /// an ✕; its most recently used actions are pinned at its left. Tapping the
 /// popup button again, or another popup button, toggles it. Holding it
 /// opens it too. What is on the bar is set in Settings
 /// (`KeyboardToolbarLayout`).
 ///
-/// There is no bar background: a progressive blur, strongest next to the
-/// keyboard, and a soft halo behind the glyphs keep it legible over the
-/// note. Buttons are plain glyphs that dip when pressed; open state shows
+/// There is no bar background. The note scrolls on under the bar, and a
+/// progressive blur, full strength behind the button rows and fading out
+/// just above undo and redo, plus a soft halo behind the glyphs, keep it
+/// legible. Buttons are plain glyphs that dip when pressed; open state shows
 /// as a chevron that turns over. The second row springs open, and its
 /// options rise into place. Buttons don't take focus, so the caret and any
 /// composition stay put.
@@ -26,7 +28,8 @@ final class MarkdownKeyboardBar: UIInputView {
     private var redoButton: UIButton?
     private var groupButtons: [ToolbarGroup: UIButton] = [:]
     private var chevrons: [ToolbarGroup: UIImageView] = [:]
-    private let blur = ProgressiveBlurView(edge: .bottom, maxRadius: 12)
+    private let blur = ProgressiveBlurView(edge: .bottom, maxRadius: 10)
+    private let historyRow = UIStackView()
     /// The second row's title, options and ✕, moved and faded as one.
     private let popupContent = UIView()
 
@@ -38,14 +41,19 @@ final class MarkdownKeyboardBar: UIInputView {
     private let mainRow = UIStackView()
     private var popupHeight: NSLayoutConstraint!
 
-    private static let mainHeight: CGFloat = 44
-    private static let popupRowHeight: CGFloat = 42
+    private static let historyHeight: CGFloat = 34
+    private static let mainHeight: CGFloat = 42
+    private static let popupRowHeight: CGFloat = 40
+    /// How far the blur reaches above the bar, so it has no top edge.
+    private static let blurOverhang: CGFloat = 14
 
     init(textView: UITextView) {
         self.textView = textView
-        super.init(frame: CGRect(x: 0, y: 0, width: 320, height: Self.mainHeight), inputViewStyle: .default)
+        super.init(frame: CGRect(x: 0, y: 0, width: 320, height: Self.historyHeight + Self.mainHeight),
+                   inputViewStyle: .default)
         allowsSelfSizing = true
         backgroundColor = .clear
+        clipsToBounds = false
         build()
         reloadMainRow()
     }
@@ -55,7 +63,14 @@ final class MarkdownKeyboardBar: UIInputView {
 
     override var intrinsicContentSize: CGSize {
         CGSize(width: UIView.noIntrinsicMetric,
-               height: Self.mainHeight + (openGroup == nil ? 0 : Self.popupRowHeight))
+               height: Self.historyHeight + Self.mainHeight + (openGroup == nil ? 0 : Self.popupRowHeight))
+    }
+
+    /// Beside undo and redo the note shows through, so a tap there reaches
+    /// the note instead of the bar.
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let hit = super.hitTest(point, with: event)
+        return point.y < Self.historyHeight && (hit === self || hit === historyRow) ? nil : hit
     }
 
     override func didMoveToWindow() {
@@ -67,7 +82,10 @@ final class MarkdownKeyboardBar: UIInputView {
     // MARK: Building
 
     private func build() {
-        for view in [blur, popupContainer, mainContainer] {
+        blur.fadeLength = Self.historyHeight + Self.blurOverhang
+        historyRow.axis = .horizontal
+        historyRow.spacing = 0
+        for view in [blur, historyRow, popupContainer, mainContainer] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
@@ -116,7 +134,9 @@ final class MarkdownKeyboardBar: UIInputView {
         }
         undoButton = undo
         redoButton = redo
-        let trailing = UIStackView(arrangedSubviews: [separator(), undo, redo, hide])
+        historyRow.addArrangedSubview(undo)
+        historyRow.addArrangedSubview(redo)
+        let trailing = UIStackView(arrangedSubviews: [separator(), hide])
         trailing.axis = .horizontal
         trailing.spacing = 2
         trailing.translatesAutoresizingMaskIntoConstraints = false
@@ -124,7 +144,7 @@ final class MarkdownKeyboardBar: UIInputView {
         mainContainer.addSubview(scroll)
         mainContainer.addSubview(trailing)
         NSLayoutConstraint.activate([
-            blur.topAnchor.constraint(equalTo: topAnchor),
+            blur.topAnchor.constraint(equalTo: topAnchor, constant: -Self.blurOverhang),
             blur.leadingAnchor.constraint(equalTo: leadingAnchor),
             blur.trailingAnchor.constraint(equalTo: trailingAnchor),
             blur.bottomAnchor.constraint(equalTo: bottomAnchor),
@@ -132,7 +152,10 @@ final class MarkdownKeyboardBar: UIInputView {
             popupContent.trailingAnchor.constraint(equalTo: popupContainer.trailingAnchor),
             popupContent.topAnchor.constraint(equalTo: popupContainer.topAnchor),
             popupContent.heightAnchor.constraint(equalToConstant: Self.popupRowHeight),
-            popupContainer.topAnchor.constraint(equalTo: topAnchor),
+            historyRow.topAnchor.constraint(equalTo: topAnchor),
+            historyRow.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 4),
+            historyRow.heightAnchor.constraint(equalToConstant: Self.historyHeight),
+            popupContainer.topAnchor.constraint(equalTo: historyRow.bottomAnchor),
             popupContainer.leadingAnchor.constraint(equalTo: leadingAnchor),
             popupContainer.trailingAnchor.constraint(equalTo: trailingAnchor),
             popupHeight,
@@ -174,9 +197,9 @@ final class MarkdownKeyboardBar: UIInputView {
         NotificationCenter.default.addObserver(self, selector: #selector(layoutChanged), name: KeyboardToolbarStore.didChange, object: nil)
         updateHistory()
         // A glow in the page's colour behind the glyphs, over the blurred text.
-        for view in [mainContainer, popupContent] { applyHalo(to: view) }
+        for view in [historyRow, mainContainer, popupContent] { applyHalo(to: view) }
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in
-            for view in [self.mainContainer, self.popupContent] { self.applyHalo(to: view) }
+            for view in [self.historyRow, self.mainContainer, self.popupContent] { self.applyHalo(to: view) }
         }
         popupContent.alpha = 0
     }

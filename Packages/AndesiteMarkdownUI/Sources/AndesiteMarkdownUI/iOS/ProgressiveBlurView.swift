@@ -12,6 +12,15 @@ public final class ProgressiveBlurView: UIVisualEffectView {
     private let maxRadius: CGFloat
     private var usesVariableBlur = false
     private let fallbackMask = CAGradientLayer()
+    private var filter: NSObject?
+    private var maskedHeight: CGFloat = -1
+
+    /// When set, the blur is full strength from `edge` until this many
+    /// points from the opposite side, then eases out over them, however tall
+    /// the view is. When nil, the ramp is proportional to the height.
+    public var fadeLength: CGFloat? {
+        didSet { maskedHeight = -1; setNeedsLayout() }
+    }
 
     public init(edge: Edge, maxRadius: CGFloat = 14) {
         self.edge = edge
@@ -21,8 +30,6 @@ public final class ProgressiveBlurView: UIVisualEffectView {
         usesVariableBlur = installVariableBlur()
         if !usesVariableBlur {
             effect = UIBlurEffect(style: .systemUltraThinMaterial)
-            fallbackMask.colors = Self.rampAlphas.map { UIColor(white: 0, alpha: $0).cgColor }
-            fallbackMask.locations = Self.rampLocations.map { NSNumber(value: Double($0)) }
             fallbackMask.startPoint = CGPoint(x: 0.5, y: edge == .top ? 0 : 1)
             fallbackMask.endPoint = CGPoint(x: 0.5, y: edge == .top ? 1 : 0)
             layer.mask = fallbackMask
@@ -45,11 +52,10 @@ public final class ProgressiveBlurView: UIVisualEffectView {
               filterClass.responds(to: NSSelectorFromString("filterWithType:")),
               let filter = filterClass.perform(NSSelectorFromString("filterWithType:"), with: "variableBlur")?
                 .takeUnretainedValue() as? NSObject,
-              let mask = Self.maskImage(edge: edge),
               let backdrop = subviews.first else { return false }
         filter.setValue(maxRadius, forKey: "inputRadius")
-        filter.setValue(mask, forKey: "inputMaskImage")
         filter.setValue(true, forKey: "inputNormalizeEdges")
+        self.filter = filter
         backdrop.layer.setValue([filter], forKey: "filters")
         hideTint()
         return true
@@ -64,6 +70,33 @@ public final class ProgressiveBlurView: UIVisualEffectView {
     public override func layoutSubviews() {
         super.layoutSubviews()
         if usesVariableBlur { hideTint() } else { fallbackMask.frame = bounds }
+        updateMask()
+    }
+
+    /// The ramp for the current height (only rebuilt when it changes).
+    private func updateMask() {
+        let height = bounds.height
+        guard height > 0, abs(height - maskedHeight) > 0.5 else { return }
+        maskedHeight = height
+        let (locations, alphas) = ramp(height: height)
+        if let filter {
+            filter.setValue(Self.maskImage(edge: edge, locations: locations, alphas: alphas), forKey: "inputMaskImage")
+            // Re-set so the backdrop picks up the new mask.
+            subviews.first?.layer.setValue([filter], forKey: "filters")
+        } else {
+            fallbackMask.colors = alphas.map { UIColor(white: 0, alpha: $0).cgColor }
+            fallbackMask.locations = locations.map { NSNumber(value: Double($0)) }
+        }
+    }
+
+    private func ramp(height: CGFloat) -> ([CGFloat], [CGFloat]) {
+        guard let fadeLength else { return (Self.rampLocations, Self.rampAlphas) }
+        // Solid, then the same eased tail squeezed into the fade.
+        let start = max(0, min(1, 1 - fadeLength / height))
+        let tail = zip(Self.rampLocations.dropFirst(), Self.rampAlphas.dropFirst()).map { location, alpha in
+            (start + (location - Self.rampLocations[1]) / (1 - Self.rampLocations[1]) * (1 - start), alpha)
+        }
+        return ([0, start] + tail.dropFirst().map(\.0), [1, Self.rampAlphas[1]] + tail.dropFirst().map(\.1))
     }
 
     public override func didMoveToWindow() {
@@ -77,14 +110,14 @@ public final class ProgressiveBlurView: UIVisualEffectView {
 
     /// The filter's mask: alpha is the blur strength at that point. It is
     /// stretched over the view, so a thin strip is enough.
-    private static func maskImage(edge: Edge) -> CGImage? {
-        let height = 128
+    private static func maskImage(edge: Edge, locations: [CGFloat], alphas: [CGFloat]) -> CGImage? {
+        let height = 256
         guard let context = CGContext(data: nil, width: 1, height: height, bitsPerComponent: 8, bytesPerRow: 0,
                                       space: CGColorSpaceCreateDeviceGray(),
                                       bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue),
               let gradient = CGGradient(colorSpace: CGColorSpaceCreateDeviceGray(),
-                                        colorComponents: rampAlphas.flatMap { [0, $0] },
-                                        locations: rampLocations, count: rampLocations.count) else { return nil }
+                                        colorComponents: alphas.flatMap { [0, $0] },
+                                        locations: locations, count: locations.count) else { return nil }
         // Core Graphics' origin is bottom left.
         let edgePoint = CGPoint(x: 0, y: edge == .top ? CGFloat(height) : 0)
         let innerPoint = CGPoint(x: 0, y: edge == .top ? 0 : CGFloat(height))

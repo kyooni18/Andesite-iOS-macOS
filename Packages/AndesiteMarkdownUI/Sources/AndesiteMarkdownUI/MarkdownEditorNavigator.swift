@@ -4,6 +4,7 @@ import AppKit
 import MarkdownEngine
 #elseif os(iOS)
 import UIKit
+import MarkdownEngine
 #endif
 
 /// Moves around a `SegnoMarkdownEditor` from outside it, by line of the
@@ -289,6 +290,9 @@ public final class MarkdownEditorNavigator {
         textView.verticalScrollIndicatorInsets.bottom += chromeInsets.bottom - old.bottom
         if wasAtTop { textView.contentOffset.y = -chromeInsets.top }
         reportLiveScroll()
+        // The keyboard (and its toolbar) just came up over the text: bring
+        // the caret back into comfortable view above them.
+        if chromeInsets.bottom > old.bottom { textView.keepCaretComfortablyVisible() }
     }
 
     private func reportLiveScroll() {

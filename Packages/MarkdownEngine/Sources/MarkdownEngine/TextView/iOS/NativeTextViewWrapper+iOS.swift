@@ -334,6 +334,8 @@ extension NativeTextViewCoordinator {
     public func textViewDidChangeSelection(_ textView: UITextView) {
         textViewDidChangeSelection(Notification(name: Notification.Name("UITextViewDidChangeSelection"), object: textView))
         resetTypingAttributes(textView)
+        // After UIKit's own caret scrolling, add breathing room around the caret.
+        DispatchQueue.main.async { [weak textView] in textView?.keepCaretComfortablyVisible() }
     }
 
     public func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
