@@ -1,226 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Context Menu" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "컨텍스트 메뉴"
-          }
-        }
-      }
-    },
-    "Flat list" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "평면 목록"
-          }
-        }
-      }
-    },
-    "Icon row" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "아이콘 줄"
-          }
-        }
-      }
-    },
-    "Format submenu" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "서식 하위 메뉴"
-          }
-        }
-      }
-    },
-    "Line Spacing" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "줄 간격"
-          }
-        }
-      }
-    },
-    "Compact" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "촘촘하게"
-          }
-        }
-      }
-    },
-    "Standard" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "표준"
-          }
-        }
-      }
-    },
-    "Relaxed" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "여유롭게"
-          }
-        }
-      }
-    },
-    "Page Width" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "페이지 너비"
-          }
-        }
-      }
-    },
-    "Full" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "전체"
-          }
-        }
-      }
-    },
-    "Wide" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "넓게"
-          }
-        }
-      }
-    },
-    "Medium" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "보통"
-          }
-        }
-      }
-    },
-    "Narrow" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "좁게"
-          }
-        }
-      }
-    },
-    "Close Brackets Automatically" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "괄호 자동 닫기"
-          }
-        }
-      }
-    },
-    "Continue Lists on Return" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "줄바꿈 시 목록 이어가기"
-          }
-        }
-      }
-    },
-    "Check Spelling" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "맞춤법 검사"
-          }
-        }
-      }
-    },
-    "Show Replace" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "바꾸기 보기"
-          }
-        }
-      }
-    },
-    "Match Case" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "대소문자 구분"
-          }
-        }
-      }
-    },
-    "On" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "켬"
-          }
-        }
-      }
-    },
-    "Off" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "끔"
-          }
-        }
-      }
-    },
-    "Show Less" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "간단히 보기"
-          }
-        }
-      }
-    },
-    "Show %lld More" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld개 더 보기"
-          }
-        }
-      }
-    },
     "" : {
 
     },
@@ -303,11 +83,22 @@
       }
     },
     "%lld Tabs" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "탭 %lld개"
+          }
+        }
+      }
+    },
+    "%lld words · %lld characters" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld단어 · %2$lld자"
           }
         }
       }
@@ -333,6 +124,7 @@
       }
     },
     "1 Tab" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -555,6 +347,16 @@
         }
       }
     },
+    "Behavior" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "동작"
+          }
+        }
+      }
+    },
     "Bookmark" : {
 
     },
@@ -606,6 +408,16 @@
         }
       }
     },
+    "Buttons with a number open a second row of options. Tap Edit to reorder or remove buttons." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숫자가 있는 버튼은 보조 줄을 엽니다. 편집을 눌러 버튼 순서를 바꾸거나 제거하세요."
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "ko" : {
@@ -643,6 +455,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "중심력"
+          }
+        }
+      }
+    },
+    "Check Spelling" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맞춤법 검사"
           }
         }
       }
@@ -723,6 +545,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 닫기"
+          }
+        }
+      }
+    },
+    "Close Brackets Automatically" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "괄호 자동 닫기"
           }
         }
       }
@@ -820,6 +652,16 @@
     "Collapsed" : {
 
     },
+    "Compact" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "촘촘하게"
+          }
+        }
+      }
+    },
     "Connect" : {
       "localizations" : {
         "ko" : {
@@ -886,6 +728,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "내용"
+          }
+        }
+      }
+    },
+    "Context Menu" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "컨텍스트 메뉴"
+          }
+        }
+      }
+    },
+    "Continue Lists on Return" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "줄바꿈 시 목록 이어가기"
           }
         }
       }
@@ -1130,6 +992,16 @@
         }
       }
     },
+    "Drag to reorder. The most recently used options are also pinned at the left of this row." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끌어서 순서를 바꿉니다. 가장 최근에 쓴 항목은 이 줄 왼쪽에도 고정됩니다."
+          }
+        }
+      }
+    },
     "e.g. Times New Roman" : {
 
     },
@@ -1327,6 +1199,16 @@
         }
       }
     },
+    "Flat list" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "평면 목록"
+          }
+        }
+      }
+    },
     "Folder" : {
       "localizations" : {
         "ko" : {
@@ -1380,6 +1262,16 @@
         }
       }
     },
+    "Format submenu" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서식 하위 메뉴"
+          }
+        }
+      }
+    },
     "Forward" : {
       "localizations" : {
         "ko" : {
@@ -1396,6 +1288,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "앞으로(⌘])"
+          }
+        }
+      }
+    },
+    "Full" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "전체"
           }
         }
       }
@@ -1510,6 +1412,16 @@
         }
       }
     },
+    "Icon row" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아이콘 줄"
+          }
+        }
+      }
+    },
     "Import Files…" : {
       "localizations" : {
         "ko" : {
@@ -1590,12 +1502,32 @@
         }
       }
     },
+    "Keep Second Row Open" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보조 줄 열어 두기"
+          }
+        }
+      }
+    },
     "Kept by the app, synced" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "앱에 보관, 동기화됨"
+          }
+        }
+      }
+    },
+    "Keyboard Toolbar" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키보드 툴바"
           }
         }
       }
@@ -1649,6 +1581,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld번째 줄"
+          }
+        }
+      }
+    },
+    "Line Spacing" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "줄 간격"
           }
         }
       }
@@ -1783,6 +1725,16 @@
         }
       }
     },
+    "Match Case" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대소문자 구분"
+          }
+        }
+      }
+    },
     "Match Case: Off" : {
       "localizations" : {
         "ko" : {
@@ -1799,6 +1751,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "대소문자 구분: 켬"
+          }
+        }
+      }
+    },
+    "Medium" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보통"
           }
         }
       }
@@ -1883,6 +1845,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이름"
+          }
+        }
+      }
+    },
+    "Narrow" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "좁게"
           }
         }
       }
@@ -2317,6 +2289,26 @@
         }
       }
     },
+    "Not in the Second Row" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보조 줄에 없음"
+          }
+        }
+      }
+    },
+    "Not on the Toolbar" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "툴바에 없음"
+          }
+        }
+      }
+    },
     "Not synced yet." : {
       "localizations" : {
         "ko" : {
@@ -2348,6 +2340,7 @@
       }
     },
     "Note path" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -2387,6 +2380,16 @@
         }
       }
     },
+    "Off" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끔"
+          }
+        }
+      }
+    },
     "OK" : {
       "localizations" : {
         "ko" : {
@@ -2403,6 +2406,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "오래된 항목 먼저"
+          }
+        }
+      }
+    },
+    "On" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켬"
           }
         }
       }
@@ -2649,6 +2662,16 @@
         }
       }
     },
+    "Page Width" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "페이지 너비"
+          }
+        }
+      }
+    },
     "Path" : {
       "localizations" : {
         "ko" : {
@@ -2739,12 +2762,32 @@
         }
       }
     },
+    "Recent Shortcuts" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최근 사용 바로가기"
+          }
+        }
+      }
+    },
     "Recent Vaults" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "최근 보관함"
+          }
+        }
+      }
+    },
+    "Relaxed" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여유롭게"
           }
         }
       }
@@ -2890,6 +2933,16 @@
         }
       }
     },
+    "Reset to Default" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기본값으로 되돌리기"
+          }
+        }
+      }
+    },
     "Reset View" : {
       "localizations" : {
         "ko" : {
@@ -2940,6 +2993,16 @@
         }
       }
     },
+    "Scrolls to the top" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맨 위로 스크롤합니다"
+          }
+        }
+      }
+    },
     "Search" : {
       "localizations" : {
         "ko" : {
@@ -2972,6 +3035,16 @@
     },
     "Search Results" : {
 
+    },
+    "Second Row" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보조 줄"
+          }
+        }
+      }
     },
     "Server" : {
       "localizations" : {
@@ -3053,6 +3126,16 @@
         }
       }
     },
+    "Show %lld More" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld개 더 보기"
+          }
+        }
+      }
+    },
     "Show All Tabs" : {
       "localizations" : {
         "ko" : {
@@ -3113,6 +3196,16 @@
         }
       }
     },
+    "Show Less" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "간단히 보기"
+          }
+        }
+      }
+    },
     "Show links to notes that don’t exist yet" : {
       "localizations" : {
         "ko" : {
@@ -3149,6 +3242,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "기타 파일 보기"
+          }
+        }
+      }
+    },
+    "Show Replace" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "바꾸기 보기"
           }
         }
       }
@@ -3243,6 +3346,16 @@
         }
       }
     },
+    "Standard" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표준"
+          }
+        }
+      }
+    },
     "Status" : {
       "localizations" : {
         "ko" : {
@@ -3284,6 +3397,7 @@
       }
     },
     "Switch to Read Mode" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -3294,6 +3408,7 @@
       }
     },
     "Switch to Write Mode" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ko" : {
           "stringUnit" : {
@@ -3531,6 +3646,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "폴더가 다른 보관함에서 이동되었거나 복사되었습니다."
+          }
+        }
+      }
+    },
+    "The most recently used options in each second row are pinned at its left, so a repeat is one tap. With the second row kept open, tap its button again to close it; otherwise it closes after each choice. Holding a button opens its second row too." : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각 보조 줄에서 가장 최근에 쓴 항목이 그 줄 왼쪽에 고정되어 한 번에 반복할 수 있습니다. 보조 줄을 열어 두면 버튼을 다시 눌러 닫고, 그렇지 않으면 항목을 고를 때마다 닫힙니다. 버튼을 길게 눌러도 보조 줄이 열립니다."
           }
         }
       }
@@ -3788,6 +3913,16 @@
         }
       }
     },
+    "Toolbar" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "툴바"
+          }
+        }
+      }
+    },
     "Top Level" : {
 
     },
@@ -3941,6 +4076,16 @@
         }
       }
     },
+    "Wide" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "넓게"
+          }
+        }
+      }
+    },
     "Write Mode" : {
       "localizations" : {
         "ko" : {
@@ -3977,146 +4122,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "화면에 맞게 확대/축소"
-          }
-        }
-      }
-    },
-    "Keyboard Toolbar" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "키보드 툴바"
-          }
-        }
-      }
-    },
-    "Toolbar" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "툴바"
-          }
-        }
-      }
-    },
-    "Not on the Toolbar" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "툴바에 없음"
-          }
-        }
-      }
-    },
-    "Buttons with a number open a second row of options. Tap Edit to reorder or remove buttons." : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "숫자가 있는 버튼은 보조 줄을 엽니다. 편집을 눌러 버튼 순서를 바꾸거나 제거하세요."
-          }
-        }
-      }
-    },
-    "Recent Shortcuts" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "최근 사용 바로가기"
-          }
-        }
-      }
-    },
-    "Keep Second Row Open" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "보조 줄 열어 두기"
-          }
-        }
-      }
-    },
-    "Behavior" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "동작"
-          }
-        }
-      }
-    },
-    "The most recently used options in each second row are pinned at its left, so a repeat is one tap. With the second row kept open, tap its button again to close it; otherwise it closes after each choice. Holding a button opens its second row too." : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "각 보조 줄에서 가장 최근에 쓴 항목이 그 줄 왼쪽에 고정되어 한 번에 반복할 수 있습니다. 보조 줄을 열어 두면 버튼을 다시 눌러 닫고, 그렇지 않으면 항목을 고를 때마다 닫힙니다. 버튼을 길게 눌러도 보조 줄이 열립니다."
-          }
-        }
-      }
-    },
-    "Reset to Default" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "기본값으로 되돌리기"
-          }
-        }
-      }
-    },
-    "Second Row" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "보조 줄"
-          }
-        }
-      }
-    },
-    "Not in the Second Row" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "보조 줄에 없음"
-          }
-        }
-      }
-    },
-    "Drag to reorder. The most recently used options are also pinned at the left of this row." : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "끌어서 순서를 바꿉니다. 가장 최근에 쓴 항목은 이 줄 왼쪽에도 고정됩니다."
-          }
-        }
-      }
-    },
-    "Scrolls to the top" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "맨 위로 스크롤합니다"
-          }
-        }
-      }
-    },
-    "%lld words · %lld characters" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$lld단어 · %2$lld자"
           }
         }
       }
