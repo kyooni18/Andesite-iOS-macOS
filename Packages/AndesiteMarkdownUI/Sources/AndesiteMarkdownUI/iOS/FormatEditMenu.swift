@@ -16,10 +16,17 @@ enum FormatEditMenu {
         }
         let groups = MarkdownFormat.menuGroups
         // The system's rich-text Format menu would apply fonts, not Markdown.
+        var tableItems: [UIMenuElement] = []
+        if MarkdownTable.locate(at: textView.selectedRange().location, in: textView.string) != nil {
+            tableItems.append(UIAction(title: String(localized: "Edit Table…", bundle: .module), image: UIImage(systemName: "tablecells")) { [weak textView] _ in
+                guard let textView else { return }
+                TableEditorPresenter.editTable(in: textView)
+            })
+        }
         let actions = suggested.filter {
             let id = ($0 as? UIMenu)?.identifier
             return id != .format && id != .textStyle
-        }
+        } + tableItems
         switch EditorMenuStyle.current {
         case .flat:
             return UIMenu(children: actions + groups.map { UIMenu(options: .displayInline, children: $0.map(action)) })

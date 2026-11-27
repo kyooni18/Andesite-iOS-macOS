@@ -16,6 +16,7 @@ enum FormatContextMenu {
             return Entry(title: title, image: image, selector: selector, tag: tag, target: target)
         }
         ChecklistInserter.shared.textView = textView
+        TableEditAction.shared.textView = textView
         let styles = [
             entry(MarkdownFormat.bold.title, "bold", "didMarkdownBold:"),
             entry(MarkdownFormat.italic.title, "italic", "didMarkdownItalic:"),
@@ -37,6 +38,9 @@ enum FormatContextMenu {
             entry(MarkdownFormat.link.title, "link", "didMarkdownLink:"),
             entry(String(localized: "Divider", bundle: .module), "minus", "didMarkdownHorizontalRule:"),
         ].compactMap { $0 }
+        let tables = MarkdownTable.locate(at: selection.location, in: textView.string) == nil ? [] : [
+            entry(String(localized: "Edit Table…", bundle: .module), "tablecells", "editTable:", target: TableEditAction.shared),
+        ].compactMap { $0 }
 
         func menuItem(_ e: Entry) -> NSMenuItem {
             let item = NSMenuItem(title: e.title, action: e.selector, keyEquivalent: "")
@@ -57,7 +61,7 @@ enum FormatContextMenu {
         var added: [NSMenuItem]
         switch EditorMenuStyle.current {
         case .flat:
-            added = items([styles, paragraphs, inserts])
+            added = items([styles, paragraphs, inserts, tables])
         case .iconRow:
             // One row of icons (Cut, Copy, Paste, then the text styles); the rest under Format.
             let row = IconRowItem(menu: menu, actions: [
@@ -66,7 +70,7 @@ enum FormatContextMenu {
                 ("doc.on.clipboard", String(localized: "Paste", bundle: .module), #selector(NSText.paste(_:)), nil),
             ] + styles.map { ($0.image, $0.title, $0.selector, $0.target) })
             let rest = NSMenu(title: MarkdownFormat.menuTitle)
-            for item in items([paragraphs, inserts]) { rest.addItem(item) }
+            for item in items([paragraphs, inserts, tables]) { rest.addItem(item) }
             let submenu = NSMenuItem(title: MarkdownFormat.menuTitle, action: nil, keyEquivalent: "")
             submenu.image = NSImage(systemSymbolName: "textformat", accessibilityDescription: nil)
             submenu.submenu = rest
@@ -79,7 +83,7 @@ enum FormatContextMenu {
             return menu
         case .submenu:
             let format = NSMenu(title: MarkdownFormat.menuTitle)
-            for item in items([styles, paragraphs, inserts]) { format.addItem(item) }
+            for item in items([styles, paragraphs, inserts, tables]) { format.addItem(item) }
             let item = NSMenuItem(title: MarkdownFormat.menuTitle, action: nil, keyEquivalent: "")
             item.image = NSImage(systemSymbolName: "textformat", accessibilityDescription: nil)
             item.submenu = format
