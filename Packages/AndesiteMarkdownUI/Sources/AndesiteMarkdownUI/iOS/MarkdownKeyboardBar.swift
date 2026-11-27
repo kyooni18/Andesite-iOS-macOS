@@ -44,7 +44,8 @@ final class MarkdownKeyboardBar: UIInputView {
     private static let historyHeight: CGFloat = 34
     private static let mainHeight: CGFloat = 42
     private static let popupRowHeight: CGFloat = 40
-    /// How far the blur reaches above the bar, so it has no top edge.
+    /// How far the blur reaches past the bar, above and below, so it has no
+    /// edge at its top or where the keyboard starts.
     private static let blurOverhang: CGFloat = 14
 
     init(textView: UITextView) {
@@ -82,7 +83,9 @@ final class MarkdownKeyboardBar: UIInputView {
     // MARK: Building
 
     private func build() {
-        blur.fadeLength = Self.historyHeight + Self.blurOverhang
+        // The fade covers the undo row, the overhang and a little more, so it
+        // eases in over a longer stretch rather than inside one row.
+        blur.fadeLength = Self.historyHeight + Self.blurOverhang + 20
         historyRow.axis = .horizontal
         historyRow.spacing = 0
         for view in [blur, historyRow, popupContainer, mainContainer] {
@@ -147,7 +150,7 @@ final class MarkdownKeyboardBar: UIInputView {
             blur.topAnchor.constraint(equalTo: topAnchor, constant: -Self.blurOverhang),
             blur.leadingAnchor.constraint(equalTo: leadingAnchor),
             blur.trailingAnchor.constraint(equalTo: trailingAnchor),
-            blur.bottomAnchor.constraint(equalTo: bottomAnchor),
+            blur.bottomAnchor.constraint(equalTo: bottomAnchor, constant: Self.blurOverhang),
             popupContent.leadingAnchor.constraint(equalTo: popupContainer.leadingAnchor),
             popupContent.trailingAnchor.constraint(equalTo: popupContainer.trailingAnchor),
             popupContent.topAnchor.constraint(equalTo: popupContainer.topAnchor),
