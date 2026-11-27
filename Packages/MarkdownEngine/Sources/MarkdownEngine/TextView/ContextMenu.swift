@@ -360,6 +360,28 @@ extension NativeTextViewCoordinator {
         wrapSelection(with: "~~")
     }
 
+    @objc func didMarkdownUnderline(_ sender: Any?) {
+        guard let tv = textView else { return }
+        let range = tv.selectedRange()
+
+        if let token = enclosingToken(of: .extensionSpan(UnderlineExtension.identifier), for: range, in: tv.string) {
+            unwrapToken(token, leftReplacement: "", rightReplacement: "")
+            return
+        }
+
+        if range.length == 0 {
+            // Empty tags with the caret between them, so typing goes inside.
+            if tv.shouldChangeText(in: range, replacementString: "<u></u>") {
+                tv.replaceCharacters(in: range, with: "<u></u>")
+                tv.didChangeText()
+                tv.setSelectedRange(NSRange(location: range.location + 3, length: 0))
+            }
+            return
+        }
+
+        wrapSelection(with: "<u>", closing: "</u>")
+    }
+
     @objc func didMarkdownInlineCode(_ sender: Any?) {
         guard let tv = textView else { return }
         let range = tv.selectedRange()
@@ -508,8 +530,9 @@ extension NativeTextViewCoordinator {
         }
     }
 
-    private func wrapSelection(with marker: String) {
+    private func wrapSelection(with marker: String, closing: String? = nil) {
         guard let tv = textView else { return }
+        let closer = closing ?? marker
         let nsText = tv.string as NSString
         let range = tv.selectedRange()
         let original = nsText.substring(with: range)
@@ -520,7 +543,7 @@ extension NativeTextViewCoordinator {
         let core = coreStart <= coreEnd ? String(original[coreStart..<coreEnd]) : ""
         let leading = String(original[..<coreStart])
         let trailing = String(original[coreEnd...])
-        let newText = leading + marker + core + marker + trailing
+        let newText = leading + marker + core + closer + trailing
         // Only the markers are new; `core` is the user's text and keeps its
         // attributes, including a wiki link's UUID if the selection spans one.
         let coreOldRange = NSRange(location: range.location + (leading as NSString).length,

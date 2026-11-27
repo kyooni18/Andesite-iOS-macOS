@@ -291,7 +291,7 @@ public struct SegnoMarkdownEditor: View {
         configuration.services.wikiLinks = AndesiteWikiLinks()
         configuration.rawSourceMode = rawSourceMode
         configuration.theme.link = linkColor
-        configuration.extensions = [HighlightExtension(), StrikethroughExtension()]
+        configuration.extensions = [HighlightExtension(), StrikethroughExtension(), UnderlineExtension()]
         return configuration
     }
 

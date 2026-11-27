@@ -50,6 +50,7 @@ enum FormatEditMenu {
             ("k", [.command, .shift], .wikiLink),
             ("e", .command, .code),
             ("l", .command, .checklist),
+            ("u", .command, .underline),
             ("x", [.command, .shift], .strikethrough),
             ("h", [.command, .shift], .highlight),
             ("h", [.command, .alternate], .heading),

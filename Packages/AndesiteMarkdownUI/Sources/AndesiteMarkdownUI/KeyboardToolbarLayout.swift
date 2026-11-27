@@ -8,7 +8,7 @@ import Foundation
 /// One thing the toolbar can do.
 public enum ToolbarAction: String, CaseIterable, Sendable {
     // Text styles
-    case bold, italic, strikethrough, highlight, code
+    case bold, italic, underline, strikethrough, highlight, code
     // Headings
     case heading1, heading2, heading3, heading4, heading5, heading6
     // Links, embeds and other insertions
@@ -21,7 +21,7 @@ public enum ToolbarAction: String, CaseIterable, Sendable {
     /// The popup this action lives in; nil for an individual button.
     public var group: ToolbarGroup? {
         switch self {
-        case .bold, .italic, .strikethrough, .highlight, .code: .format
+        case .bold, .italic, .underline, .strikethrough, .highlight, .code: .format
         case .heading1, .heading2, .heading3, .heading4, .heading5, .heading6: .heading
         case .wikiLink, .embed, .image, .link, .tag, .codeBlock: .insert
         case .table2x2, .table3x3, .table4x4, .table5x3: .table
@@ -34,6 +34,7 @@ public enum ToolbarAction: String, CaseIterable, Sendable {
         switch self {
         case .bold: .bold
         case .italic: .italic
+        case .underline: .underline
         case .strikethrough: .strikethrough
         case .highlight: .highlight
         case .code: .code

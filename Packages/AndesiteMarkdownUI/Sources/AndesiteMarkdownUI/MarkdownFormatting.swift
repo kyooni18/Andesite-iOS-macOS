@@ -24,7 +24,7 @@ public struct MarkdownEdit: Equatable, Sendable {
 /// what is selected, toggling off what is already formatted, and acting on
 /// every line the selection touches for line formats.
 public enum MarkdownFormat: String, CaseIterable, Sendable {
-    case bold, italic, strikethrough, highlight, code
+    case bold, italic, underline, strikethrough, highlight, code
     case link, wikiLink, tag
     case heading, bulletList, numberedList, checklist, quote, table
     case indent, outdent
@@ -37,6 +37,7 @@ public enum MarkdownFormatting {
         switch format {
         case .bold: return wrap(ns, selection, "**")
         case .italic: return wrap(ns, selection, "*")
+        case .underline: return wrapPair(ns, selection, open: "<u>", close: "</u>")
         case .strikethrough: return wrap(ns, selection, "~~")
         case .highlight: return wrap(ns, selection, "==")
         case .code: return wrap(ns, selection, "`")
@@ -205,6 +206,30 @@ public enum MarkdownFormatting {
     }
 
     // MARK: Inline
+
+    /// Wraps with a distinct opener and closer (`<u>…</u>`), toggling off
+    /// when the selection is already wrapped the same way.
+    private static func wrapPair(_ ns: NSString, _ selection: NSRange, open: String, close: String) -> MarkdownEdit {
+        let o = (open as NSString).length
+        let c = (close as NSString).length
+        let selected = ns.substring(with: selection)
+        if selection.location >= o, NSMaxRange(selection) + c <= ns.length,
+           ns.substring(with: NSRange(location: selection.location - o, length: o)) == open,
+           ns.substring(with: NSRange(location: NSMaxRange(selection), length: c)) == close {
+            return MarkdownEdit(range: NSRange(location: selection.location - o, length: selection.length + o + c),
+                                replacement: selected, selection: NSRange(location: selection.location - o, length: selection.length))
+        }
+        if selection.length >= o + c, selected.hasPrefix(open), selected.hasSuffix(close) {
+            let inner = ns.substring(with: NSRange(location: selection.location + o, length: selection.length - o - c))
+            return MarkdownEdit(range: selection, replacement: inner,
+                                selection: NSRange(location: selection.location, length: (inner as NSString).length))
+        }
+        if selection.length == 0 {
+            return MarkdownEdit(range: selection, replacement: open + close, selection: NSRange(location: selection.location + o, length: 0))
+        }
+        return MarkdownEdit(range: selection, replacement: open + selected + close,
+                            selection: NSRange(location: selection.location + o, length: selection.length))
+    }
 
     private static func wrap(_ ns: NSString, _ selection: NSRange, _ marker: String) -> MarkdownEdit {
         let m = (marker as NSString).length
@@ -378,6 +403,7 @@ extension MarkdownFormat {
         switch self {
         case .bold: String(localized: "Bold", bundle: .module)
         case .italic: String(localized: "Italic", bundle: .module)
+        case .underline: String(localized: "Underline", bundle: .module)
         case .strikethrough: String(localized: "Strikethrough", bundle: .module)
         case .highlight: String(localized: "Highlight", bundle: .module)
         case .code: String(localized: "Code", bundle: .module)
@@ -399,6 +425,7 @@ extension MarkdownFormat {
         switch self {
         case .bold: "bold"
         case .italic: "italic"
+        case .underline: "underline"
         case .strikethrough: "strikethrough"
         case .highlight: "highlighter"
         case .code: "chevron.left.forwardslash.chevron.right"
@@ -419,7 +446,7 @@ extension MarkdownFormat {
     /// The Format menu's groups, as in Notes: text styles, paragraph
     /// styles, links, then indentation.
     public static let menuGroups: [[MarkdownFormat]] = [
-        [.bold, .italic, .strikethrough, .highlight, .code],
+        [.bold, .italic, .underline, .strikethrough, .highlight, .code],
         [.heading, .bulletList, .numberedList, .checklist, .quote, .table],
         [.link, .wikiLink, .tag],
         [.indent, .outdent],

@@ -215,19 +215,10 @@ extension MarkdownStyler {
 
             let isActive = ctx.activeTokenIndices.contains(idx)
             if isActive {
-                // Caret inside the table — show editable source, pipes muted like other syntax.
-                let muted = ctx.configuration.theme.mutedText
+                // Caret inside the table — show the editable source as plain
+                // text. The `|` separators are not styled.
                 let body = ctx.configuration.theme.bodyText
                 attrs.append((token.range, [.foregroundColor: body, .font: ctx.baseFont]))
-                // Mute each `|` so the structure stays legible while editing.
-                let end = NSMaxRange(token.range)
-                var i = token.range.location
-                while i < end {
-                    if ctx.nsText.character(at: i) == 0x7C {   // '|'
-                        attrs.append((NSRange(location: i, length: 1), [.foregroundColor: muted]))
-                    }
-                    i += 1
-                }
                 continue
             }
 

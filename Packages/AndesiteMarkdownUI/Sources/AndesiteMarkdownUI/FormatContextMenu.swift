@@ -19,6 +19,7 @@ enum FormatContextMenu {
         let styles = [
             entry(MarkdownFormat.bold.title, "bold", "didMarkdownBold:"),
             entry(MarkdownFormat.italic.title, "italic", "didMarkdownItalic:"),
+            entry(MarkdownFormat.underline.title, "underline", "didMarkdownUnderline:"),
             entry(MarkdownFormat.strikethrough.title, "strikethrough", "didMarkdownStrikethrough:"),
             entry(MarkdownFormat.highlight.title, "highlighter", "didMarkdownHighlight:"),
             entry(MarkdownFormat.code.title, MarkdownFormat.code.systemImage, "didMarkdownInlineCode:"),

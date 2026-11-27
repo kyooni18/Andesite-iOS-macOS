@@ -15,6 +15,7 @@ enum EditorFormatting {
         let name: String? = switch format {
         case .bold: "didMarkdownBold:"
         case .italic: "didMarkdownItalic:"
+        case .underline: "didMarkdownUnderline:"
         case .strikethrough: "didMarkdownStrikethrough:"
         case .highlight: "didMarkdownHighlight:"
         case .code: "didMarkdownInlineCode:"
