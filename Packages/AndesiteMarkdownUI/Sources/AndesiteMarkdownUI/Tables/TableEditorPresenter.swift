@@ -20,7 +20,11 @@ enum TableEditorPresenter {
     /// Shows the editor inline, over the table's source in the text view.
     /// Done writes the table back; Cancel leaves the text as it was.
     static func present(_ located: MarkdownTable.Located, on textView: NSTextView) {
-        guard let rect = sourceRect(of: located.range, in: textView) else { return }
+        guard var rect = sourceRect(of: located.range, in: textView) else { return }
+        // Room for the editor: the text below the table moves down by the difference.
+        let extra = max(0, minimumEditorHeight - rect.height)
+        rect.size.height += extra
+        let restore = addSpacing(extra, after: located.range, in: textView)
         var close: () -> Void = {}
         let editor = TableEditorView(
             table: located.table,
@@ -36,13 +40,19 @@ enum TableEditorPresenter {
         host.wantsLayer = true
         host.layer?.backgroundColor = NSColor.textBackgroundColor.cgColor
         textView.addSubview(host)
-        close = { [weak host] in host?.removeFromSuperview() }
+        close = { [weak host] in
+            host?.removeFromSuperview()
+            restore()
+        }
         #else
         let host = UIHostingController(rootView: editor)
         host.view.frame = rect
         host.view.backgroundColor = .systemBackground
         textView.addSubview(host.view)
-        close = { [weak host] in host?.view.removeFromSuperview() }
+        close = { [weak host] in
+            host?.view.removeFromSuperview()
+            restore()
+        }
         #endif
     }
 
@@ -58,7 +68,26 @@ enum TableEditorPresenter {
         let origin = textView.textContainerOrigin
         let lines = layoutManager.boundingRect(forGlyphRange: glyphs, in: container)
         let width = textView.bounds.width - 2 * origin.x
-        return CGRect(x: origin.x, y: lines.minY + origin.y, width: width, height: max(lines.height, minimumEditorHeight))
+        return CGRect(x: origin.x, y: lines.minY + origin.y, width: width, height: lines.height)
+    }
+
+    /// Adds `extra` points below the table's last line, so the text after it
+    /// moves down. Returns a closure that puts that paragraph back as it was.
+    private static func addSpacing(_ extra: CGFloat, after range: NSRange, in textView: NSTextView) -> () -> Void {
+        guard extra > 0, let storage = textView.mdTextStorage else { return {} }
+        let text = textView.string as NSString
+        let paragraph = text.paragraphRange(for: NSRange(location: NSMaxRange(range) - 1, length: 0))
+        let original = storage.attribute(.paragraphStyle, at: paragraph.location, effectiveRange: nil) as? NSParagraphStyle
+        let style = (original?.mutableCopy() as? NSMutableParagraphStyle) ?? NSMutableParagraphStyle()
+        style.paragraphSpacing += extra
+        storage.addAttribute(.paragraphStyle, value: style, range: paragraph)
+        return {
+            if let original {
+                storage.addAttribute(.paragraphStyle, value: original, range: paragraph)
+            } else {
+                storage.removeAttribute(.paragraphStyle, range: paragraph)
+            }
+        }
     }
 
     /// Room for the header bar, a few rows and the add buttons.
