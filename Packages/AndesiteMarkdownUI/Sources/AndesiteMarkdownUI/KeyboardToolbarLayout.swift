@@ -140,7 +140,7 @@ public enum ToolbarGroup: String, CaseIterable, Sendable {
     public var symbol: String {
         switch self {
         case .format: "textformat"
-        case .heading: "textformat.size"
+        case .heading: "number"
         case .insert: "plus.square.on.square"
         case .table: "tablecells"
         }

@@ -37,6 +37,9 @@ final class MarkdownKeyboardBar: UIInputView {
     private let popupContainer = UIView()
     private let popupTitle = UILabel()
     private let popupScroll = UIScrollView()
+    private let mainScroll = UIScrollView()
+    private let mainFade = CAGradientLayer()
+    private let popupFade = CAGradientLayer()
     private let popupRow = UIStackView()
     private let mainRow = UIStackView()
     private var popupHeight: NSLayoutConstraint!
@@ -47,6 +50,8 @@ final class MarkdownKeyboardBar: UIInputView {
     /// How far the blur reaches past the bar, above and below, so it has no
     /// edge at its top or where the keyboard starts.
     private static let blurOverhang: CGFloat = 14
+    /// Width of the fade on the trailing edge of each scrolling row.
+    private static let trailingFadeLength: CGFloat = 20
 
     init(textView: UITextView) {
         self.textView = textView
@@ -80,6 +85,31 @@ final class MarkdownKeyboardBar: UIInputView {
         if window == nil, openGroup != nil { setPopup(nil, animated: false) }
     }
 
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // The trailing fade follows each row's width. It is not animated.
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for (scroll, fade) in [(mainScroll, mainFade), (popupScroll, popupFade)] {
+            fade.frame = scroll.bounds
+            let start = max(0, 1 - Self.trailingFadeLength / max(scroll.bounds.width, 1))
+            fade.locations = [0, NSNumber(value: Double(start)), 1]
+        }
+        CATransaction.commit()
+    }
+
+    /// Configures a scrolling row so its trailing edge fades out. A button cut
+    /// by the edge then reads as scrollable, and the inset lets the last
+    /// button come to rest clear of the fade.
+    private func setUpRow(_ scroll: UIScrollView, fade: CAGradientLayer) {
+        scroll.showsHorizontalScrollIndicator = false
+        scroll.contentInset.right = Self.trailingFadeLength + 4
+        fade.colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor]
+        fade.startPoint = CGPoint(x: 0, y: 0.5)
+        fade.endPoint = CGPoint(x: 1, y: 0.5)
+        scroll.layer.mask = fade
+    }
+
     // MARK: Building
 
     private func build() {
@@ -97,7 +127,7 @@ final class MarkdownKeyboardBar: UIInputView {
         popupContainer.addSubview(popupContent)
         popupHeight = popupContainer.heightAnchor.constraint(equalToConstant: 0)
 
-        popupScroll.showsHorizontalScrollIndicator = false
+        setUpRow(popupScroll, fade: popupFade)
         popupScroll.translatesAutoresizingMaskIntoConstraints = false
         popupRow.axis = .horizontal
         popupRow.spacing = 2
@@ -116,8 +146,8 @@ final class MarkdownKeyboardBar: UIInputView {
         close.translatesAutoresizingMaskIntoConstraints = false
         popupContent.addSubview(close)
 
-        let scroll = UIScrollView()
-        scroll.showsHorizontalScrollIndicator = false
+        let scroll = mainScroll
+        setUpRow(scroll, fade: mainFade)
         scroll.translatesAutoresizingMaskIntoConstraints = false
         mainRow.axis = .horizontal
         mainRow.spacing = 2
