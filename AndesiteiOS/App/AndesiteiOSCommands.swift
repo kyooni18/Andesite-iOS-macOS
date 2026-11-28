@@ -35,7 +35,12 @@ struct AndesiteiOSCommands: Commands {
             Button("Graph") { state.showGraph() }
                 .keyboardShortcut("g", modifiers: [.command, .shift])
                 .disabled(state.model.vaultURL == nil)
-            Button("Inspector") { state.showsInspector.toggle() }
+            Button("Local Graph") {
+                if let id = state.model.openDocument?.id { state.showLocalGraph(id) }
+            }
+            .keyboardShortcut("g", modifiers: [.command, .option, .shift])
+            .disabled(state.model.openDocument == nil)
+            Button("Inspector") { withAnimation(WorkspaceView.panel) { state.showsInspector.toggle() } }
                 .keyboardShortcut("i", modifiers: [.command, .option])
             Divider()
             Button("New Tab") { state.newTab() }
@@ -52,7 +57,7 @@ struct AndesiteiOSCommands: Commands {
                 .keyboardShortcut("\\", modifiers: [.command, .shift])
                 .disabled(state.model.vaultURL == nil)
             Divider()
-            Button("Sidebar") { state.showsSidebar.toggle() }
+            Button("Sidebar") { withAnimation(WorkspaceView.panel) { state.showsSidebar.toggle() } }
                 .keyboardShortcut("s", modifiers: [.command, .control])
         }
         CommandGroup(replacing: .appSettings) {

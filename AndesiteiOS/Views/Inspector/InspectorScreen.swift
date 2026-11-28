@@ -12,6 +12,7 @@ struct InspectorScreen: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dismiss) private var dismiss
     @AppStorage("inspector.pane") private var pane = InspectorPane.outline
+    var safeArea = EdgeInsets()
 
     var body: some View {
         Group {
@@ -24,19 +25,36 @@ struct InspectorScreen: View {
                         .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
                 }
             } else {
-                // iPad: a column beside the note; a title here would become the note's.
+                // iPad: a column beside the note, aligned with the 44pt top strip.
                 VStack(spacing: 0) {
-                    Text(pane.title)
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal)
-                        .padding(.top, 12)
-                        .accessibilityAddTraits(.isHeader)
+                    HStack(spacing: 8) {
+                        Text(pane.title)
+                            .font(.headline)
+                            .accessibilityAddTraits(.isHeader)
+                        Spacer(minLength: 0)
+                        Button {
+                            withAnimation(WorkspaceView.panel) { state.showsInspector = false }
+                        } label: {
+                            Image(systemName: "xmark")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 32, height: 36)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .hoverEffect(.highlight)
+                        .accessibilityLabel("Close Inspector")
+                    }
+                    .frame(height: 36)
+                    .padding(.horizontal, 12)
+                    .frame(height: EditorChrome.barHeight, alignment: .bottom)
                     panes
                 }
+                .padding(.top, safeArea.top)
+                .padding(.bottom, safeArea.bottom)
+                .padding(.trailing, safeArea.trailing)
             }
         }
-        .background(InspectorUpdater())
         // On iPhone, choosing a heading, link or tag returns to the note.
         .onChange(of: model.revealRequest) { _, request in if request != nil { stepAside() } }
         .onChange(of: model.openDocument?.id) { stepAside() }

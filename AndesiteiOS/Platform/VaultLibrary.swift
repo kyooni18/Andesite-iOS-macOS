@@ -1,7 +1,7 @@
 import Foundation
 import Observation
+import UIKit
 import AndesiteCore
-
 /// The local vaults: every folder directly in the app's Documents folder,
 /// which the Files app shows as On My iPhone (iPad) › Andesite. The folders
 /// are the vaults themselves, not copies; Andesite's own state (catalog,
@@ -139,14 +139,15 @@ final class VaultLibrary {
         }
     }
 
-    static let welcomeNote = """
+    static var welcomeNote: String {
+        let location = UIDevice.current.userInterfaceIdiom == .pad ? "On My iPad" : "On My iPhone"
+        return """
     ---
     tags: [welcome]
     ---
     # Welcome to Andesite
 
-    This vault is a folder in **Files › On My iPhone › Andesite**. Every note is a plain Markdown file you can open with other apps too.
-
+    This vault is a folder in **Files › \(location) › Andesite**. Every note is a plain Markdown file you can open with other apps too.
     - [ ] Write your first note
     - [ ] Link notes with [[wiki links]]
     - [ ] Tag them with #ideas
@@ -157,4 +158,5 @@ final class VaultLibrary {
     - The inspector shows the outline, links, properties and tags.
 
     """
+    }
 }

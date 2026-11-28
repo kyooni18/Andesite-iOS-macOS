@@ -23,11 +23,26 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
     /// A tap on something that isn't a link, a checkbox or text the engine
     /// knows (a `#tag`, say): return true to take it.
     var onTap: ((Int) -> Bool)?
-    /// The text insets the embedder asked for; the header adds to the top.
+    /// The text insets the embedder asked for; the header adds to the top,
+    /// and `readingWidth` centers the column inside wider views (iPad).
     var baseInsets: UIEdgeInsets = .zero {
-        didSet { applyInsets() }
+        didSet { if baseInsets != oldValue { applyInsets() } }
     }
+    var readingWidth: CGFloat? {
+        didSet {
+            guard readingWidth != oldValue else { return }
+            applyInsets()
+            headerNeedsMeasure = true
+            setNeedsLayout()
+        }
+    }
+    private var headerMeasuredX: CGFloat = -1
 
+    private var extraHorizontalInset: CGFloat {
+        guard let readingWidth, bounds.width > 0 else { return 0 }
+        let columnWidth = readingWidth + baseInsets.left + baseInsets.right
+        return max(0, floor((bounds.width - columnWidth) / 2))
+    }
     // MARK: Setup
 
     init() {
@@ -128,12 +143,14 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
 
     private func layoutHeader() {
         guard let view = headerHost?.view else { return }
-        let width = bounds.width
-        guard headerNeedsMeasure || abs(width - headerMeasuredWidth) > 0.5 else { return }
+        let extra = extraHorizontalInset
+        let width = max(0, bounds.width - 2 * extra)
+        guard headerNeedsMeasure || abs(width - headerMeasuredWidth) > 0.5 || abs(extra - headerMeasuredX) > 0.5 else { return }
         headerNeedsMeasure = false
         headerMeasuredWidth = width
+        headerMeasuredX = extra
         let fitting = view.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
-        view.frame = CGRect(x: 0, y: 0, width: width, height: ceil(fitting.height))
+        view.frame = CGRect(x: extra, y: 0, width: width, height: ceil(fitting.height))
         if abs(view.frame.height - headerHeight) > 0.5 {
             headerHeight = view.frame.height
             applyInsets()
@@ -143,6 +160,9 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
     private func applyInsets() {
         var insets = baseInsets
         insets.top += headerHeight
+        let extra = extraHorizontalInset
+        insets.left += extra
+        insets.right += extra
         if textContainerInset != insets { textContainerInset = insets }
     }
 
@@ -150,6 +170,7 @@ final class NativeTextView: UITextView, UIGestureRecognizerDelegate {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        applyInsets()
         layoutHeader()
         // Images and tables are sized to the text width, which is only
         // known once the view is laid out (and changes on rotation):

@@ -11,6 +11,7 @@ struct SidebarPanel: View {
     /// The screen's insets (status bar, home indicator, notch): the panel
     /// itself reaches the edges.
     let safeArea: EdgeInsets
+    var isPersistent = false
     @State private var importsFiles = false
     @FocusState private var searchFocused: Bool
     @AppStorage("treeSort") private var sort = TreeOptions.Sort.name
@@ -78,8 +79,7 @@ struct SidebarPanel: View {
         // the keyboard (the screen's does while it is up).
         .padding(.bottom, Self.windowBottomInset ?? safeArea.bottom)
         .padding(.leading, safeArea.leading)
-        .background(.background)
-        .bookmarkPrompts()
+        .background(Color(uiColor: isPersistent ? .secondarySystemBackground : .systemBackground))
         // An opened search bookmark shows its results here.
         .onChange(of: model.bookmarks.sidebarRequest) { _, request in
             if case .files = request { sidebar.searchQuery = "" }
@@ -118,10 +118,10 @@ struct SidebarPanel: View {
             SortMenu(sort: $sort, reversed: $reversed, foldersFirst: $foldersFirst, showsOtherFiles: $showsOtherFiles)
         }
         .padding(.horizontal, 12)
-        .padding(.top, 8)
-        .padding(.bottom, 12)
+        .frame(height: isPersistent ? EditorChrome.barHeight : nil, alignment: .bottom)
+        .padding(.top, isPersistent ? 0 : 8)
+        .padding(.bottom, isPersistent ? 8 : 12)
     }
-
     private func searchField(text: Binding<String>) -> some View {
         HStack(spacing: 4) {
             HStack(spacing: 8) {
@@ -144,7 +144,7 @@ struct SidebarPanel: View {
                     .accessibilityLabel("Clear Search")
                 }
             }
-            .modifier(SearchInputSurface(focused: searchFocused))
+            .modifier(SearchInputSurface(focused: searchFocused, onSecondaryBackground: isPersistent))
             Button { model.sidebar.searchCaseSensitive.toggle() } label: {
                 Text("Aa")
                     .font(.system(size: 14, weight: .semibold))
@@ -186,10 +186,9 @@ struct SidebarPanel: View {
             Spacer(minLength: 4)
             BarButton(systemImage: "gearshape", label: "Settings") { state.showsSettings = true }
         }
-        .padding(8)
         .padding(.horizontal, 12)
-        .padding(.top, 8)
-        .padding(.bottom, 12)
+        .padding(.vertical, isPersistent ? 6 : 12)
+        .padding(.bottom, isPersistent ? 2 : 4)
         // The list scrolls under this edge.
         .overlay(alignment: .top) { Divider() }
     }

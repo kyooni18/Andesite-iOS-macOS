@@ -8,6 +8,7 @@ struct GraphScreen: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
     @Environment(GraphStore.self) private var store
+    @Environment(\.horizontalSizeClass) private var sizeClass
     let tabID: UUID
     let mode: GraphTab.Mode
     @State private var showsOptions = false
@@ -20,7 +21,8 @@ struct GraphScreen: View {
             .overlay { placeholder(session) }
             .overlay(alignment: .top) { controls(session) }
             .overlay(alignment: .bottomLeading) { legend(session) }
-            .sheet(isPresented: $showsOptions) {
+            .sheet(isPresented: Binding(get: { showsOptions && sizeClass == .compact },
+                                        set: { showsOptions = $0 })) {
                 GraphOptionsSheet(session: session)
                     .presentationDetents([.medium, .large])
             }
@@ -28,7 +30,6 @@ struct GraphScreen: View {
             .onChange(of: model.indexState) { store.refresh(from: model) }
             .onChange(of: model.tabs.map(\.id)) { _, tabs in store.keepSessions(for: tabs) }
     }
-
     private func controls(_ session: GraphSession) -> some View {
         @Bindable var session = session
         return HStack(spacing: 8) {
@@ -72,8 +73,12 @@ struct GraphScreen: View {
             }
             .background(.regularMaterial, in: Circle())
             .accessibilityLabel("Graph Options")
+            .popover(isPresented: Binding(get: { showsOptions && sizeClass != .compact },
+                                          set: { showsOptions = $0 })) {
+                GraphOptionsSheet(session: session)
+                    .frame(width: 340, height: 480)
+            }
         }
-        .buttonStyle(.plain)
         .padding(12)
     }
 

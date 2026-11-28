@@ -33,13 +33,12 @@ struct EditorTitleLayer: View {
     @Environment(EditorChrome.self) private var chrome
     @AppStorage("ios.readingMode") private var isReading = false
     let document: OpenDocument
-    let width: CGFloat
     let safeTop: CGFloat
 
+    @State private var width: CGFloat = 0
     @State private var draft = ""
     @FocusState private var isFocused: Bool
     @State private var titleWidth: CGFloat = 0
-
     private typealias M = EditorTitleMetrics
 
     var body: some View {
@@ -56,7 +55,7 @@ struct EditorTitleLayer: View {
         // Widths at full size. The collapsed label must fit between the
         // bar's buttons.
         let collapsedLimit = max(0, (width - 2 * M.sideReserve) / M.smallScale)
-        let slot = max(60, min(width - 32, collapsedLimit))
+        let slot = max(60, min(max(60, width - 32), collapsedLimit))
         let shownTitle = min(titleWidth, slot)
         let collapsedWidth = shownTitle * M.smallScale
         let collapsedX = (width - collapsedWidth) / 2
@@ -82,8 +81,8 @@ struct EditorTitleLayer: View {
                     .accessibilityAddTraits(.isButton)
             }
         }
-        .frame(width: width, alignment: .topLeading)
-        .frame(maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = $0 }
         .background(alignment: .topLeading) { measurements }
         .onAppear {
             draft = document.title

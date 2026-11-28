@@ -139,6 +139,7 @@ public struct NativeTextViewWrapper: UIViewRepresentable {
         let coordinator = context.coordinator
         textView.textContainer.lineFragmentPadding = 0
         textView.textContainer.widthTracksTextView = true
+        textView.readingWidth = configuration.readingWidth
         textView.baseInsets = insets
 
         let layoutDelegate = MarkdownLayoutManagerDelegate()
@@ -207,6 +208,13 @@ public struct NativeTextViewWrapper: UIViewRepresentable {
         }
         textView.configuration.lists = configuration.lists
         coordinator.configuration.lists = configuration.lists
+        textView.configuration.paragraph = configuration.paragraph
+        let spacingChanged = coordinator.configuration.paragraph.lineHeightExtraSpacing != configuration.paragraph.lineHeightExtraSpacing
+            || coordinator.configuration.paragraph.spacingFactor != configuration.paragraph.spacingFactor
+        coordinator.configuration.paragraph = configuration.paragraph
+        textView.configuration.readingWidth = configuration.readingWidth
+        coordinator.configuration.readingWidth = configuration.readingWidth
+        if textView.readingWidth != configuration.readingWidth { textView.readingWidth = configuration.readingWidth }
         if configuration.extensionRegistry.fingerprint != coordinator.configuration.extensionRegistry.fingerprint {
             coordinator.configuration.extensions = configuration.extensions
             textView.configuration.extensions = configuration.extensions
@@ -215,7 +223,6 @@ public struct NativeTextViewWrapper: UIViewRepresentable {
             if fullRange.length > 0 { coordinator.restyleParagraphs([fullRange], in: textView) }
         }
         if textView.baseInsets != insets { textView.baseInsets = insets }
-
         let newImageFingerprint = configuration.services.images.fingerprint()
         let newWikiFingerprint = configuration.services.wikiLinks.fingerprint()
         let imageChanged = newImageFingerprint != coordinator.lastImageFingerprint
@@ -256,11 +263,11 @@ public struct NativeTextViewWrapper: UIViewRepresentable {
         }
         // Nothing new from outside: leave the text (and a composition in
         // progress) alone.
-        if coordinator.didInitialFormatting && coordinator.lastSyncedText == text && !fontChanged {
+        if coordinator.didInitialFormatting && coordinator.lastSyncedText == text && !fontChanged && !spacingChanged {
             return
         }
-        if textView.hasMarkedText() && !isNodeSwitch && !fontChanged { return }
-        if fontChanged { coordinator.didInitialFormatting = false }
+        if textView.hasMarkedText() && !isNodeSwitch && !fontChanged && !spacingChanged { return }
+        if fontChanged || spacingChanged { coordinator.didInitialFormatting = false }
         if isNodeSwitch {
             if let outgoing = coordinator.documentId {
                 coordinator.undoContentSnapshots[outgoing] = coordinator.lastSyncedText

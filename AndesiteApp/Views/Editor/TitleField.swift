@@ -6,44 +6,50 @@ import SwiftUI
 struct TitleField: View {
     @Environment(VaultModel.self) private var model
     let document: OpenDocument
+    var isEditable = true
     @State private var title = ""
     @FocusState private var isFocused: Bool
 
     var body: some View {
-        TextField("", text: $title, prompt: Text(VaultModel.untitledName))
-            .textFieldStyle(.plain)
-            .font(.system(size: 26, weight: .bold))
-            .focused($isFocused)
-            .onSubmit(commit)
-            #if os(macOS)
-            .onExitCommand {
-                title = document.title
-                isFocused = false
+        Group {
+            if isEditable {
+                TextField("", text: $title, prompt: Text(VaultModel.untitledName))
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 26, weight: .bold))
+                    .focused($isFocused)
+                    .onSubmit(commit)
+                    #if os(macOS)
+                    .onExitCommand {
+                        title = document.title
+                        isFocused = false
+                    }
+                    #else
+                    .submitLabel(.done)
+                    #endif
+                    .accessibilityLabel("Title")
+            } else {
+                Text(verbatim: document.title)
+                    .font(.system(size: 26, weight: .bold))
+                    .textSelection(.enabled)
+                    .accessibilityAddTraits(.isHeader)
             }
-            #else
-            .submitLabel(.done)
-            #endif
-            #if os(macOS)
-            .padding(.horizontal, 16)
-            #else
-            .padding(.horizontal, 16)
-            #endif
-            .padding(.top, 20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .onAppear {
-                title = document.title
-                focusIfRequested()
-            }
-            .onChange(of: document.title) { title = document.title }
-            .onChange(of: model.titleFocusRequest) { focusIfRequested() }
-            .onChange(of: isFocused) { _, focused in if !focused { commit() } }
-            .accessibilityLabel("Title")
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear {
+            title = document.title
+            focusIfRequested()
+        }
+        .onChange(of: document.title) { title = document.title }
+        .onChange(of: model.titleFocusRequest) { focusIfRequested() }
+        .onChange(of: isFocused) { _, focused in if !focused { commit() } }
+        .onChange(of: isEditable) { _, editable in if !editable { isFocused = false } }
     }
 
     private func focusIfRequested() {
-        guard model.titleFocusRequest == document.id else { return }
+        guard isEditable, model.titleFocusRequest == document.id else { return }
         model.titleFocusRequest = nil
-        isFocused = true
         // Select the placeholder name so typing replaces it.
         #if os(macOS)
         DispatchQueue.main.async { NSApp.sendAction(#selector(NSText.selectAll(_:)), to: nil, from: nil) }

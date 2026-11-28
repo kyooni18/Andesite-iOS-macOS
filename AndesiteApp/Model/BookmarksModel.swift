@@ -30,10 +30,12 @@ final class BookmarksModel {
     }
 
     /// Reads the file again (Obsidian, sync or a rename may have changed it).
-    func reload() async {
-        guard let vault else { return }
-        guard let loaded = try? await vault.bookmarks(), vault === self.vault, loaded != list else { return }
+    @discardableResult
+    func reload() async -> Bool {
+        guard let vault else { return false }
+        guard let loaded = try? await vault.bookmarks(), vault === self.vault, loaded != list else { return false }
         list = loaded
+        return true
     }
 
     // MARK: Queries

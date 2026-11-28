@@ -1,35 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Cut" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "잘라내기"
-          }
-        }
-      }
+    "" : {
+
     },
-    "Copy" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "복사"
-          }
-        }
-      }
+    "Add Column" : {
+
     },
-    "Paste" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "붙여넣기"
-          }
-        }
-      }
+    "Add Row" : {
+
+    },
+    "Align Center" : {
+
+    },
+    "Align Left" : {
+
+    },
+    "Align Right" : {
+
     },
     "Bold" : {
       "localizations" : {
@@ -51,6 +39,9 @@
         }
       }
     },
+    "Cancel" : {
+
+    },
     "Checklist" : {
       "localizations" : {
         "ko" : {
@@ -60,6 +51,9 @@
           }
         }
       }
+    },
+    "Close Options" : {
+
     },
     "Code" : {
       "localizations" : {
@@ -81,12 +75,25 @@
         }
       }
     },
+    "Column %lld" : {
+
+    },
     "Copied" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "복사됨"
+          }
+        }
+      }
+    },
+    "Copy" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "복사"
           }
         }
       }
@@ -101,12 +108,50 @@
         }
       }
     },
+    "Cut" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잘라내기"
+          }
+        }
+      }
+    },
+    "Default Alignment" : {
+
+    },
+    "Delete Column" : {
+
+    },
+    "Delete Row" : {
+
+    },
     "Divider" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "구분선"
+          }
+        }
+      }
+    },
+    "Done" : {
+
+    },
+    "Edit Table" : {
+
+    },
+    "Edit Table…" : {
+
+    },
+    "Embed" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삽입"
           }
         }
       }
@@ -137,156 +182,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "제목 %lld"
-          }
-        }
-      }
-    },
-    "Hide Keyboard" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "키보드 숨기기"
-          }
-        }
-      }
-    },
-    "Highlight" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "하이라이트"
-          }
-        }
-      }
-    },
-    "Indent" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "들여쓰기"
-          }
-        }
-      }
-    },
-    "Italic" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이탤릭체"
-          }
-        }
-      }
-    },
-    "Link" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "링크"
-          }
-        }
-      }
-    },
-    "Note text" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "노트 텍스트"
-          }
-        }
-      }
-    },
-    "Numbered List" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "번호 매기기 목록"
-          }
-        }
-      }
-    },
-    "Outdent" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내어쓰기"
-          }
-        }
-      }
-    },
-    "Quote" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "인용"
-          }
-        }
-      }
-    },
-    "Redo" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "실행 복귀"
-          }
-        }
-      }
-    },
-    "Strikethrough" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "취소선"
-          }
-        }
-      }
-    },
-    "Table" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "표"
-          }
-        }
-      }
-    },
-    "Tag" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "태그"
-          }
-        }
-      }
-    },
-    "Undo" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "실행 취소"
-          }
-        }
-      }
-    },
-    "Wiki Link" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "위키 링크"
           }
         }
       }
@@ -351,12 +246,32 @@
         }
       }
     },
-    "Embed" : {
+    "Headings" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "삽입"
+            "value" : "제목"
+          }
+        }
+      }
+    },
+    "Hide Keyboard" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "키보드 숨기기"
+          }
+        }
+      }
+    },
+    "Highlight" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "하이라이트"
           }
         }
       }
@@ -367,6 +282,158 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이미지"
+          }
+        }
+      }
+    },
+    "Indent" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "들여쓰기"
+          }
+        }
+      }
+    },
+    "Insert" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "삽입 메뉴"
+          }
+        }
+      }
+    },
+    "Insert Column Left" : {
+
+    },
+    "Insert Column Right" : {
+
+    },
+    "Insert Row Above" : {
+
+    },
+    "Insert Row Below" : {
+
+    },
+    "Italic" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이탤릭체"
+          }
+        }
+      }
+    },
+    "Link" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크"
+          }
+        }
+      }
+    },
+    "Note text" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트 텍스트"
+          }
+        }
+      }
+    },
+    "Numbered List" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "번호 매기기 목록"
+          }
+        }
+      }
+    },
+    "Open" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열림"
+          }
+        }
+      }
+    },
+    "Opens more formatting options" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "추가 서식 옵션을 엽니다"
+          }
+        }
+      }
+    },
+    "Outdent" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "내어쓰기"
+          }
+        }
+      }
+    },
+    "Paste" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "붙여넣기"
+          }
+        }
+      }
+    },
+    "Quote" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "인용"
+          }
+        }
+      }
+    },
+    "Redo" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행 복귀"
+          }
+        }
+      }
+    },
+    "Strikethrough" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "취소선"
+          }
+        }
+      }
+    },
+    "Table" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "표"
           }
         }
       }
@@ -411,6 +478,16 @@
         }
       }
     },
+    "Tag" : {
+      "localizations" : {
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "태그"
+          }
+        }
+      }
+    },
     "Text Style" : {
       "localizations" : {
         "ko" : {
@@ -421,42 +498,25 @@
         }
       }
     },
-    "Headings" : {
+    "Underline" : {
+
+    },
+    "Undo" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "제목"
+            "value" : "실행 취소"
           }
         }
       }
     },
-    "Insert" : {
+    "Wiki Link" : {
       "localizations" : {
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "삽입 메뉴"
-          }
-        }
-      }
-    },
-    "Opens more formatting options" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "추가 서식 옵션을 엽니다"
-          }
-        }
-      }
-    },
-    "Open" : {
-      "localizations" : {
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "열림"
+            "value" : "위키 링크"
           }
         }
       }

@@ -13,6 +13,8 @@ struct WorkspaceView: View {
     @State private var gestureWidth: CGFloat = 300
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.displayScale) private var displayScale
 
     /// A short settle into either endpoint, without a long rubbery tail.
     static let panel = Animation.spring(response: 0.30, dampingFraction: 0.86)
@@ -23,6 +25,7 @@ struct WorkspaceView: View {
     }
 
     var body: some View {
+        @Bindable var state = state
         // The outer reader knows the screen's insets; the inner one, edge to
         // edge, lays out the columns.
         GeometryReader { outer in
@@ -30,14 +33,21 @@ struct WorkspaceView: View {
             GeometryReader { geometry in
             let width = geometry.size.width
             let persistent = width >= Self.persistentWidth
-            let sidebarWidth = persistent ? min(340, max(280, width * 0.27)) : min(320, max(268, width * 0.8))
+            let usesTopTabBar = UIDevice.current.userInterfaceIdiom == .pad && sizeClass != .compact
+            let sidebarWidth = persistent ? min(320, max(260, width * 0.25)) : min(320, max(268, width * 0.8))
             let progress = min(1, max(0, dragProgress ?? (state.showsSidebar ? 1 : 0)))
             let drawer = persistent ? 0 : progress
+            let isInspectorAvailable = model.activeTab?.graph == nil
+            let wantsInspector = sizeClass != .compact && state.showsInspector && isInspectorAvailable
+            let inspectorWidth = min(320, max(260, width * 0.25))
+            let sidebarTaken = (persistent && state.showsSidebar) ? sidebarWidth : 0
+            let inspectorPersistent = wantsInspector && (width - sidebarTaken - inspectorWidth >= 420)
+            let inspectorColumnWidth = inspectorPersistent ? inspectorWidth : 0
             let mainOffset = persistent ? sidebarWidth * progress : (sidebarWidth + 7) * progress
-            let mainWidth = persistent ? width - sidebarWidth * progress : width
+            let mainWidth = max(0, (persistent ? width - sidebarWidth * progress : width) - inspectorColumnWidth)
 
             ZStack(alignment: .topLeading) {
-                MainColumn(isSidebarPersistent: persistent)
+                MainColumn(isSidebarPersistent: persistent, usesTopTabBar: usesTopTabBar, safeArea: insets)
                     .frame(width: mainWidth, height: geometry.size.height)
                     .background(Color(uiColor: .systemBackground))
                     .clipShape(RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous))
@@ -52,10 +62,10 @@ struct WorkspaceView: View {
                             .strokeBorder(Color.primary.opacity((colorScheme == .dark ? 0.18 : 0.055) * Double(progress)), lineWidth: 0.5)
                     }
                     .overlay(alignment: .leading) {
-                        // Beside a column, the two white surfaces need a line between them.
+                        // Beside a column, the two surfaces need a hairline between them.
                         if persistent {
                             Rectangle().fill(Color(uiColor: .separator))
-                                .frame(width: 1 / UIScreen.main.scale)
+                                .frame(width: 1 / displayScale)
                                 .opacity(Double(progress))
                                 .accessibilityHidden(true)
                         }
@@ -74,7 +84,7 @@ struct WorkspaceView: View {
                     .offset(x: mainOffset)
                     .zIndex(1)
 
-                SidebarPanel(safeArea: insets)
+                SidebarPanel(safeArea: insets, isPersistent: persistent)
                     .frame(width: sidebarWidth)
                     .frame(maxHeight: .infinity, alignment: .top)
                     // The keyboard (for search) covers the panel's foot
@@ -86,6 +96,42 @@ struct WorkspaceView: View {
                     .allowsHitTesting(progress > 0.99 || (persistent && state.showsSidebar))
                     .accessibilityHidden(!state.showsSidebar)
                     .zIndex(0)
+
+                if inspectorPersistent {
+                    InspectorScreen(safeArea: insets)
+                        .frame(width: inspectorWidth, height: geometry.size.height)
+                        .background(Color(uiColor: .secondarySystemBackground))
+                        .overlay(alignment: .leading) {
+                            Rectangle().fill(Color(uiColor: .separator))
+                                .frame(width: 1 / displayScale)
+                                .accessibilityHidden(true)
+                        }
+                        .offset(x: width - inspectorWidth)
+                        .zIndex(2)
+                        .transition(.move(edge: .trailing))
+                } else if wantsInspector {
+                    let overlayWidth = min(320, max(280, width * 0.38))
+                    Color.black.opacity(colorScheme == .dark ? 0.25 : 0.08)
+                        .contentShape(Rectangle())
+                        .onTapGesture { withAnimation(panelAnimation) { state.showsInspector = false } }
+                        .accessibilityLabel("Close Inspector")
+                        .accessibilityAddTraits(.isButton)
+                        .zIndex(2)
+                        .transition(.opacity)
+
+                    InspectorScreen(safeArea: insets)
+                        .frame(width: overlayWidth, height: geometry.size.height)
+                        .background(Color(uiColor: .secondarySystemBackground))
+                        .overlay(alignment: .leading) {
+                            Rectangle().fill(Color(uiColor: .separator))
+                                .frame(width: 1 / displayScale)
+                                .accessibilityHidden(true)
+                        }
+                        .shadow(color: .black.opacity(0.14), radius: 20, x: -8)
+                        .offset(x: width - overlayWidth)
+                        .zIndex(3)
+                        .transition(.move(edge: .trailing))
+                }
             }
             .onAppear {
                 gestureWidth = sidebarWidth + 7
@@ -103,6 +149,7 @@ struct WorkspaceView: View {
         .ignoresSafeArea(.keyboard)
         .background(.background)
         .animation(panelAnimation, value: state.showsSidebar)
+        .animation(panelAnimation, value: state.showsInspector)
         .background {
             if !state.isSidebarPersistent && !state.showsTabOverview {
                 SidebarGestureBridge(
@@ -123,6 +170,12 @@ struct WorkspaceView: View {
                 )
                 .frame(width: 0, height: 0)
             }
+        }
+        .sheet(isPresented: Binding(get: { state.showsInspector && sizeClass == .compact },
+                                    set: { state.showsInspector = $0 })) {
+            InspectorScreen()
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
         }
         .fileActionDialogs()
     }
@@ -147,15 +200,11 @@ struct WorkspaceView: View {
 struct MainColumn: View {
     @Environment(AppState.self) private var state
     @Environment(VaultModel.self) private var model
-    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var chrome = EditorChrome()
-    @State private var screen = ScreenGeometry()
+    @State private var screenInsets = EdgeInsets()
     let isSidebarPersistent: Bool
-
-    private nonisolated struct ScreenGeometry: Equatable, Sendable {
-        var width: CGFloat = 0
-        var insets = EdgeInsets()
-    }
+    let usesTopTabBar: Bool
+    let safeArea: EdgeInsets
 
     /// How far each blur reaches past its bar, fading out.
     private static let blurFade: CGFloat = 22
@@ -164,82 +213,93 @@ struct MainColumn: View {
     var body: some View {
         @Bindable var state = state
         NavigationStack {
-            ZStack {
-                ZStack {
-                    TabContent()
-                        // The blur snaps (animating it re-blurs the whole editor every
-                        // frame); the overview fades in over it.
-                        .blur(radius: state.showsTabOverview ? 5 : 0)
-                        .transaction(value: state.showsTabOverview) { $0.animation = nil }
-                        .scaleEffect(state.showsTabOverview ? 0.94 : 1)
-                        .allowsHitTesting(!state.showsTabOverview)
-                        .accessibilityHidden(state.showsTabOverview)
-                    if state.showsTabOverview {
-                        TabOverview()
-                            .transition(.opacity.combined(with: .scale(scale: 1.04)))
+            Group {
+                if usesTopTabBar {
+                    VStack(spacing: 0) {
+                        iPadTabBar(isSidebarPersistent: isSidebarPersistent, topInset: safeArea.top)
+                        ZStack {
+                            if state.showsTabOverview {
+                                TabOverview()
+                                    .overlay(alignment: .topTrailing) {
+                                        Button("Done") { state.showsTabOverview = false }
+                                            .font(.body.weight(.semibold))
+                                            .buttonStyle(.bordered)
+                                            .padding(16)
+                                    }
+                                    .transition(.opacity)
+                            } else {
+                                TabContent(usesTopTabBar: true)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                    .ignoresSafeArea(.container, edges: .top)
+                } else {
+                    ZStack {
+                        ZStack {
+                            TabContent(usesTopTabBar: false)
+                                // The blur snaps (animating it re-blurs the whole editor every
+                                // frame); the overview fades in over it.
+                                .blur(radius: state.showsTabOverview ? 5 : 0)
+                                .transaction(value: state.showsTabOverview) { $0.animation = nil }
+                                .scaleEffect(state.showsTabOverview ? 0.94 : 1)
+                                .allowsHitTesting(!state.showsTabOverview)
+                                .accessibilityHidden(state.showsTabOverview)
+                            if state.showsTabOverview {
+                                TabOverview()
+                                    .transition(.opacity.combined(with: .scale(scale: 1.04)))
+                            }
+                        }
+                        .animation(.smooth(duration: 0.25), value: state.showsTabOverview)
+                        // Pages keep clear of the bars; the editor ignores this and
+                        // scrolls underneath, insetting its text instead.
+                        .safeAreaPadding(.top, EditorChrome.barHeight)
+                        .safeAreaPadding(.bottom, chrome.isKeyboardVisible ? 0 : EditorChrome.barHeight)
+
+                        ProgressiveBlur(edge: .top)
+                            .frame(height: screenInsets.top + EditorChrome.barHeight + Self.blurFade)
+                            .frame(maxHeight: .infinity, alignment: .top)
+                            .ignoresSafeArea()
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                        // Just the bar and the strip under it: the text stays sharp
+                        // right down to the buttons.
+                        ProgressiveBlur(edge: .bottom, maxRadius: 10)
+                            .frame(height: screenInsets.bottom + EditorChrome.barHeight * 0.75 + Self.bottomBlurFade)
+                            .frame(maxHeight: .infinity, alignment: .bottom)
+                            .ignoresSafeArea()
+                            .opacity(chrome.isKeyboardVisible ? 0 : 1)
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+
+                        if let document = model.openDocument, model.activeTab?.graph == nil, !state.showsTabOverview {
+                            EditorTitleLayer(document: document, safeTop: screenInsets.top)
+                                .id(document.id)
+                                .ignoresSafeArea()
+                                .transition(.opacity)
+                        }
+
+                        VStack(spacing: 0) {
+                            EditorTopBar(isSidebarPersistent: isSidebarPersistent)
+                            Spacer(minLength: 0)
+                            EditorBottomBar(bottomInset: screenInsets.bottom)
+                                .opacity(chrome.isKeyboardVisible ? 0 : 1)
+                                .allowsHitTesting(!chrome.isKeyboardVisible)
+                                .accessibilityHidden(chrome.isKeyboardVisible)
+                        }
+                        // The bottom bar fades where it is rather than riding up on the keyboard.
+                        .ignoresSafeArea(.keyboard)
+                    }
+                    .background {
+                        Color.clear
+                            .ignoresSafeArea()
+                            .onGeometryChange(for: EdgeInsets.self, of: { $0.safeAreaInsets }) { screenInsets = $0 }
                     }
                 }
-                .animation(.smooth(duration: 0.25), value: state.showsTabOverview)
-                // Pages keep clear of the bars; the editor ignores this and
-                // scrolls underneath, insetting its text instead.
-                .safeAreaPadding(.top, EditorChrome.barHeight)
-                .safeAreaPadding(.bottom, chrome.isKeyboardVisible ? 0 : EditorChrome.barHeight)
-
-                ProgressiveBlur(edge: .top)
-                    .frame(height: screen.insets.top + EditorChrome.barHeight + Self.blurFade)
-                    .frame(maxHeight: .infinity, alignment: .top)
-                    .ignoresSafeArea()
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-                // Just the bar and the strip under it: the text stays sharp
-                // right down to the buttons.
-                ProgressiveBlur(edge: .bottom, maxRadius: 10)
-                    .frame(height: screen.insets.bottom + EditorChrome.barHeight * 0.75 + Self.bottomBlurFade)
-                    .frame(maxHeight: .infinity, alignment: .bottom)
-                    .ignoresSafeArea()
-                    .opacity(chrome.isKeyboardVisible ? 0 : 1)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-
-                if let document = model.openDocument, model.activeTab?.graph == nil, !state.showsTabOverview {
-                    EditorTitleLayer(document: document, width: screen.width, safeTop: screen.insets.top)
-                        .id(document.id)
-                        .ignoresSafeArea()
-                        .transition(.opacity)
-                }
-
-                VStack(spacing: 0) {
-                    EditorTopBar(isSidebarPersistent: isSidebarPersistent)
-                    Spacer(minLength: 0)
-                    EditorBottomBar(bottomInset: screen.insets.bottom)
-                        .opacity(chrome.isKeyboardVisible ? 0 : 1)
-                        .allowsHitTesting(!chrome.isKeyboardVisible)
-                        .accessibilityHidden(chrome.isKeyboardVisible)
-                }
-                // The bottom bar fades where it is rather than riding up on the keyboard.
-                .ignoresSafeArea(.keyboard)
-            }
-            .background {
-                Color.clear
-                    .ignoresSafeArea()
-                    .onGeometryChange(for: ScreenGeometry.self, of: {
-                        ScreenGeometry(width: $0.size.width, insets: $0.safeAreaInsets)
-                    }) { screen = $0 }
             }
             .toolbar(.hidden, for: .navigationBar)
         }
         .environment(chrome)
-        .inspector(isPresented: Binding(get: { state.showsInspector && sizeClass != .compact },
-                                        set: { state.showsInspector = $0 })) {
-            InspectorScreen()
-                .inspectorColumnWidth(min: 260, ideal: 320, max: 420)
-        }
-        .sheet(isPresented: Binding(get: { state.showsInspector && sizeClass == .compact },
-                                    set: { state.showsInspector = $0 })) {
-            InspectorScreen()
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-        }
     }
 }
 
@@ -247,6 +307,7 @@ struct MainColumn: View {
 /// start page.
 struct TabContent: View {
     @Environment(VaultModel.self) private var model
+    var usesTopTabBar = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -258,7 +319,7 @@ struct TabContent: View {
                     .id(tab.id)
                     .transition(.asymmetric(insertion: .scale(scale: 0.97), removal: .identity))
             } else {
-                EditorScreen()
+                EditorScreen(usesTopTabBar: usesTopTabBar)
                     .id(model.activeTabID)
                     .transition(.asymmetric(insertion: .scale(scale: 0.97), removal: .identity))
             }

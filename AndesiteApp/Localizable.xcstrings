@@ -559,6 +559,9 @@
         }
       }
     },
+    "Close Inspector" : {
+
+    },
     "Close Other Tabs" : {
       "localizations" : {
         "ko" : {
@@ -1371,6 +1374,9 @@
           }
         }
       }
+    },
+    "Hide All Tabs" : {
+
     },
     "Hide Inspector" : {
       "localizations" : {

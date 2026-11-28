@@ -439,7 +439,16 @@ final class VaultModel {
         indexState = .indexing
         defer { if self.session == session { isOpening = false } }
 
-        let onEvent: @Sendable (VaultEvent) -> Void = { [weak self] _ in
+        let onEvent: @Sendable (VaultEvent) -> Void = { [weak self] event in
+            // `discovered` is the total tracked file count on every scan, so an
+            // idle periodic scan emits `.indexChanged` with zero actual changes.
+            if case .indexChanged(let report) = event,
+               report.revisionsCreated == 0,
+               report.deleted == 0,
+               report.renamed == 0,
+               report.invalidMarkdown == 0 {
+                return
+            }
             Task { @MainActor in
                 guard let self, self.session == session else { return }
                 self.sync.vaultChanged()
@@ -537,15 +546,22 @@ final class VaultModel {
                 let all = try await Self.allDocuments(in: vault)
                 guard self.session == session else { return }
                 settings.reload()
-                documents = all
-                files = (try? await vault.files()) ?? files
+                var changed = false
+                if documents != all { documents = all; changed = true }
+                if let loadedFiles = try? await vault.files(), files != loadedFiles {
+                    files = loadedFiles
+                    changed = true
+                }
                 sidebar.keepFolders(Self.folderIDs(files.map(\.path) + all.map(\.path), emptyFolders))
-                emptyFolders = emptyFolders.filter { folder in !all.contains { $0.path.hasPrefix(folder + "/") } }
-                indexState = .ready
-                for document in tabs.compactMap(\.document) { await reconcile(document.id) }
+                let filteredFolders = emptyFolders.filter { folder in !all.contains { $0.path.hasPrefix(folder + "/") } }
+                if emptyFolders != filteredFolders { emptyFolders = filteredFolders }
+                if indexState != .ready { indexState = .ready; changed = true }
+                for document in tabs.compactMap(\.document) {
+                    if await reconcile(document.id) { changed = true }
+                }
                 // Moves (here, by sync or outside) also move bookmarks.
-                await bookmarks.reload()
-                indexGeneration += 1
+                if await bookmarks.reload() { changed = true }
+                if changed || indexGeneration == 0 { indexGeneration += 1 }
             } catch VaultRuntimeError.indexNotReady {
                 // The watcher reports `.indexReady` when the first scan ends.
                 indexState = .indexing
@@ -576,30 +592,40 @@ final class VaultModel {
 
     /// Brings an open document in line with a refreshed list: follows
     /// renames, picks up outside edits, and flags deletions and conflicts.
-    private func reconcile(_ id: Data) async {
-        guard let vault, let current = document(id) else { return }
+    @discardableResult
+    private func reconcile(_ id: Data) async -> Bool {
+        guard let vault, let current = document(id) else { return false }
         guard let entry = documents.first(where: { $0.id == id }) else {
             if current.isDirty {
-                update(id) { $0.isMissing = true }
+                if !current.isMissing {
+                    update(id) { $0.isMissing = true }
+                    return true
+                }
             } else if let index = tabs.firstIndex(where: { $0.document?.id == id }) {
                 tabs[index].document = nil
+                return true
             }
-            return
+            return false
         }
-        update(id) {
-            $0.path = entry.path
-            $0.title = entry.displayTitle
-            $0.isMissing = false
+        var changed = false
+        if current.path != entry.path || current.title != entry.displayTitle || current.isMissing {
+            update(id) {
+                $0.path = entry.path
+                $0.title = entry.displayTitle
+                $0.isMissing = false
+            }
+            changed = true
         }
-        guard entry.revisionID != current.revision else { return }
+        guard entry.revisionID != current.revision else { return changed }
         // The list may predate our own save; confirm against the current head.
         guard let (head, content) = try? await vault.read(entry.path),
-              let latest = document(id), head.revisionID != latest.revision else { return }
+              let latest = document(id), head.revisionID != latest.revision else { return changed }
         if latest.isDirty {
             update(id) { $0.hasConflict = true }
         } else {
             update(id) { $0 = OpenDocument(head, text: Self.text(content)) }
         }
+        return true
     }
 
     // MARK: Editing and saving
@@ -985,6 +1011,7 @@ final class VaultModel {
     nonisolated static func describe(_ error: Error) -> String {
         switch error {
         case let error as VaultError: return error.description.prefix(1).uppercased() + error.description.dropFirst() + "."
+        case VaultRuntimeError.indexNotReady: return String(localized: "The vault is still indexing. Try again in a moment.")
         case ProcessLockError.unavailable: return String(localized: "It is already open in another window or app.")
         case VaultOpenError.stateHistoryRequiresMigration: return String(localized: "The folder was moved or copied from another vault.")
         case VaultPathRegistryError.invalidVaultPath, VaultPathRegistryError.invalidDirectory:

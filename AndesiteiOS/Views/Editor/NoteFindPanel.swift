@@ -9,6 +9,7 @@ struct NoteFindPanel: View {
     @Binding var replacesText: Bool
     let isReading: Bool
     let noteText: String
+    var reservesBottomSpace = true
     let close: () -> Void
     @State private var current = 0
     @State private var total = 0
@@ -124,7 +125,7 @@ struct NoteFindPanel: View {
         .shadow(color: .black.opacity(0.12), radius: 16, y: 6)
         .padding(12)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-            navigator.reserveFindPanel(height: height)
+            if reservesBottomSpace { navigator.reserveFindPanel(height: height) }
         }
         .task {
             field = .find

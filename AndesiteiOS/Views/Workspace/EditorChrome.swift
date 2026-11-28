@@ -30,8 +30,11 @@ final class EditorChrome {
         observers.append(center.addObserver(forName: UIResponder.keyboardWillChangeFrameNotification,
                                             object: nil, queue: .main) { [weak self] note in
             let frame = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue ?? .zero
-            let visible = frame.height > 0 && frame.minY < UIScreen.main.bounds.maxY - 1
-            MainActor.assumeIsolated { self?.setKeyboard(visible) }
+            MainActor.assumeIsolated {
+                let windowMaxY = Self.windowBounds.maxY
+                let visible = frame.height > 0 && frame.minY < windowMaxY - 1
+                self?.setKeyboard(visible)
+            }
         })
         observers.append(center.addObserver(forName: UIResponder.keyboardWillHideNotification,
                                             object: nil, queue: .main) { [weak self] _ in
@@ -39,6 +42,12 @@ final class EditorChrome {
         })
     }
 
+    private static var windowBounds: CGRect {
+        let windows = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows)
+        return (windows.first(where: \.isKeyWindow) ?? windows.first)?.bounds ?? .zero
+    }
     private func setKeyboard(_ visible: Bool) {
         guard visible != isKeyboardVisible else { return }
         withAnimation(.snappy(duration: 0.22)) { isKeyboardVisible = visible }
@@ -149,7 +158,7 @@ struct EditorBottomBar: View {
 }
 
 /// "1,204 words · 6,880 characters" for the open note.
-private struct NoteStats: View {
+struct NoteStats: View {
     let text: String?
 
     var body: some View {

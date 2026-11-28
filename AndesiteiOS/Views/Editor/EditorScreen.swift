@@ -19,43 +19,81 @@ struct EditorScreen: View {
     @State private var replacement = ""
     @State private var safeArea = EdgeInsets()
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var usesTopTabBar = false
 
     var body: some View {
         Group {
             if let document = model.openDocument {
-                ZStack {
-                    MarkdownEditor(header: header(document),
-                                   text: text, isEditable: !isReading, allowsReadOnlyTaskCheckboxToggling: true,
-                                   navigator: navigator,
-                                   openWikiLink: openWikiLink,
-                                   previewWikiLink: { [path = document.path] in model.wikiLinkPreview($0, from: path) }, openTag: { state.tagSheet = $0 },
-                                   reveal: model.revealRequest?.documentID == document.id ? model.revealRequest : nil,
-                                   didReveal: { model.revealRequest = nil },
-                                   onTopLineChange: { inspector.visibleLine = $0 },
-                                   initialScrollOffset: model.scrollOffsets[model.scrollKey(document: document)],
-                                   onScrollOffsetChange: { [key = model.scrollKey(document: document)] in model.scrollOffsets[key] = $0 },
-                                   embeds: model.embedResolver(from: document.path))
-                        // A fresh editor per note: undo history never crosses notes.
-                        .id(model.scrollKey(document: document))
-                        // Under the bars, and under the keyboard's toolbar while
-                        // typing (so its blur has text to blur); the insets below
-                        // keep the text clear of both.
-                        .ignoresSafeArea(edges: .vertical)
-                        .onGeometryChange(for: EdgeInsets.self, of: { $0.safeAreaInsets }) { safeArea = $0 }
-                }
-                .overlay(alignment: .bottomTrailing) {
-                    if chrome.showsFind {
-                        NoteFindPanel(navigator: navigator, query: $findQuery, replacement: $replacement,
-                                      replacesText: $replacesText, isReading: isReading,
-                                      noteText: document.text, close: { chrome.showsFind = false })
-                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                if usesTopTabBar {
+                    VStack(spacing: 0) {
+                        iPadPathBar(document: document)
+                        ZStack {
+                            MarkdownEditor(header: iPadHeader(document),
+                                           text: text, isEditable: !isReading, allowsReadOnlyTaskCheckboxToggling: true,
+                                           navigator: navigator,
+                                           openWikiLink: openWikiLink,
+                                           previewWikiLink: { [path = document.path] in model.wikiLinkPreview($0, from: path) }, openTag: { state.tagSheet = $0 },
+                                           reveal: model.revealRequest?.documentID == document.id ? model.revealRequest : nil,
+                                           didReveal: { model.revealRequest = nil },
+                                           onTopLineChange: { inspector.visibleLine = $0 },
+                                           initialScrollOffset: model.scrollOffsets[model.scrollKey(document: document)],
+                                           onScrollOffsetChange: { [key = model.scrollKey(document: document)] in model.scrollOffsets[key] = $0 },
+                                           embeds: model.embedResolver(from: document.path))
+                                .id(model.scrollKey(document: document))
+                                .ignoresSafeArea(edges: .bottom)
+                                .onGeometryChange(for: EdgeInsets.self, of: { $0.safeAreaInsets }) { safeArea = $0 }
+                        }
+                        .overlay(alignment: .topTrailing) {
+                            if chrome.showsFind {
+                                NoteFindPanel(navigator: navigator, query: $findQuery, replacement: $replacement,
+                                              replacesText: $replacesText, isReading: isReading,
+                                              noteText: document.text, reservesBottomSpace: false,
+                                              close: { chrome.showsFind = false })
+                                    .transition(.move(edge: .top).combined(with: .opacity))
+                            }
+                        }
+                        .animation(reduceMotion ? nil : .snappy(duration: 0.24), value: chrome.showsFind)
+                        .background(Color(uiColor: .systemBackground))
+                        .onAppear { attachChrome(document) }
+                        .onChange(of: chromeInsets, initial: true) { _, insets in
+                            navigator.setChromeInsets(top: insets.top, bottom: insets.bottom)
+                        }
                     }
-                }
-                .animation(reduceMotion ? nil : .snappy(duration: 0.24), value: chrome.showsFind)
-                .background(Color(uiColor: .systemBackground))
-                .onAppear { attachChrome(document) }
-                .onChange(of: chromeInsets, initial: true) { _, insets in
-                    navigator.setChromeInsets(top: insets.top, bottom: insets.bottom)
+                } else {
+                    ZStack {
+                        MarkdownEditor(header: header(document),
+                                       text: text, isEditable: !isReading, allowsReadOnlyTaskCheckboxToggling: true,
+                                       navigator: navigator,
+                                       openWikiLink: openWikiLink,
+                                       previewWikiLink: { [path = document.path] in model.wikiLinkPreview($0, from: path) }, openTag: { state.tagSheet = $0 },
+                                       reveal: model.revealRequest?.documentID == document.id ? model.revealRequest : nil,
+                                       didReveal: { model.revealRequest = nil },
+                                       onTopLineChange: { inspector.visibleLine = $0 },
+                                       initialScrollOffset: model.scrollOffsets[model.scrollKey(document: document)],
+                                       onScrollOffsetChange: { [key = model.scrollKey(document: document)] in model.scrollOffsets[key] = $0 },
+                                       embeds: model.embedResolver(from: document.path))
+                            // A fresh editor per note: undo history never crosses notes.
+                            .id(model.scrollKey(document: document))
+                            // Under the bars, and under the keyboard's toolbar while
+                            // typing (so its blur has text to blur); the insets below
+                            // keep the text clear of both.
+                            .ignoresSafeArea(edges: .vertical)
+                            .onGeometryChange(for: EdgeInsets.self, of: { $0.safeAreaInsets }) { safeArea = $0 }
+                    }
+                    .overlay(alignment: .bottomTrailing) {
+                        if chrome.showsFind {
+                            NoteFindPanel(navigator: navigator, query: $findQuery, replacement: $replacement,
+                                          replacesText: $replacesText, isReading: isReading,
+                                          noteText: document.text, close: { chrome.showsFind = false })
+                                .transition(.move(edge: .bottom).combined(with: .opacity))
+                        }
+                    }
+                    .animation(reduceMotion ? nil : .snappy(duration: 0.24), value: chrome.showsFind)
+                    .background(Color(uiColor: .systemBackground))
+                    .onAppear { attachChrome(document) }
+                    .onChange(of: chromeInsets, initial: true) { _, insets in
+                        navigator.setChromeInsets(top: insets.top, bottom: insets.bottom)
+                    }
                 }
             } else {
                 StartPage()
@@ -73,9 +111,8 @@ struct EditorScreen: View {
     /// and while typing the keyboard with its toolbar (the bottom bar steps
     /// aside then).
     private var chromeInsets: EdgeInsets {
-        EdgeInsets(top: safeArea.top, leading: 0, bottom: safeArea.bottom, trailing: 0)
+        EdgeInsets(top: usesTopTabBar ? 0 : safeArea.top, leading: 0, bottom: safeArea.bottom, trailing: 0)
     }
-
     /// Hands the scroll position to the floating title as it changes, frame
     /// by frame, starting from where this note was left.
     private func attachChrome(_ document: OpenDocument) {
@@ -102,6 +139,19 @@ struct EditorScreen: View {
                 .contentShape(Rectangle())
                 .onTapGesture { [chrome, isReading] in if !isReading { chrome.titleFocusRequest += 1 } }
                 .accessibilityHidden(true)
+            if document.hasConflict {
+                ConflictBanner()
+            } else if document.isMissing {
+                MissingDocumentBanner()
+            }
+        }
+        .environment(model))
+    }
+
+    /// Title and notices scrolling with the note under the iPad tab/path bar.
+    private func iPadHeader(_ document: OpenDocument) -> AnyView {
+        AnyView(VStack(spacing: 0) {
+            TitleField(document: document, isEditable: !isReading)
             if document.hasConflict {
                 ConflictBanner()
             } else if document.isMissing {
