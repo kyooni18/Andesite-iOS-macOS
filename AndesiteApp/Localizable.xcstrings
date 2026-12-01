@@ -3809,6 +3809,9 @@
         }
       }
     },
+    "The vault is still indexing. Try again in a moment." : {
+
+    },
     "The vault stays on the server. Changes not yet synced are lost." : {
       "localizations" : {
         "ko" : {
