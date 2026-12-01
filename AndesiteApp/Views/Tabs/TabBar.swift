@@ -26,9 +26,13 @@ struct TabBar: View {
                         ForEach(Array(model.tabs.enumerated()), id: \.element.id) { index, tab in
                             TabItem(tab: tab, number: index + 1, isActive: tab.id == model.activeTabID)
                                 .id(tab.id)
+                                .transition(tabTransition)
                         }
                     }
                     .padding(.leading, 4)
+                    // Opened tabs grow in and closed ones shrink away while
+                    // their neighbours slide over, instead of jumping.
+                    .animation(reduceMotion ? nil : .smooth(duration: 0.22), value: model.tabs.map(\.id))
                 }
                 .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
                 // With more tabs than fit, the active one is never left cut off.
@@ -60,6 +64,10 @@ struct TabBar: View {
 }
 
 extension TabBar {
+    private var tabTransition: AnyTransition {
+        reduceMotion ? .identity : .scale(scale: 0.85, anchor: .bottom).combined(with: .opacity)
+    }
+
     /// Reveals the active tab once a newly added tab has been laid out.
     /// The new-tab button is fixed outside this scroll region.
     private func reveal(with proxy: ScrollViewProxy) {

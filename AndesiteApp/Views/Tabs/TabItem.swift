@@ -50,6 +50,8 @@ struct TabItem: View {
         .contentShape(TabShape())
         .zIndex(isActive ? 1 : 0)
         .onHover { isHovering = $0 }
+        // Hover fill and close button ease in rather than flicker.
+        .animation(.easeOut(duration: 0.12), value: isHovering)
         .contextMenu {
             if model.canBookmark(tab) {
                 Button(model.isBookmarked(tab) ? "Remove Bookmark" : "Bookmark") { model.toggleBookmark(for: tab) }

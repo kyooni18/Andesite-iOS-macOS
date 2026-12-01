@@ -6,6 +6,7 @@ import SwiftUI
 /// column gets an opaque title-bar background that would cover the tab strip.)
 struct ContentView: View {
     @Environment(VaultModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var sheet: SidebarSheet?
     @State private var inspector = InspectorModel()
     @State private var graphs = GraphStore()
@@ -22,11 +23,15 @@ struct ContentView: View {
     var body: some View {
         HStack(spacing: 0) {
             if isSidebarVisible {
-                DocumentSidebar(present: { sheet = $0 }, toggleSidebar: toggleSidebar)
-                    .frame(width: sidebarWidth)
-                    .background(Color(nsColor: .windowBackgroundColor))
-                    .transition(.move(edge: .leading))
-                SidebarResizeHandle(width: $sidebarWidth)
+                // The pane and its handle slide as one, so the line never
+                // pops in ahead of the pane.
+                HStack(spacing: 0) {
+                    DocumentSidebar(present: { sheet = $0 }, toggleSidebar: toggleSidebar)
+                        .frame(width: sidebarWidth)
+                        .background(Color(nsColor: .windowBackgroundColor))
+                    SidebarResizeHandle(width: $sidebarWidth)
+                }
+                .transition(paneTransition(edge: .leading))
             }
             DetailView(createDocument: createDocument,
                        toggleSidebar: isSidebarVisible ? nil : { toggleSidebar() },
@@ -34,11 +39,13 @@ struct ContentView: View {
                 .background(Color(nsColor: .textBackgroundColor))
                 .frame(minWidth: 360)
             if showsInspector {
-                SidebarResizeHandle(width: $inspectorWidth, range: InspectorView.widthRange, resizesTrailingPane: true)
-                InspectorView(toggleInspector: toggleInspector)
-                    .frame(width: inspectorWidth)
-                    .background(Color(nsColor: .windowBackgroundColor))
-                    .transition(.move(edge: .trailing))
+                HStack(spacing: 0) {
+                    SidebarResizeHandle(width: $inspectorWidth, range: InspectorView.widthRange, resizesTrailingPane: true)
+                    InspectorView(toggleInspector: toggleInspector)
+                        .frame(width: inspectorWidth)
+                        .background(Color(nsColor: .windowBackgroundColor))
+                }
+                .transition(paneTransition(edge: .trailing))
             }
         }
         .environment(inspector)
@@ -77,12 +84,22 @@ struct ContentView: View {
         model.beginNewItem(.document)
     }
 
+    /// A critically damped spring: quick to start, settling without a bounce.
+    /// With Reduce Motion the panes fade in place instead of sliding.
+    private var paneAnimation: Animation {
+        reduceMotion ? .easeInOut(duration: 0.15) : .smooth(duration: 0.3)
+    }
+
+    private func paneTransition(edge: Edge) -> AnyTransition {
+        reduceMotion ? .opacity : .move(edge: edge).combined(with: .opacity)
+    }
+
     private func toggleSidebar() {
-        withAnimation(.easeInOut(duration: 0.2)) { isSidebarVisible.toggle() }
+        withAnimation(paneAnimation) { isSidebarVisible.toggle() }
     }
 
     private func toggleInspector() {
         guard isInspectorAvailable else { return }
-        withAnimation(.easeInOut(duration: 0.2)) { isInspectorVisible.toggle() }
+        withAnimation(paneAnimation) { isInspectorVisible.toggle() }
     }
 }

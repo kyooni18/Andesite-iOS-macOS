@@ -26,6 +26,7 @@ struct PlainIconButton: View {
         .buttonStyle(.plain)
         .focused($isFocused)
         .onHover { isHovering = $0 }
+        .animation(.easeOut(duration: 0.12), value: isHovering)
         .accessibilityLabel(Text(help))
         .help(help)
     }
@@ -40,5 +41,6 @@ struct IconHoverFill: ViewModifier {
         content
             .background(RoundedRectangle(cornerRadius: 5).fill(Color.primary.opacity(isHovering ? 0.08 : 0)))
             .onHover { isHovering = $0 }
+            .animation(.easeOut(duration: 0.12), value: isHovering)
     }
 }
