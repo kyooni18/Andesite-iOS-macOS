@@ -47,34 +47,21 @@ struct EditorTitleLayer: View {
     private typealias M = EditorTitleMetrics
 
     var body: some View {
-        // Where the title rests, and where it ends up in the bar.
-        let expandedTop = safeTop + EditorChrome.barHeight + M.topPadding
-        let travel = M.collapseTravel
-        let scroll = chrome.scroll
-        let progress = min(1, max(0, scroll / travel))
-        // 1:1 with the text until it reaches the bar (and down with a pull).
-        let y = expandedTop - min(scroll, travel)
-        let scale = 1 + (M.smallScale - 1) * progress
-
         // Widths at full size. The collapsed label must fit between the
         // bar's buttons.
         let collapsedLimit = max(0, (width - 2 * M.sideReserve) / M.smallScale)
         let slot = max(60, min(max(60, width - 32), collapsedLimit))
-        let shownTitle = min(titleWidth, slot)
-        let collapsedWidth = shownTitle * M.smallScale
-        let collapsedX = (width - collapsedWidth) / 2
-        let x = 16 + (collapsedX - 16) * progress
+        let collapsedWidth = min(titleWidth, slot) * M.smallScale
 
         ZStack(alignment: .topLeading) {
             Color.clear
 
-            title
-                .frame(width: slot, height: M.lineHeight, alignment: .leading)
-                .scaleEffect(scale, anchor: .topLeading)
-                .offset(x: x, y: y)
-
-            // Once it's a label, tapping it goes back to the top.
-            if progress > 0.6 {
+            // Only this reads the scroll position, so a scroll frame moves
+            // and scales the title without rebuilding the field in it.
+            CollapsingTitle(width: width, slot: slot, collapsedWidth: collapsedWidth, safeTop: safeTop) {
+                title
+            } label: {
+                // Once it's a label, tapping it goes back to the top.
                 Color.clear
                     .contentShape(Rectangle())
                     .frame(width: collapsedWidth + 24, height: EditorChrome.barHeight)
@@ -148,5 +135,40 @@ struct EditorTitleLayer: View {
         guard trimmed != document.title else { return }
         guard !trimmed.isEmpty else { draft = document.title; return }
         Task { await model.rename(document.id, to: trimmed) }
+    }
+}
+
+/// The title's position and size for the scroll position. It leaves its
+/// resting place moving with the text, then slows and settles into the bar
+/// rather than stopping dead; the shrink and the slide to the centre ease
+/// in and out over the same stretch.
+private struct CollapsingTitle<Title: View, Label: View>: View {
+    @Environment(EditorChrome.self) private var chrome
+    let width: CGFloat
+    let slot: CGFloat
+    let collapsedWidth: CGFloat
+    let safeTop: CGFloat
+    @ViewBuilder let title: Title
+    @ViewBuilder let label: Label
+    private typealias M = EditorTitleMetrics
+
+    var body: some View {
+        let expandedTop = safeTop + EditorChrome.barHeight + M.topPadding
+        let travel = M.collapseTravel
+        let scroll = chrome.scroll
+        let p = min(1, max(0, scroll / travel))
+        // Starts at the text's speed (slope 1) and lands with none; a pull
+        // down still moves it 1:1.
+        let rise = scroll < 0 ? scroll : travel * (p + p * p - p * p * p)
+        let ease = p * p * (3 - 2 * p)
+        let scale = 1 + (M.smallScale - 1) * ease
+        let collapsedX = (width - collapsedWidth) / 2
+        let x = 16 + (collapsedX - 16) * ease
+
+        title
+            .frame(width: slot, height: M.lineHeight, alignment: .leading)
+            .scaleEffect(scale, anchor: .topLeading)
+            .offset(x: x, y: expandedTop - rise)
+        if p > 0.6 { label }
     }
 }
