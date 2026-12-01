@@ -42,13 +42,14 @@ final class MarkdownKeyboardBar: UIInputView {
     private let mainContainer = UIView()
     private let popupContainer = UIView()
     private let popupTitle = UILabel()
-    private let popupScroll = UIScrollView()
-    private let mainScroll = UIScrollView()
+    private let popupScroll = ToolbarScrollView()
+    private let mainScroll = ToolbarScrollView()
     private let mainFade = CAGradientLayer()
     private let popupFade = CAGradientLayer()
     private let popupRow = UIStackView()
     private let mainRow = UIStackView()
-    private var popupHeight: NSLayoutConstraint!
+    /// Lifts the undo row over the second row while that is open.
+    private var historyLift: NSLayoutConstraint!
     /// Where the rows sit: the safe area, centred and capped at
     /// `maxContentWidth` on wide screens.
     private let content = UILayoutGuide()
@@ -72,7 +73,7 @@ final class MarkdownKeyboardBar: UIInputView {
         let isWide = UIDevice.current.userInterfaceIdiom == .pad
         self.isWide = isWide
         super.init(frame: CGRect(x: 0, y: 0, width: 320,
-                                 height: (isWide ? 0 : Self.compactHistoryHeight) + Self.mainHeight),
+                                 height: (isWide ? 0 : Self.compactHistoryHeight) + Self.popupRowHeight + Self.mainHeight),
                    inputViewStyle: .default)
         allowsSelfSizing = true
         backgroundColor = .clear
@@ -85,23 +86,27 @@ final class MarkdownKeyboardBar: UIInputView {
     required init?(coder: NSCoder) { fatalError() }
 
     override var intrinsicContentSize: CGSize {
+        // Always room for the second row, so the bar never changes height
+        // and the main row never moves: the keyboard would shift it.
         CGSize(width: UIView.noIntrinsicMetric,
-               height: historyHeight + Self.mainHeight + (openGroup == nil ? 0 : Self.popupRowHeight)
-                   + safeAreaInsets.bottom)
+               height: historyHeight + Self.popupRowHeight + Self.mainHeight + (isWide ? safeAreaInsets.bottom : 0))
     }
 
     /// Docked at the bottom of the screen (a hardware keyboard), the bar
     /// grows by the home indicator's inset so its row stays clear of it.
     override func safeAreaInsetsDidChange() {
         super.safeAreaInsetsDidChange()
-        invalidateIntrinsicContentSize()
+        if isWide { invalidateIntrinsicContentSize() }
     }
 
-    /// Beside undo and redo the note shows through, so a tap there reaches
-    /// the note instead of the bar.
+    /// Above the main row, beside undo and redo and in the second row's slot
+    /// while it is closed, the note shows through, so a tap there reaches the
+    /// note instead of the bar.
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let hit = super.hitTest(point, with: event)
-        return point.y < historyHeight && (hit === self || hit === historyRow) ? nil : hit
+        guard point.y < mainContainer.frame.minY else { return hit }
+        let empty = hit === self || hit === historyRow || (openGroup == nil && hit === popupContainer)
+        return empty ? nil : hit
     }
 
     override func didMoveToWindow() {
@@ -112,14 +117,25 @@ final class MarkdownKeyboardBar: UIInputView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        // The trailing fade follows each row's width. It is not animated.
+        updateFade(mainScroll, mainFade)
+        updateFade(popupScroll, popupFade)
+    }
+
+    /// The trailing fade shows only while more of the row lies past the
+    /// edge, so the last buttons, scrolled to (or fitting), are never covered.
+    /// It follows the row's bounds, which move as it scrolls. Not animated.
+    private func updateFade(_ scroll: UIScrollView, _ fade: CAGradientLayer) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        for (scroll, fade) in [(mainScroll, mainFade), (popupScroll, popupFade)] {
-            fade.frame = scroll.bounds
-            let start = max(0, 1 - Self.trailingFadeLength / max(scroll.bounds.width, 1))
-            fade.locations = [0, NSNumber(value: Double(start)), 1]
-        }
+        fade.frame = scroll.bounds
+        let width = max(scroll.bounds.width, 1)
+        let hidden = scroll.contentSize.width - scroll.contentOffset.x - width
+        // Fades in over the last stretch before the end, rather than snapping.
+        let strength = min(1, max(0, hidden / Self.trailingFadeLength))
+        let start = max(0, 1 - Self.trailingFadeLength / width)
+        fade.colors = [UIColor.black.cgColor, UIColor.black.cgColor,
+                       UIColor.black.withAlphaComponent(1 - strength).cgColor]
+        fade.locations = [0, NSNumber(value: Double(start)), 1]
         CATransaction.commit()
     }
 
@@ -133,6 +149,7 @@ final class MarkdownKeyboardBar: UIInputView {
         fade.startPoint = CGPoint(x: 0, y: 0.5)
         fade.endPoint = CGPoint(x: 1, y: 0.5)
         scroll.layer.mask = fade
+        scroll.delegate = self
     }
 
     // MARK: Building
@@ -156,12 +173,12 @@ final class MarkdownKeyboardBar: UIInputView {
             content.widthAnchor.constraint(lessThanOrEqualToConstant: Self.maxContentWidth),
             fillsWidth,
             content.topAnchor.constraint(equalTo: topAnchor),
-            content.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor),
+            content.bottomAnchor.constraint(equalTo: isWide ? safeAreaLayoutGuide.bottomAnchor : bottomAnchor),
         ])
         popupContainer.clipsToBounds = true
         popupContent.translatesAutoresizingMaskIntoConstraints = false
         popupContainer.addSubview(popupContent)
-        popupHeight = popupContainer.heightAnchor.constraint(equalToConstant: 0)
+        historyLift = historyRow.bottomAnchor.constraint(equalTo: popupContainer.topAnchor, constant: Self.popupRowHeight)
 
         setUpRow(popupScroll, fade: popupFade)
         popupScroll.translatesAutoresizingMaskIntoConstraints = false
@@ -216,6 +233,10 @@ final class MarkdownKeyboardBar: UIInputView {
         if !isWide {
             historyRow.addArrangedSubview(undo)
             historyRow.addArrangedSubview(redo)
+            // Empty, the stack has no width of its own: left free, layout may
+            // widen the scroll row to its content, which then can't scroll and
+            // runs under the trailing fade.
+            leading.widthAnchor.constraint(equalToConstant: 0).isActive = true
         }
         historyRow.isHidden = isWide
 
@@ -223,7 +244,8 @@ final class MarkdownKeyboardBar: UIInputView {
         mainContainer.addSubview(scroll)
         mainContainer.addSubview(trailing)
         NSLayoutConstraint.activate([
-            blur.topAnchor.constraint(equalTo: topAnchor, constant: -Self.blurOverhang),
+            // Follows the undo row, so the blur grows only with the second row.
+            blur.topAnchor.constraint(equalTo: historyRow.topAnchor, constant: -Self.blurOverhang),
             blur.leadingAnchor.constraint(equalTo: leadingAnchor),
             blur.trailingAnchor.constraint(equalTo: trailingAnchor),
             blur.bottomAnchor.constraint(equalTo: bottomAnchor, constant: Self.blurOverhang),
@@ -231,13 +253,14 @@ final class MarkdownKeyboardBar: UIInputView {
             popupContent.trailingAnchor.constraint(equalTo: popupContainer.trailingAnchor),
             popupContent.topAnchor.constraint(equalTo: popupContainer.topAnchor),
             popupContent.heightAnchor.constraint(equalToConstant: Self.popupRowHeight),
-            historyRow.topAnchor.constraint(equalTo: topAnchor),
+            historyLift,
             historyRow.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 4),
             historyRow.heightAnchor.constraint(equalToConstant: historyHeight),
-            popupContainer.topAnchor.constraint(equalTo: historyRow.bottomAnchor),
+            // Required, and fixed: the keyboard sizes the bar from this chain.
+            popupContainer.topAnchor.constraint(equalTo: topAnchor, constant: historyHeight),
             popupContainer.leadingAnchor.constraint(equalTo: leadingAnchor),
             popupContainer.trailingAnchor.constraint(equalTo: trailingAnchor),
-            popupHeight,
+            popupContainer.heightAnchor.constraint(equalToConstant: Self.popupRowHeight),
             mainContainer.topAnchor.constraint(equalTo: popupContainer.bottomAnchor),
             mainContainer.leadingAnchor.constraint(equalTo: leadingAnchor),
             mainContainer.trailingAnchor.constraint(equalTo: trailingAnchor),
@@ -284,6 +307,7 @@ final class MarkdownKeyboardBar: UIInputView {
             for view in [self.historyRow, self.mainContainer, self.popupContent] { self.applyHalo(to: view) }
         }
         popupContent.alpha = 0
+        popupContent.isUserInteractionEnabled = false
     }
 
     private func applyHalo(to view: UIView) {
@@ -395,9 +419,9 @@ final class MarkdownKeyboardBar: UIInputView {
         }
     }
 
-    /// Opens `group`'s secondary row (or closes it for nil). Opening springs
-    /// the bar taller while the options rise and fade in; closing reverses
-    /// it; switching rows while open cross-fades the options in place.
+    /// Opens `group`'s secondary row (or closes it for nil), above the main
+    /// row: the options rise and fade in; closing reverses it; switching rows
+    /// while open cross-fades the options in place.
     private func setPopup(_ group: ToolbarGroup?, animated: Bool) {
         let wasOpen = openGroup != nil
         let isOpen = group != nil
@@ -427,16 +451,17 @@ final class MarkdownKeyboardBar: UIInputView {
             popupContent.alpha = 0
             popupContent.transform = CGAffineTransform(translationX: 0, y: 10).scaledBy(x: 0.97, y: 0.97)
         }
-        popupHeight.constant = isOpen ? Self.popupRowHeight : 0
-        invalidateIntrinsicContentSize()
+        popupContent.isUserInteractionEnabled = isOpen
+        // The bar keeps its height and the main row stays put: the second row
+        // fades in over it, and the undo row (with the blur) rises above it.
         let changes = { [self] in
+            historyLift.constant = isOpen ? 0 : Self.popupRowHeight
             popupContent.alpha = isOpen ? 1 : 0
             popupContent.transform = isOpen ? .identity : CGAffineTransform(translationX: 0, y: 8).scaledBy(x: 0.97, y: 0.97)
-            superview?.layoutIfNeeded()
             layoutIfNeeded()
         }
         if animate {
-            UIView.animate(withDuration: isOpen ? 0.42 : 0.3, delay: 0, usingSpringWithDamping: isOpen ? 0.78 : 1,
+            UIView.animate(withDuration: isOpen ? 0.42 : 0.25, delay: 0, usingSpringWithDamping: isOpen ? 0.78 : 1,
                            initialSpringVelocity: 0, options: [.allowUserInteraction, .beginFromCurrentState],
                            animations: changes)
         } else {
@@ -524,6 +549,31 @@ final class MarkdownKeyboardBar: UIInputView {
                                      slot.heightAnchor.constraint(greaterThanOrEqualToConstant: 24),
                                      height])
         return slot
+    }
+}
+
+extension MarkdownKeyboardBar: UIScrollViewDelegate {
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        if scrollView === mainScroll { updateFade(mainScroll, mainFade) }
+        else if scrollView === popupScroll { updateFade(popupScroll, popupFade) }
+    }
+}
+
+/// A row of buttons that scrolls however a drag starts: a plain scroll view
+/// leaves a touch that lands on a button to the button, and every point of
+/// the row is a button.
+private final class ToolbarScrollView: UIScrollView {
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        delaysContentTouches = false
+        canCancelContentTouches = true
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func touchesShouldCancel(in view: UIView) -> Bool {
+        view is UIControl ? true : super.touchesShouldCancel(in: view)
     }
 }
 #endif

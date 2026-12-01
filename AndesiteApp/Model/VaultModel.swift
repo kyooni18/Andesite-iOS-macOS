@@ -539,7 +539,14 @@ final class VaultModel {
         guard let vault, let session else { return }
         if isReloading { reloadAgain = true; return }
         isReloading = true
-        defer { isReloading = false }
+        defer {
+            isReloading = false
+            // A reload asked for by a vault opened meanwhile runs now.
+            if reloadAgain, self.session != session {
+                reloadAgain = false
+                Task { await self.reloadDocuments() }
+            }
+        }
         repeat {
             reloadAgain = false
             do {
@@ -564,6 +571,7 @@ final class VaultModel {
                 if changed || indexGeneration == 0 { indexGeneration += 1 }
             } catch VaultRuntimeError.indexNotReady {
                 // The watcher reports `.indexReady` when the first scan ends.
+                guard self.session == session else { return }
                 indexState = .indexing
             } catch {
                 guard self.session == session else { return }

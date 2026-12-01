@@ -25,7 +25,13 @@ struct DocumentTreeView: View {
             DocumentTreeRows(rows: rows, expanded: expandedFolders,
                              toggle: toggle, present: present,
                              collapseAll: { expandedFolders = [] })
+                // Rebuilt when the first list arrives: a lazy stack laid out
+                // while empty otherwise stays blank until the next resize.
+                .id(model.documents.isEmpty && model.files.isEmpty)
         }
+        // Load the list as soon as the sidebar shows a vault, rather than
+        // waiting for the backend's first scan to report back.
+        .task(id: model.vaultURL) { await model.reloadDocuments() }
         .scrollIndicators(.visible)
         .focusable()
         .focused($isFocused)

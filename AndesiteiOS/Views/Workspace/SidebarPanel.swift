@@ -45,6 +45,9 @@ struct SidebarPanel: View {
                                 toggle: toggleFolder,
                                 collapseAll: { sidebar.expandedFolders = [] }
                             )
+                            // Rebuilt when the first list arrives: laid out while
+                            // empty, the lazy stack otherwise stays blank until a resize.
+                            .id(model.documents.isEmpty && model.files.isEmpty)
                             if model.documents.isEmpty && model.files.isEmpty && model.indexState == .ready {
                                 Text("No notes yet.")
                                     .font(.subheadline)
@@ -66,6 +69,8 @@ struct SidebarPanel: View {
                 .padding(.bottom, 8)
             }
             .overlay { if model.indexState == .indexing && model.documents.isEmpty { IndexingView() } }
+            // Load the list as soon as the sidebar shows a vault.
+            .task(id: model.vaultURL) { await model.reloadDocuments() }
             .refreshable {
                 await model.refreshFromDisk()
                 await model.bookmarks.reload()
