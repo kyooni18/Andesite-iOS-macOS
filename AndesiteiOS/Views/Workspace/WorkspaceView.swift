@@ -45,9 +45,11 @@ struct WorkspaceView: View {
             let inspectorColumnWidth = inspectorPersistent ? inspectorWidth : 0
             let mainOffset = persistent ? sidebarWidth * progress : (sidebarWidth + 7) * progress
             let mainWidth = max(0, (persistent ? width - sidebarWidth * progress : width) - inspectorColumnWidth)
+            let windowControls = Self.windowControlsWidth(geometry, topInset: insets.top)
 
             ZStack(alignment: .topLeading) {
-                MainColumn(isSidebarPersistent: persistent, usesTopTabBar: usesTopTabBar, safeArea: insets)
+                MainColumn(isSidebarPersistent: persistent, usesTopTabBar: usesTopTabBar, safeArea: insets,
+                           leadingClearance: max(0, windowControls - mainOffset))
                     .frame(width: mainWidth, height: geometry.size.height)
                     .background(Color(uiColor: .systemBackground))
                     .clipShape(RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous))
@@ -84,7 +86,7 @@ struct WorkspaceView: View {
                     .offset(x: mainOffset)
                     .zIndex(1)
 
-                SidebarPanel(safeArea: insets, isPersistent: persistent)
+                SidebarPanel(safeArea: insets, isPersistent: persistent, leadingClearance: windowControls)
                     .frame(width: sidebarWidth)
                     .frame(maxHeight: .infinity, alignment: .top)
                     // The keyboard (for search) covers the panel's foot
@@ -180,6 +182,14 @@ struct WorkspaceView: View {
         .fileActionDialogs()
     }
 
+    /// How far the window controls (top left of a windowed iPad app) reach
+    /// into the top row: nothing when they sit above it, in the status bar.
+    private static func windowControlsWidth(_ geometry: GeometryProxy, topInset: CGFloat) -> CGFloat {
+        guard #available(iOS 26.0, *) else { return 0 }
+        let corner = geometry.containerCornerInsets.topLeading
+        return corner.height > topInset + 0.5 ? corner.width : 0
+    }
+
     /// A column on wide windows starts shown; a drawer starts closed.
     private func updateLayout(persistent: Bool) {
         guard persistent != state.isSidebarPersistent || dragProgress != nil else {
@@ -205,6 +215,8 @@ struct MainColumn: View {
     let isSidebarPersistent: Bool
     let usesTopTabBar: Bool
     let safeArea: EdgeInsets
+    /// Room for the window controls at the leading end of the top bar.
+    var leadingClearance: CGFloat = 0
 
     /// How far each blur reaches past its bar, fading out.
     private static let blurFade: CGFloat = 22
@@ -216,7 +228,8 @@ struct MainColumn: View {
             Group {
                 if usesTopTabBar {
                     VStack(spacing: 0) {
-                        iPadTabBar(isSidebarPersistent: isSidebarPersistent, topInset: safeArea.top)
+                        iPadTabBar(isSidebarPersistent: isSidebarPersistent, topInset: safeArea.top,
+                                   leadingClearance: leadingClearance)
                         ZStack {
                             if state.showsTabOverview {
                                 TabOverview()

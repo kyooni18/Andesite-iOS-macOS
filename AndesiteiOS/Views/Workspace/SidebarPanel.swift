@@ -12,6 +12,8 @@ struct SidebarPanel: View {
     /// itself reaches the edges.
     let safeArea: EdgeInsets
     var isPersistent = false
+    /// Room for the window controls at the top left of a windowed iPad app.
+    var leadingClearance: CGFloat = 0
     @State private var importsFiles = false
     @FocusState private var searchFocused: Bool
     @AppStorage("treeSort") private var sort = TreeOptions.Sort.name
@@ -118,6 +120,7 @@ struct SidebarPanel: View {
             SortMenu(sort: $sort, reversed: $reversed, foldersFirst: $foldersFirst, showsOtherFiles: $showsOtherFiles)
         }
         .padding(.horizontal, 12)
+        .padding(.leading, leadingClearance)
         .frame(height: isPersistent ? EditorChrome.barHeight : nil, alignment: .bottom)
         .padding(.top, isPersistent ? 0 : 8)
         .padding(.bottom, isPersistent ? 8 : 12)

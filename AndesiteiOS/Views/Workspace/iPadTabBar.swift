@@ -12,9 +12,9 @@ struct iPadTabBar: View {
     @Environment(\.displayScale) private var displayScale
     let isSidebarPersistent: Bool
     let topInset: CGFloat
-    /// Room for the window controls at the top right of a windowed iPad app,
+    /// Room for the window controls at the top left of a windowed iPad app,
     /// as `TitleRow.controlsWidth` does on the Mac.
-    private static let windowControlsWidth: CGFloat = 92
+    var leadingClearance: CGFloat = 0
 
     var body: some View {
         let hasNote = model.openDocument != nil && model.activeTab?.graph == nil
@@ -39,7 +39,7 @@ struct iPadTabBar: View {
                 .disabled(!model.canGoForward)
             }
             .frame(height: iPadTabItem.height)
-            .padding(.leading, 8)
+            .padding(.leading, 8 + leadingClearance)
             .padding(.trailing, 4)
 
             ScrollViewReader { proxy in
@@ -106,7 +106,7 @@ struct iPadTabBar: View {
             }
             .frame(height: iPadTabItem.height)
             .padding(.leading, 2)
-            .padding(.trailing, 8 + Self.windowControlsWidth)
+            .padding(.trailing, 8)
         }
         .frame(height: EditorChrome.barHeight, alignment: .bottom)
         .padding(.top, topInset)
