@@ -56,7 +56,10 @@ struct WorkspaceView: View {
                     .background {
                         RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous)
                             .fill(Color(uiColor: .systemBackground))
-                            .shadow(color: .black.opacity(0.16 * Double(drawer)), radius: 24, x: -16)
+                            // No shadow at rest (a column, or the drawer closed): a
+                            // full-screen blurred shadow costs a pass every frame.
+                            .shadow(color: .black.opacity(0.16 * Double(drawer)),
+                                    radius: drawer > 0 ? 24 : 0, x: drawer > 0 ? -16 : 0)
                     }
                     .overlay {
                         RoundedRectangle(cornerRadius: 30 * drawer, style: .continuous)
@@ -212,6 +215,7 @@ struct MainColumn: View {
     @Environment(VaultModel.self) private var model
     @State private var chrome = EditorChrome()
     @State private var screenInsets = EdgeInsets()
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let isSidebarPersistent: Bool
     let usesTopTabBar: Bool
     let safeArea: EdgeInsets
@@ -242,9 +246,12 @@ struct MainColumn: View {
                                     .transition(.opacity)
                             } else {
                                 TabContent(usesTopTabBar: true)
+                                    .transition(.opacity.combined(with: .scale(scale: 0.98)))
                             }
                         }
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .animation(reduceMotion ? .easeOut(duration: 0.15) : .smooth(duration: 0.25),
+                                   value: state.showsTabOverview)
                     }
                     .ignoresSafeArea(.container, edges: .top)
                 } else {
@@ -263,7 +270,8 @@ struct MainColumn: View {
                                     .transition(.opacity.combined(with: .scale(scale: 1.04)))
                             }
                         }
-                        .animation(.smooth(duration: 0.25), value: state.showsTabOverview)
+                        .animation(reduceMotion ? .easeOut(duration: 0.15) : .smooth(duration: 0.25),
+                                   value: state.showsTabOverview)
                         // Pages keep clear of the bars; the editor ignores this and
                         // scrolls underneath, insetting its text instead.
                         .safeAreaPadding(.top, EditorChrome.barHeight)

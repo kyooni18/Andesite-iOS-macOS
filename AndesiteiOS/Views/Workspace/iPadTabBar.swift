@@ -10,6 +10,7 @@ struct iPadTabBar: View {
     @Environment(EditorChrome.self) private var chrome
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.displayScale) private var displayScale
+    @Namespace private var tabSelection
     let isSidebarPersistent: Bool
     let topInset: CGFloat
     /// Room for the window controls at the top left of a windowed iPad app,
@@ -46,10 +47,19 @@ struct iPadTabBar: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .bottom, spacing: 0) {
                         ForEach(Array(model.tabs.enumerated()), id: \.element.id) { index, tab in
-                            iPadTabItem(tab: tab, number: index + 1, isActive: tab.id == model.activeTabID)
+                            iPadTabItem(tab: tab, number: index + 1, isActive: tab.id == model.activeTabID,
+                                        selection: tabSelection)
                                 .id(tab.id)
+                                // New tabs grow in from the strip; closed ones shrink away
+                                // while their neighbours close the gap.
+                                .transition(.asymmetric(
+                                    insertion: .opacity.combined(with: .scale(scale: 0.85, anchor: .bottom)),
+                                    removal: .opacity.combined(with: .scale(scale: 0.85, anchor: .bottom))))
                         }
                     }
+                    // The selected tab's shape slides to the newly active tab.
+                    .animation(reduceMotion ? nil : .snappy(duration: 0.26), value: model.tabs.map(\.id))
+                    .animation(reduceMotion ? nil : .snappy(duration: 0.22), value: model.activeTabID)
                     .padding(.leading, 4)
                     .padding(.trailing, 4)
                 }
@@ -139,6 +149,7 @@ private struct iPadTabItem: View {
     let tab: EditorTab
     let number: Int
     let isActive: Bool
+    let selection: Namespace.ID
     @State private var isHovering = false
 
     private var showsCloseButton: Bool { isActive || isHovering }
@@ -155,6 +166,7 @@ private struct iPadTabItem: View {
             if isActive {
                 TabShape(radius: 8).fill(Color(uiColor: .systemBackground))
                     .overlay(TabShape(radius: 8, closed: false).stroke(Color(uiColor: .separator), lineWidth: 1 / displayScale))
+                    .matchedGeometryEffect(id: "selected", in: selection)
             } else if isHovering {
                 TabShape(radius: 8).fill(Color.primary.opacity(0.05))
             } else {
@@ -308,7 +320,8 @@ private struct StripIconButton: View {
 /// The active note's vault path and word/character count below the iPad tab bar.
 struct iPadPathBar: View {
     let document: OpenDocument
-    @State private var counts: (words: Int, characters: Int) = (0, 0)
+    /// Nil until the first count of this note is in.
+    @State private var counts: (words: Int, characters: Int)?
 
     var body: some View {
         HStack(spacing: 6) {
@@ -324,23 +337,31 @@ struct iPadPathBar: View {
             }
             .font(.system(size: 12.5))
             Spacer(minLength: 12)
-            Text("\(counts.words) words · \(counts.characters) characters")
+            Text("\(counts?.words ?? 0) words · \(counts?.characters ?? 0) characters")
                 .font(.caption2.monospacedDigit())
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
+                .contentTransition(.numericText())
+                .opacity(counts == nil ? 0 : 1)
         }
         .padding(.horizontal, 16)
         .frame(maxWidth: .infinity, minHeight: 30, alignment: .leading)
         .background(Color(uiColor: .systemBackground))
         .overlay(alignment: .bottom) { Divider() }
+        // Counted off the main thread once typing pauses (at once for a newly
+        // opened note): a long note takes a while to walk character by
+        // character, and the keystroke shouldn't wait for it.
         .task(id: document.text) {
-            try? await Task.sleep(for: .milliseconds(120))
+            let text = document.text
+            if counts != nil {
+                try? await Task.sleep(for: .milliseconds(300))
+                guard !Task.isCancelled else { return }
+            }
+            let result = await Task.detached(priority: .utility) { NoteStats.counts(text) }.value
             guard !Task.isCancelled else { return }
-            counts = NoteStats.counts(document.text)
+            withAnimation(.snappy(duration: 0.2)) { counts = result }
         }
-        .onAppear {
-            counts = NoteStats.counts(document.text)
-        }
+        .onChange(of: document.id) { counts = nil }
     }
 
     private var components: [String] {

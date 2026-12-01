@@ -15,6 +15,11 @@ enum EditorTitleMetrics {
     static var headerHeight: CGFloat { topPadding + lineHeight + bottomGap }
     /// Kept free on each side of the collapsed label for the bar's buttons.
     static let sideReserve: CGFloat = 104
+    /// How far the note scrolls while the title travels from its resting
+    /// place into the bar (the same at any safe-area inset).
+    static var collapseTravel: CGFloat {
+        max(1, EditorChrome.barHeight + topPadding - (EditorChrome.barHeight - lineHeight * smallScale) / 2)
+    }
 }
 
 /// The note's title, apart from its text. At the top of the page it is
@@ -44,8 +49,7 @@ struct EditorTitleLayer: View {
     var body: some View {
         // Where the title rests, and where it ends up in the bar.
         let expandedTop = safeTop + EditorChrome.barHeight + M.topPadding
-        let collapsedTop = safeTop + (EditorChrome.barHeight - M.lineHeight * M.smallScale) / 2
-        let travel = max(1, expandedTop - collapsedTop)
+        let travel = M.collapseTravel
         let scroll = chrome.scroll
         let progress = min(1, max(0, scroll / travel))
         // 1:1 with the text until it reaches the bar (and down with a pull).

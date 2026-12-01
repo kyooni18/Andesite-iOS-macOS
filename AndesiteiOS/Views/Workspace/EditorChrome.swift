@@ -10,8 +10,9 @@ final class EditorChrome {
     static let barHeight: CGFloat = 44
 
     /// How far the note is scrolled below its resting top (negative while
-    /// pulled down). Drives the title's collapse.
-    var scroll: CGFloat = 0
+    /// pulled down), held at the point where the title has fully collapsed.
+    /// Drives the title's collapse.
+    private(set) var scroll: CGFloat = 0
     /// The in-note find panel.
     var showsFind = false
     /// Bumped to put the caret in the title.
@@ -40,6 +41,14 @@ final class EditorChrome {
                                             object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.setKeyboard(false) }
         })
+    }
+
+    /// Takes the live scroll position. Past the collapse nothing that reads
+    /// `scroll` changes, so it stops updating there: scrolling through a
+    /// note no longer re-renders the title on every frame.
+    func setScroll(_ value: CGFloat) {
+        let held = min(value, EditorTitleMetrics.collapseTravel + 1)
+        if held != scroll { scroll = held }
     }
 
     private static var windowBounds: CGRect {
@@ -178,7 +187,7 @@ struct NoteStats: View {
 
     /// Words are runs of non-whitespace; characters are what the reader sees
     /// (grapheme clusters), spaces and line breaks excluded. One pass.
-    static func counts(_ text: String) -> (words: Int, characters: Int) {
+    nonisolated static func counts(_ text: String) -> (words: Int, characters: Int) {
         var words = 0, characters = 0, inWord = false
         for character in text {
             if character.isWhitespace {

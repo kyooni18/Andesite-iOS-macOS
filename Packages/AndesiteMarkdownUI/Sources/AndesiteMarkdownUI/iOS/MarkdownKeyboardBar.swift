@@ -20,6 +20,12 @@ import UIKit
 /// as a chevron that turns over. The second row springs open, and its
 /// options rise into place. Buttons don't take focus, so the caret and any
 /// composition stay put.
+///
+/// On iPad the bar is one row, centred and no wider than a reading column:
+/// undo and redo lead the main row (there is room, and nothing should float
+/// over the note on a large screen). With a hardware keyboard the system
+/// docks the bar at the bottom of the screen, where its row keeps clear of
+/// the home indicator.
 final class MarkdownKeyboardBar: UIInputView {
     private weak var textView: UITextView?
     private var layout = KeyboardToolbarStore.load()
@@ -43,8 +49,16 @@ final class MarkdownKeyboardBar: UIInputView {
     private let popupRow = UIStackView()
     private let mainRow = UIStackView()
     private var popupHeight: NSLayoutConstraint!
+    /// Where the rows sit: the safe area, centred and capped at
+    /// `maxContentWidth` on wide screens.
+    private let content = UILayoutGuide()
+    /// One row (iPad) rather than undo and redo on their own row above.
+    private let isWide: Bool
 
-    private static let historyHeight: CGFloat = 34
+    /// The undo/redo row over the note; none on iPad.
+    private var historyHeight: CGFloat { isWide ? 0 : Self.compactHistoryHeight }
+    private static let compactHistoryHeight: CGFloat = 34
+    private static let maxContentWidth: CGFloat = 820
     private static let mainHeight: CGFloat = 42
     private static let popupRowHeight: CGFloat = 40
     /// How far the blur reaches past the bar, above and below, so it has no
@@ -55,7 +69,10 @@ final class MarkdownKeyboardBar: UIInputView {
 
     init(textView: UITextView) {
         self.textView = textView
-        super.init(frame: CGRect(x: 0, y: 0, width: 320, height: Self.historyHeight + Self.mainHeight),
+        let isWide = UIDevice.current.userInterfaceIdiom == .pad
+        self.isWide = isWide
+        super.init(frame: CGRect(x: 0, y: 0, width: 320,
+                                 height: (isWide ? 0 : Self.compactHistoryHeight) + Self.mainHeight),
                    inputViewStyle: .default)
         allowsSelfSizing = true
         backgroundColor = .clear
@@ -69,14 +86,22 @@ final class MarkdownKeyboardBar: UIInputView {
 
     override var intrinsicContentSize: CGSize {
         CGSize(width: UIView.noIntrinsicMetric,
-               height: Self.historyHeight + Self.mainHeight + (openGroup == nil ? 0 : Self.popupRowHeight))
+               height: historyHeight + Self.mainHeight + (openGroup == nil ? 0 : Self.popupRowHeight)
+                   + safeAreaInsets.bottom)
+    }
+
+    /// Docked at the bottom of the screen (a hardware keyboard), the bar
+    /// grows by the home indicator's inset so its row stays clear of it.
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        invalidateIntrinsicContentSize()
     }
 
     /// Beside undo and redo the note shows through, so a tap there reaches
     /// the note instead of the bar.
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let hit = super.hitTest(point, with: event)
-        return point.y < Self.historyHeight && (hit === self || hit === historyRow) ? nil : hit
+        return point.y < historyHeight && (hit === self || hit === historyRow) ? nil : hit
     }
 
     override func didMoveToWindow() {
@@ -115,13 +140,24 @@ final class MarkdownKeyboardBar: UIInputView {
     private func build() {
         // The fade covers the undo row, the overhang and a little more, so it
         // eases in over a longer stretch rather than inside one row.
-        blur.fadeLength = Self.historyHeight + Self.blurOverhang + 20
+        blur.fadeLength = historyHeight + Self.blurOverhang + 20
         historyRow.axis = .horizontal
         historyRow.spacing = 0
         for view in [blur, historyRow, popupContainer, mainContainer] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
+        addLayoutGuide(content)
+        let fillsWidth = content.widthAnchor.constraint(equalTo: safeAreaLayoutGuide.widthAnchor)
+        fillsWidth.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            content.centerXAnchor.constraint(equalTo: safeAreaLayoutGuide.centerXAnchor),
+            content.widthAnchor.constraint(lessThanOrEqualTo: safeAreaLayoutGuide.widthAnchor),
+            content.widthAnchor.constraint(lessThanOrEqualToConstant: Self.maxContentWidth),
+            fillsWidth,
+            content.topAnchor.constraint(equalTo: topAnchor),
+            content.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor),
+        ])
         popupContainer.clipsToBounds = true
         popupContent.translatesAutoresizingMaskIntoConstraints = false
         popupContainer.addSubview(popupContent)
@@ -167,13 +203,23 @@ final class MarkdownKeyboardBar: UIInputView {
         }
         undoButton = undo
         redoButton = redo
-        historyRow.addArrangedSubview(undo)
-        historyRow.addArrangedSubview(redo)
         let trailing = UIStackView(arrangedSubviews: [separator(), hide])
         trailing.axis = .horizontal
         trailing.spacing = 2
         trailing.translatesAutoresizingMaskIntoConstraints = false
+        // Undo and redo: their own row over the note, or (iPad) fixed at the
+        // start of the main row.
+        let leading = UIStackView(arrangedSubviews: isWide ? [undo, redo, separator()] : [])
+        leading.axis = .horizontal
+        leading.spacing = 2
+        leading.translatesAutoresizingMaskIntoConstraints = false
+        if !isWide {
+            historyRow.addArrangedSubview(undo)
+            historyRow.addArrangedSubview(redo)
+        }
+        historyRow.isHidden = isWide
 
+        mainContainer.addSubview(leading)
         mainContainer.addSubview(scroll)
         mainContainer.addSubview(trailing)
         NSLayoutConstraint.activate([
@@ -186,8 +232,8 @@ final class MarkdownKeyboardBar: UIInputView {
             popupContent.topAnchor.constraint(equalTo: popupContainer.topAnchor),
             popupContent.heightAnchor.constraint(equalToConstant: Self.popupRowHeight),
             historyRow.topAnchor.constraint(equalTo: topAnchor),
-            historyRow.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 4),
-            historyRow.heightAnchor.constraint(equalToConstant: Self.historyHeight),
+            historyRow.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 4),
+            historyRow.heightAnchor.constraint(equalToConstant: historyHeight),
             popupContainer.topAnchor.constraint(equalTo: historyRow.bottomAnchor),
             popupContainer.leadingAnchor.constraint(equalTo: leadingAnchor),
             popupContainer.trailingAnchor.constraint(equalTo: trailingAnchor),
@@ -196,15 +242,15 @@ final class MarkdownKeyboardBar: UIInputView {
             mainContainer.leadingAnchor.constraint(equalTo: leadingAnchor),
             mainContainer.trailingAnchor.constraint(equalTo: trailingAnchor),
             mainContainer.heightAnchor.constraint(equalToConstant: Self.mainHeight),
-            mainContainer.bottomAnchor.constraint(equalTo: bottomAnchor),
+            mainContainer.bottomAnchor.constraint(equalTo: content.bottomAnchor),
 
-            popupTitle.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 12),
+            popupTitle.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 12),
             popupTitle.centerYAnchor.constraint(equalTo: popupScroll.centerYAnchor),
             popupScroll.leadingAnchor.constraint(equalTo: popupTitle.trailingAnchor, constant: 8),
             popupScroll.trailingAnchor.constraint(equalTo: close.leadingAnchor, constant: -4),
             popupScroll.topAnchor.constraint(equalTo: popupContent.topAnchor),
             popupScroll.heightAnchor.constraint(equalToConstant: Self.popupRowHeight),
-            close.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -4),
+            close.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -4),
             close.centerYAnchor.constraint(equalTo: popupScroll.centerYAnchor),
             popupRow.leadingAnchor.constraint(equalTo: popupScroll.contentLayoutGuide.leadingAnchor),
             popupRow.trailingAnchor.constraint(equalTo: popupScroll.contentLayoutGuide.trailingAnchor),
@@ -212,11 +258,14 @@ final class MarkdownKeyboardBar: UIInputView {
             popupRow.bottomAnchor.constraint(equalTo: popupScroll.contentLayoutGuide.bottomAnchor),
             popupRow.heightAnchor.constraint(equalTo: popupScroll.frameLayoutGuide.heightAnchor),
 
-            scroll.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor, constant: 4),
+            leading.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 4),
+            leading.topAnchor.constraint(equalTo: mainContainer.topAnchor),
+            leading.heightAnchor.constraint(equalTo: mainContainer.heightAnchor),
+            scroll.leadingAnchor.constraint(equalTo: leading.trailingAnchor),
             scroll.topAnchor.constraint(equalTo: mainContainer.topAnchor),
             scroll.bottomAnchor.constraint(equalTo: mainContainer.bottomAnchor),
             scroll.trailingAnchor.constraint(equalTo: trailing.leadingAnchor),
-            trailing.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor, constant: -4),
+            trailing.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -4),
             trailing.topAnchor.constraint(equalTo: mainContainer.topAnchor),
             // Same height as the scrolling row, so all targets line up.
             trailing.heightAnchor.constraint(equalTo: mainContainer.heightAnchor),
@@ -455,13 +504,26 @@ final class MarkdownKeyboardBar: UIInputView {
         }
     }
 
+    /// A short hairline, centred in a slot that a filling stack view may
+    /// stretch to the row's height without stretching the line.
     private func separator() -> UIView {
+        let slot = UIView()
+        slot.isUserInteractionEnabled = false
         let line = UIView()
         line.backgroundColor = .separator
         line.translatesAutoresizingMaskIntoConstraints = false
+        slot.translatesAutoresizingMaskIntoConstraints = false
+        slot.addSubview(line)
+        let height = slot.heightAnchor.constraint(equalToConstant: 24)
+        height.priority = .defaultLow
         NSLayoutConstraint.activate([line.widthAnchor.constraint(equalToConstant: 1 / UIScreen.main.scale),
-                                     line.heightAnchor.constraint(equalToConstant: 24)])
-        return line
+                                     line.heightAnchor.constraint(equalToConstant: 24),
+                                     line.centerYAnchor.constraint(equalTo: slot.centerYAnchor),
+                                     line.leadingAnchor.constraint(equalTo: slot.leadingAnchor, constant: 2),
+                                     line.trailingAnchor.constraint(equalTo: slot.trailingAnchor, constant: -2),
+                                     slot.heightAnchor.constraint(greaterThanOrEqualToConstant: 24),
+                                     height])
+        return slot
     }
 }
 #endif

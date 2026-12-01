@@ -188,9 +188,14 @@ public struct SegnoMarkdownEditor: View {
             ),
             header: header,
             onTextView: { [tagPills, navigator] textView in
-                // iPad has no keyboard toolbar; its formatting lives in the top bar.
-                let usesKeyboardBar = isEditable && UIDevice.current.userInterfaceIdiom != .pad
-                textView.inputAccessoryView = usesKeyboardBar ? MarkdownKeyboardBar(textView: textView) : nil
+                textView.inputAccessoryView = isEditable ? MarkdownKeyboardBar(textView: textView) : nil
+                if UIDevice.current.userInterfaceIdiom == .pad {
+                    // The bar carries undo, redo and formatting, so the system's
+                    // shortcut groups would only repeat them (and, with a
+                    // hardware keyboard, float over the bar).
+                    textView.inputAssistantItem.leadingBarButtonGroups = []
+                    textView.inputAssistantItem.trailingBarButtonGroups = []
+                }
                 textView.smartQuotesType = .no
                 textView.accessibilityLabel = String(localized: "Note text", bundle: .module)
                 tagPills.attach(to: textView)

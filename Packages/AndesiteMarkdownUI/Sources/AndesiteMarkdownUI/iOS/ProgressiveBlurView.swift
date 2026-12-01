@@ -69,13 +69,18 @@ public final class ProgressiveBlurView: UIVisualEffectView {
     private func attachVariableBlur() -> Bool {
         if filter == nil { filter = makeFilter() }
         guard let filter, let backdrop = subviews.first else { return false }
+        // Only the backdrop blurs; the effect view's tint and grain layers are
+        // hidden, so there is no background colour.
+        for view in subviews.dropFirst() where view.alpha != 0 { view.alpha = 0 }
+        // Already on this backdrop: setting the filters again would make the
+        // render server rebuild the blur on every layout pass.
+        if let current = backdrop.layer.filters as? [NSObject], current.count == 1, current[0] === filter {
+            return true
+        }
         backdrop.layer.setValue([filter], forKey: "filters")
         // The backdrop samples at the screen's scale, so the blur is as sharp
         // (and cheap) as the pixels underneath.
         if let scale = window?.screen.scale { backdrop.layer.setValue(scale, forKey: "scale") }
-        // Only the backdrop blurs; the effect view's tint and grain layers are
-        // hidden, so there is no background colour.
-        for view in subviews.dropFirst() { view.alpha = 0 }
         return true
     }
 

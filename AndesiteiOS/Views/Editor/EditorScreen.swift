@@ -117,8 +117,8 @@ struct EditorScreen: View {
     /// by frame, starting from where this note was left.
     private func attachChrome(_ document: OpenDocument) {
         let stored = model.scrollOffsets[model.scrollKey(document: document)]
-        chrome.scroll = stored.map { $0 + safeArea.top } ?? 0
-        navigator.onLiveScroll = { [weak chrome] in chrome?.scroll = $0 }
+        chrome.setScroll(stored.map { $0 + safeArea.top } ?? 0)
+        navigator.onLiveScroll = { [weak chrome] in chrome?.setScroll($0) }
         chrome.scrollToTop = { [weak navigator] in navigator?.scrollToTop() }
     }
 
