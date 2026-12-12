@@ -3,21 +3,28 @@ import UIKit
 
 /// A blur whose radius ramps from `maxRadius` at `edge` to nothing at the
 /// opposite side, with no tint: the content behind keeps its colour and
-/// only loses detail toward the edge. It is Core Animation's variable blur
-/// filter on a backdrop layer, so the whole ramp is one GPU pass in the
-/// render server, not per-frame work in the app. If the filter is
-/// unavailable, a gradient-masked system material stands in.
+/// only loses detail toward the edge.
 ///
-/// The filter is re-attached on every layout and window change, because
-/// UIKit can replace the backdrop layer (for example when the view joins a
-/// new window), and a replaced backdrop silently loses its filter.
-public final class ProgressiveBlurView: UIVisualEffectView {
+/// It is Core Animation's private variable blur filter on a backdrop layer
+/// that this view owns (its own layer is a `CABackdropLayer`), so the whole
+/// ramp is one GPU pass in the render server. Owning the backdrop is what
+/// keeps it stable: a `UIVisualEffectView`'s backdrop is UIKit's, and UIKit
+/// rebuilds or resets it on trait changes, Reduce Transparency, returning
+/// from the background and effect changes, silently dropping the filter.
+/// If the private classes are missing, a gradient-masked system material
+/// stands in.
+public final class ProgressiveBlurView: UIView {
     private let edge: Edge
     private let maxRadius: CGFloat
-    private let fallbackMask = CAGradientLayer()
-    private var filter: NSObject?
-    private var usesVariableBlur = false
     private var maskedHeight: CGFloat = -1
+    /// Set only when the variable blur is unavailable.
+    private var fallback: UIVisualEffectView?
+    private let fallbackMask = CAGradientLayer()
+
+    private static let filterName = "variableBlur"
+    private static let backdropClass: AnyClass? = NSClassFromString(["CA", "Backdrop", "Layer"].joined())
+
+    public override class var layerClass: AnyClass { backdropClass ?? CALayer.self }
 
     /// When set, the blur is full strength from `edge` until this many
     /// points from the opposite side, then eases out over them, however tall
@@ -29,13 +36,20 @@ public final class ProgressiveBlurView: UIVisualEffectView {
     public init(edge: Edge, maxRadius: CGFloat = 14) {
         self.edge = edge
         self.maxRadius = maxRadius
-        super.init(effect: UIBlurEffect(style: .systemUltraThinMaterial))
+        super.init(frame: .zero)
         isUserInteractionEnabled = false
-        fallbackMask.startPoint = CGPoint(x: 0.5, y: edge == .top ? 0 : 1)
-        fallbackMask.endPoint = CGPoint(x: 0.5, y: edge == .top ? 1 : 0)
-        // Until the variable blur attaches on the first layout, the masked
-        // material stands in, so the bar never flashes a solid blur.
-        layer.mask = fallbackMask
+        backgroundColor = .clear
+        if Self.backdropClass != nil, let filter = makeFilter() {
+            layer.filters = [filter]
+        } else {
+            let effectView = UIVisualEffectView(effect: UIBlurEffect(style: .systemUltraThinMaterial))
+            effectView.isUserInteractionEnabled = false
+            fallbackMask.startPoint = CGPoint(x: 0.5, y: edge == .top ? 0 : 1)
+            fallbackMask.endPoint = CGPoint(x: 0.5, y: edge == .top ? 1 : 0)
+            effectView.layer.mask = fallbackMask
+            addSubview(effectView)
+            fallback = effectView
+        }
     }
 
     /// Which side the blur is strongest at.
@@ -57,60 +71,21 @@ public final class ProgressiveBlurView: UIVisualEffectView {
     private func makeFilter() -> NSObject? {
         guard let filterClass = NSClassFromString(["CA", "Filter"].joined()) as AnyObject as? NSObjectProtocol,
               filterClass.responds(to: NSSelectorFromString("filterWithType:")),
-              let filter = filterClass.perform(NSSelectorFromString("filterWithType:"), with: "variableBlur")?
+              let filter = filterClass.perform(NSSelectorFromString("filterWithType:"), with: Self.filterName)?
                 .takeUnretainedValue() as? NSObject else { return nil }
+        filter.setValue(Self.filterName, forKey: "name")
         filter.setValue(maxRadius, forKey: "inputRadius")
         filter.setValue(true, forKey: "inputNormalizeEdges")
         return filter
     }
 
-    /// Puts the filter on the current backdrop. False when there is no
-    /// filter or no backdrop to hold it.
-    private func attachVariableBlur() -> Bool {
-        if filter == nil { filter = makeFilter() }
-        guard let filter, let backdrop = subviews.first else { return false }
-        // Only the backdrop blurs; the effect view's tint and grain layers are
-        // hidden, so there is no background colour.
-        for view in subviews.dropFirst() where view.alpha != 0 { view.alpha = 0 }
-        // Already on this backdrop: setting the filters again would make the
-        // render server rebuild the blur on every layout pass.
-        if let current = backdrop.layer.filters as? [NSObject], current.count == 1, current[0] === filter {
-            return true
-        }
-        backdrop.layer.setValue([filter], forKey: "filters")
-        // The backdrop samples at the screen's scale, so the blur is as sharp
-        // (and cheap) as the pixels underneath.
-        if let scale = window?.screen.scale { backdrop.layer.setValue(scale, forKey: "scale") }
-        return true
-    }
-
-    /// Switches between the variable blur and the masked material, and resets
-    /// the mask so it is rebuilt for the new mode.
-    private func setVariableBlur(_ on: Bool) {
-        guard on != usesVariableBlur else { return }
-        usesVariableBlur = on
-        maskedHeight = -1
-        if on {
-            effect = UIBlurEffect(style: .regular)
-            layer.mask = nil
-        } else {
-            effect = UIBlurEffect(style: .systemUltraThinMaterial)
-            layer.mask = fallbackMask
-            for view in subviews.dropFirst() { view.alpha = 1 }
-        }
-    }
-
     public override func layoutSubviews() {
         super.layoutSubviews()
-        setVariableBlur(attachVariableBlur())
-        fallbackMask.frame = bounds
+        if let fallback {
+            fallback.frame = bounds
+            fallbackMask.frame = bounds
+        }
         updateMask()
-    }
-
-    public override func didMoveToWindow() {
-        super.didMoveToWindow()
-        // A new window can bring a new backdrop, so the filter is attached again.
-        setNeedsLayout()
     }
 
     /// The ramp for the current height (only rebuilt when it changes).
@@ -119,10 +94,14 @@ public final class ProgressiveBlurView: UIVisualEffectView {
         guard height > 0, abs(height - maskedHeight) > 0.5 else { return }
         maskedHeight = height
         let (locations, alphas) = ramp(height: height)
-        if usesVariableBlur, let filter {
-            filter.setValue(Self.maskImage(edge: edge, locations: locations, alphas: alphas), forKey: "inputMaskImage")
-            // Re-set so the backdrop picks up the new mask.
-            subviews.first?.layer.setValue([filter], forKey: "filters")
+        if fallback == nil {
+            // Through the layer's key path, so the attached filter updates in
+            // place instead of being rebuilt.
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            layer.setValue(Self.maskImage(edge: edge, locations: locations, alphas: alphas),
+                           forKeyPath: "filters.\(Self.filterName).inputMaskImage")
+            CATransaction.commit()
         } else {
             fallbackMask.colors = alphas.map { UIColor(white: 0, alpha: $0).cgColor }
             fallbackMask.locations = locations.map { NSNumber(value: Double($0)) }
