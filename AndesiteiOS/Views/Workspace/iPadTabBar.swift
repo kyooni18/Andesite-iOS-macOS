@@ -49,6 +49,7 @@ struct iPadTabBar: View {
                         ForEach(Array(model.tabs.enumerated()), id: \.element.id) { index, tab in
                             iPadTabItem(tab: tab, number: index + 1, isActive: tab.id == model.activeTabID,
                                         selection: tabSelection)
+                                .modifier(TabReordering(tab: tab))
                                 .id(tab.id)
                                 // New tabs grow in from the strip; closed ones shrink away
                                 // while their neighbours close the gap.

@@ -16,6 +16,7 @@ struct TabOverview: View {
                           spacing: 14) {
                     ForEach(model.tabs) { tab in
                         TabCard(tab: tab, isActive: tab.id == model.activeTabID)
+                            .modifier(TabReordering(tab: tab))
                             .id(tab.id)
                             .transition(.scale(scale: 0.8).combined(with: .opacity))
                     }
@@ -35,6 +36,7 @@ struct TabOverview: View {
 
 private struct TabCard: View {
     @Environment(AppState.self) private var state
+    @Environment(GraphStore.self) private var store
     @Environment(VaultModel.self) private var model
     let tab: EditorTab
     let isActive: Bool
@@ -103,11 +105,10 @@ private struct TabCard: View {
     }
 
     @ViewBuilder private var preview: some View {
-        if tab.graph != nil {
-            Image(systemName: "point.3.connected.trianglepath.dotted")
-                .font(.system(size: 44, weight: .light))
-                .foregroundStyle(.tint)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        if let graph = tab.graph {
+            GraphThumbnail(session: store.session(for: tab.id, mode: graph.mode))
+                // A graph tab never shown yet has no layout; load its data.
+                .task { store.refresh(from: model) }
         } else if let document = tab.document {
             Text(Self.excerpt(document.text))
                 .font(.caption)

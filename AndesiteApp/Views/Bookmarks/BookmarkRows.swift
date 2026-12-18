@@ -51,6 +51,15 @@ enum BookmarkDrag {
     static func isBookmark(_ string: String) -> Bool { string.hasPrefix(prefix) }
 }
 
+/// A tab being dragged within the tab strip.
+enum TabDrag {
+    static let prefix = "andesite-tab:"
+    static func payload(_ id: UUID) -> String { prefix + id.uuidString }
+    static func id(_ string: String) -> UUID? {
+        string.hasPrefix(prefix) ? UUID(uuidString: String(string.dropFirst(prefix.count))) : nil
+    }
+}
+
 private struct BookmarkRow: View {
     #if os(iOS)
     static let height: CGFloat = 44
@@ -249,4 +258,20 @@ struct BookmarkPrompts: ViewModifier {
 
 extension View {
     func bookmarkPrompts() -> some View { modifier(BookmarkPrompts()) }
+}
+
+/// Drag a tab onto another to put it there; the strip animates the move.
+struct TabReordering: ViewModifier {
+    @Environment(VaultModel.self) private var model
+    let tab: EditorTab
+
+    func body(content: Content) -> some View {
+        content
+            .draggable(TabDrag.payload(tab.id)) { Text(tab.title).padding(6) }
+            .dropDestination(for: String.self) { items, _ in
+                guard let id = items.compactMap(TabDrag.id).first else { return false }
+                model.moveTab(id, to: tab.id)
+                return true
+            }
+    }
 }

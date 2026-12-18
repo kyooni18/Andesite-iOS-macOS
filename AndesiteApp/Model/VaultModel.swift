@@ -321,6 +321,14 @@ final class VaultModel {
 
     func activateTab(_ id: UUID) { activeTabID = id }
 
+    /// Moves a dragged tab to where `target` is, shifting the tabs between.
+    func moveTab(_ id: UUID, to target: UUID) {
+        guard id != target, let from = tabs.firstIndex(where: { $0.id == id }),
+              let to = tabs.firstIndex(where: { $0.id == target }) else { return }
+        let tab = tabs.remove(at: from)
+        tabs.insert(tab, at: to)
+    }
+
     /// ⌘1–⌘8 pick that tab; ⌘9 always picks the last one.
     func activateTab(number: Int) {
         guard !tabs.isEmpty else { return }

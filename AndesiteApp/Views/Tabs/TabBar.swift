@@ -25,6 +25,7 @@ struct TabBar: View {
                     HStack(alignment: .bottom, spacing: 0) {
                         ForEach(Array(model.tabs.enumerated()), id: \.element.id) { index, tab in
                             TabItem(tab: tab, number: index + 1, isActive: tab.id == model.activeTabID)
+                                .modifier(TabReordering(tab: tab))
                                 .id(tab.id)
                                 .transition(tabTransition)
                         }
