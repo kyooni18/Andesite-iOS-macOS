@@ -75,7 +75,8 @@ struct DocumentTreeView: View {
     private var rows: [DocumentTreeRowInfo] {
         let options = TreeOptions(sort: sort, reversed: reversed, foldersFirst: foldersFirst, showsOtherFiles: showsOtherFiles)
         return DocumentTree.visibleRows(DocumentTree.build(model.documents, files: model.files,
-                                                           emptyFolders: model.emptyFolders, options: options),
+                                                           emptyFolders: model.emptyFolders, diskDates: model.diskDates,
+                                                           options: options),
                                         expanded: expandedFolders)
     }
 

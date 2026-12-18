@@ -27,6 +27,10 @@ final class VaultModel {
     private(set) var documents: [IndexedDocument] = []
     /// Every file, notes and others, with dates (for sorting the tree).
     private(set) var files: [VaultFile] = [] { didSet { attachments = Self.attachments(in: files) } }
+    /// Each file's dates on disk, by path. The backend's dates are when it
+    /// recorded a revision, so a freshly indexed vault has every file at the
+    /// same moment; the tree sorts by these instead.
+    private(set) var diskDates: [String: FileDates] = [:]
     /// The files `![[embeds]]` can show, and a fingerprint of them.
     @ObservationIgnored private var attachments: (paths: [String], fingerprint: Int) = ([], 0)
     /// Folders created in this session that hold no documents yet (the
@@ -509,6 +513,7 @@ final class VaultModel {
         session = nil
         documents = []
         files = []
+        diskDates = [:]
         emptyFolders = []
         selectedFolder = nil
         newItemDraft = nil
@@ -559,6 +564,12 @@ final class VaultModel {
                     files = loadedFiles
                     changed = true
                 }
+                if let root = vaultURL {
+                    let paths = files.map(\.path)
+                    let dates = await Task.detached { Self.diskDates(root: root, paths: paths) }.value
+                    guard self.session == session else { return }
+                    if diskDates != dates { diskDates = dates }
+                }
                 sidebar.keepFolders(Self.folderIDs(files.map(\.path) + all.map(\.path), emptyFolders))
                 let filteredFolders = emptyFolders.filter { folder in !all.contains { $0.path.hasPrefix(folder + "/") } }
                 if emptyFolders != filteredFolders { emptyFolders = filteredFolders }
@@ -573,11 +584,28 @@ final class VaultModel {
                 // The watcher reports `.indexReady` when the first scan ends.
                 guard self.session == session else { return }
                 indexState = .indexing
+                // Normally `.indexReady` reloads, but it can fire before the
+                // vault is attached and be lost; check again shortly.
+                Task { [weak self] in
+                    try? await Task.sleep(for: .milliseconds(500))
+                    guard let self, self.session == session, self.indexState == .indexing else { return }
+                    await self.reloadDocuments()
+                }
             } catch {
                 guard self.session == session else { return }
                 errorMessage = String(localized: "The document list could not be loaded. \(Self.describe(error))")
             }
         } while reloadAgain && self.session == session
+    }
+
+    private nonisolated static func diskDates(root: URL, paths: [String]) -> [String: FileDates] {
+        var result: [String: FileDates] = [:]
+        for path in paths {
+            guard let values = try? root.appending(path: path).resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey]),
+                  let modified = values.contentModificationDate else { continue }
+            result[path] = FileDates(created: values.creationDate ?? modified, modified: modified)
+        }
+        return result
     }
 
     /// The backend accepts at most 100 documents per page.

@@ -18,7 +18,10 @@ extension NativeTextView {
         hideWikiLinkPreview()
         wikiPreviewTarget = target
         let work = DispatchWorkItem { [weak self] in
-            guard let self, self.wikiPreviewTarget == target,
+            // The editor may have left the window meanwhile (the link was
+            // opened in a new tab); NSPopover throws for a view with no window.
+            guard let self, self.wikiPreviewTarget == target, self.window != nil,
+                  self.visibleRect.contains(point),
                   let controller = self.wikiLinkPreview?(target) else { return }
             let popover = NSPopover()
             popover.behavior = .transient

@@ -18,11 +18,17 @@ struct DocumentNode: Identifiable, Hashable {
     var isOtherFile: Bool { !isFolder && documentID == nil }
 }
 
+struct FileDates: Equatable, Sendable {
+    var created: Date
+    var modified: Date
+}
+
 enum DocumentTree {
     /// Folders (on top unless `options` says otherwise) and files, ordered
     /// by `options`. Names sort the way Finder does; a folder's dates are
     /// its newest and oldest contents'.
     static func build(_ documents: [IndexedDocument], files: [VaultFile] = [], emptyFolders: Set<String> = [],
+                      diskDates: [String: FileDates] = [:],
                       options: TreeOptions = TreeOptions()) -> [DocumentNode] {
         let folder = Folder()
         func folderFor(_ path: String) -> Folder {
@@ -39,13 +45,15 @@ enum DocumentTree {
             let file = dates[document.path]
             folderFor(document.path).files.append(DocumentNode(
                 id: document.path, name: document.displayTitle, documentID: document.id, children: nil,
-                created: file?.created ?? .distantPast, modified: file?.modified ?? .distantPast))
+                created: diskDates[document.path]?.created ?? file?.created ?? .distantPast,
+                modified: diskDates[document.path]?.modified ?? file?.modified ?? .distantPast))
         }
         if options.showsOtherFiles {
             for file in files where file.kind != "markdown" {
                 let name = file.path.split(separator: "/").last.map(String.init) ?? file.path
                 folderFor(file.path).files.append(DocumentNode(id: file.path, name: name, documentID: nil, children: nil,
-                                                               created: file.created, modified: file.modified))
+                                                               created: diskDates[file.path]?.created ?? file.created,
+                                                               modified: diskDates[file.path]?.modified ?? file.modified))
             }
         }
         return folder.nodes(options)
